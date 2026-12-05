@@ -1,0 +1,587 @@
+//! Relskills knowledge graph.
+//!
+//! Storage is handled by Relate - the embedded graph database from Neo4j
+//! (https://relatedb.ai) - through its Rust crate.
+
+use relate::{Database, Error, QueryResult, Value};
+use std::collections::BTreeMap;
+use std::sync::Arc;
+
+use serde_json::{json, JsonValue};
+
+pub struct RelskillsGraph {
+    uri: String,
+    database: Database,
+}
+
+impl RelskillsGraph {
+    pub fn open(uri: &str) -> Result<Self, Error> {
+        let database = Database::open(uri)?;
+        Ok(Self {
+            uri: uri.to_string(),
+            database,
+        })
+    }
+
+    fn run(
+        &mut self,
+        cypher: &str,
+        params: Option<BTreeMap<String, Value>>,
+    ) -> Result<QueryResult, Error> {
+        let mut conn = self.database.connect()?;
+        match params {
+            Some(p) => conn.query_with_params(cypher, p),
+            None => conn.query(cypher),
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Health
+    // ------------------------------------------------------------------
+    pub fn health(&mut self) -> Result<JsonValue, Error> {
+        Ok(json!({
+            "status": "healthy",
+            "database": self.uri,
+            "timestamp": std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_secs_f64())
+                .unwrap_or(0.0),
+        }))
+    }
+
+    // ------------------------------------------------------------------
+    // Graph data
+    // ------------------------------------------------------------------
+    pub fn get_graph_data(&mut self) -> Result<JsonValue, Error> {
+        let nodes_result = self.run(
+            "MATCH (n) RETURN elementId(n) AS id, labels(n) AS labels, properties(n) AS props",
+            None,
+        )?;
+
+        let mut nodes: Vec<JsonValue> = Vec::new();
+        for row in &nodes_result.rows {
+            if row.len() < 3 {
+                continue;
+            }
+            let id = value_to_string(&row[0]);
+            let labels = value_labels(&row[1]);
+            let map = value_map(&row[2]);
+            let mut label = String::from("Node");
+            if let Some(name) = map.get("name") {
+                if let Some(s) = value_as_string(name) {
+                    label = s;
+                }
+            }
+            if let Some(title) = map.get("title") {
+                if let Some(s) = value_as_string(title) {
+                    label = s;
+                }
+            }
+            nodes.push(json!({
+                "id": id,
+                "label": label,
+                "labels": labels,
+                "x": pseudo_random(&id),
+                "y": pseudo_random(&id),
+                "size": 2.0,
+            }));
+        }
+
+        let edges_result = self.run(
+            "MATCH (a)-[r]->(b) RETURN elementId(r) AS id, elementId(a) AS source, elementId(b) AS target, type(r) AS type",
+            None,
+        )?;
+        let mut edges: Vec<JsonValue> = Vec::new();
+        for row in &edges_result.rows {
+            if row.len() < 4 {
+                continue;
+            }
+            let id = value_to_string(&row[0]);
+            let source = value_to_string(&row[1]);
+            let target = value_to_string(&row[2]);
+            let rel_type = value_to_string(&row[3]);
+            edges.push(json!({
+                "id": id,
+                "source": source,
+                "target": target,
+                "label": rel_type,
+            }));
+        }
+
+        if nodes.is_empty() {
+            return Ok(sample_graph());
+        }
+
+        Ok(json!({ "nodes": nodes, "edges": edges }))
+    }
+
+    // ------------------------------------------------------------------
+    // Free-form Cypher query
+    // ------------------------------------------------------------------
+    pub fn run_query(&mut self, cypher: &str) -> Result<JsonValue, Error> {
+        let result = self.run(cypher, None)?;
+        let columns: Vec<String> = result
+            .header
+            .columns
+            .iter()
+            .map(|c| c.to_string())
+            .collect();
+        let mut lines: Vec<String> = Vec::new();
+        for row in &result.rows {
+            let mut parts: Vec<String> = Vec::new();
+            for (i, col) in columns.iter().enumerate() {
+                let val = if i < row.len() {
+                    value_to_string(&row[i])
+                } else {
+                    "null".to_string()
+                };
+                parts.push(format!("{} = {}", col, val));
+            }
+            lines.push(parts.join(" | "));
+        }
+        if lines.is_empty() {
+            return Ok(json!({ "result": "Query executed successfully. No results returned." }));
+        }
+        Ok(json!({ "result": lines.join("\n") }))
+    }
+
+    // ------------------------------------------------------------------
+    // Relationships (match-or-create via MERGE)
+    // ------------------------------------------------------------------
+    pub fn relate(
+        &mut self,
+        source_label: &str,
+        source_id: &str,
+        target_label: &str,
+        target_id: &str,
+        rel_type: &str,
+        properties: Option<&serde_json::Map<String, JsonValue>>,
+    ) -> Result<JsonValue, Error> {
+        let mut props_map: BTreeMap<String, Value> = BTreeMap::new();
+        if let Some(p) = properties {
+            for (k, v) in p {
+                props_map.insert(k.clone(), value_from_json(v));
+            }
+        }
+        let query = format!(
+            "MATCH (source:{source_label} {{id: $source_id}}), (target:{target_label} {{id: $target_id}}) MERGE (source)-[r:{rel_type}]->(target) SET r += $props"
+        );
+        let mut params = BTreeMap::new();
+        params.insert("source_id".to_string(), Value::String(source_id.into()));
+        params.insert("target_id".to_string(), Value::String(target_id.into()));
+        params.insert("props".to_string(), Value::Map(Arc::new(props_map)));
+        let result = self.run(&query, Some(params))?;
+        let stats = &result.stats;
+        let nodes_created = stats.nodes_created;
+        let nodes_deleted = stats.nodes_deleted;
+        let relationships_created = stats.relationships_created;
+        let relationships_deleted = stats.relationships_deleted;
+        let properties_set = stats.properties_set;
+        Ok(json!({
+            "source": source_id,
+            "source_label": source_label,
+            "target": target_id,
+            "target_label": target_label,
+            "type": rel_type,
+            "counters": {
+                "nodes_created": nodes_created,
+                "nodes_deleted": nodes_deleted,
+                "relationships_created": relationships_created,
+                "relationships_deleted": relationships_deleted,
+                "properties_set": properties_set,
+            },
+        }))
+    }
+
+    // ------------------------------------------------------------------
+    // Node creation
+    // ------------------------------------------------------------------
+    pub fn add_employee(&mut self, employee: &JsonValue) -> Result<(), Error> {
+        let id = employee.get("id").and_then(|v| v.as_str()).unwrap_or("");
+        let name = employee.get("name").and_then(|v| v.as_str()).unwrap_or("");
+        let email = employee.get("email").and_then(|v| v.as_str());
+        let hire_date = employee.get("hire_date").and_then(|v| v.as_str());
+        let termination_date = employee.get("termination_date").and_then(|v| v.as_str());
+
+        let mut params = BTreeMap::new();
+        params.insert("id".to_string(), Value::String(id.into()));
+        params.insert("name".to_string(), Value::String(name.into()));
+        params.insert("email".to_string(), opt_value(email));
+        params.insert("hire_date".to_string(), opt_value(hire_date));
+        params.insert("termination_date".to_string(), opt_value(termination_date));
+
+        let query = "CREATE (e:Employee {id: $id, name: $name, email: $email, hire_date: $hire_date, termination_date: $termination_date})";
+        self.run(query, Some(params))?;
+        Ok(())
+    }
+
+    pub fn add_skill(&mut self, skill: &JsonValue) -> Result<(), Error> {
+        let id = skill.get("id").and_then(|v| v.as_str()).unwrap_or("");
+        let name = skill.get("name").and_then(|v| v.as_str()).unwrap_or("");
+        let description = skill.get("description").and_then(|v| v.as_str());
+        let mut params = BTreeMap::new();
+        params.insert("id".to_string(), Value::String(id.into()));
+        params.insert("name".to_string(), Value::String(name.into()));
+        params.insert("description".to_string(), opt_value(description));
+        let query = "CREATE (s:Skill {id: $id, name: $name, description: $description})";
+        self.run(query, Some(params))?;
+        Ok(())
+    }
+
+    pub fn add_department(&mut self, department: &JsonValue) -> Result<(), Error> {
+        let id = department.get("id").and_then(|v| v.as_str()).unwrap_or("");
+        let name = department.get("name").and_then(|v| v.as_str()).unwrap_or("");
+        let manager_id = department.get("manager_id").and_then(|v| v.as_str());
+        let created_date = department.get("created_date").and_then(|v| v.as_str());
+        let mut params = BTreeMap::new();
+        params.insert("id".to_string(), Value::String(id.into()));
+        params.insert("name".to_string(), Value::String(name.into()));
+        params.insert("manager_id".to_string(), opt_value(manager_id));
+        params.insert("created_date".to_string(), opt_value(created_date));
+        let query = "CREATE (d:Department {id: $id, name: $name, manager_id: $manager_id, created_date: $created_date})";
+        self.run(query, Some(params))?;
+        Ok(())
+    }
+
+    pub fn add_position(&mut self, position: &JsonValue) -> Result<(), Error> {
+        let id = position.get("id").and_then(|v| v.as_str()).unwrap_or("");
+        let title = position.get("title").and_then(|v| v.as_str()).unwrap_or("");
+        let department_id = position.get("department_id").and_then(|v| v.as_str());
+        let level = position.get("level").and_then(|v| v.as_str());
+        let start_date = position.get("start_date").and_then(|v| v.as_str());
+        let end_date = position.get("end_date").and_then(|v| v.as_str());
+        let mut params = BTreeMap::new();
+        params.insert("id".to_string(), Value::String(id.into()));
+        params.insert("title".to_string(), Value::String(title.into()));
+        params.insert("department_id".to_string(), opt_value(department_id));
+        params.insert("level".to_string(), opt_value(level));
+        params.insert("start_date".to_string(), opt_value(start_date));
+        params.insert("end_date".to_string(), opt_value(end_date));
+        let query = "CREATE (p:Position {id: $id, title: $title, department_id: $department_id, level: $level, start_date: $start_date, end_date: $end_date})";
+        self.run(query, Some(params))?;
+        Ok(())
+    }
+
+    pub fn add_project(&mut self, project: &JsonValue) -> Result<(), Error> {
+        let id = project.get("id").and_then(|v| v.as_str()).unwrap_or("");
+        let title = project.get("title").and_then(|v| v.as_str()).unwrap_or("");
+        let status = project.get("status").and_then(|v| v.as_str());
+        let mut params = BTreeMap::new();
+        params.insert("id".to_string(), Value::String(id.into()));
+        params.insert("title".to_string(), Value::String(title.into()));
+        params.insert("status".to_string(), opt_value(status));
+        let query = "CREATE (pr:Project {id: $id, title: $title, status: $status})";
+        self.run(query, Some(params))?;
+        Ok(())
+    }
+}
+
+// ----------------------------------------------------------------------
+// Value helpers
+// ----------------------------------------------------------------------
+fn value_to_string(v: &Value) -> String {
+    match v {
+        Value::Null => "null".to_string(),
+        Value::Bool(b) => b.to_string(),
+        Value::Int(i) => i.to_string(),
+        Value::Float(f) => f.to_string(),
+        Value::String(s) => s.to_string(),
+        Value::List(items) => {
+            let parts: Vec<String> = items.iter().map(|i| value_to_string(i)).collect();
+            format!("{:?}", parts)
+        }
+        Value::Map(m) => {
+            let parts: Vec<String> = m
+                .iter()
+                .map(|(k, val)| format!("{} = {}", k, value_to_string(val)))
+                .collect();
+            format!("{{{}}}", parts.join(", "))
+        }
+        _ => "null".to_string(),
+    }
+}
+
+fn value_to_json(v: &Value) -> JsonValue {
+    match v {
+        Value::Null => JsonValue::Null,
+        Value::Bool(b) => JsonValue::Bool(*b),
+        Value::Int(i) => JsonValue::from(*i),
+        Value::Float(f) => JsonValue::from(*f),
+        Value::String(s) => JsonValue::String(s.to_string()),
+        Value::List(items) => {
+            JsonValue::Array(items.iter().map(|i| value_to_json(i)).collect())
+        }
+        Value::Map(m) => {
+            let mut obj = serde_json::Map::new();
+            for (k, val) in m.iter() {
+                obj.insert(k.clone(), value_to_json(val));
+            }
+            JsonValue::Object(obj)
+        }
+        _ => JsonValue::Null,
+    }
+}
+
+fn value_as_string(v: &Value) -> Option<String> {
+    match v {
+        Value::Null => None,
+        Value::Bool(b) => Some(b.to_string()),
+        Value::Int(i) => Some(i.to_string()),
+        Value::Float(f) => Some(f.to_string()),
+        Value::String(s) => Some(s.to_string()),
+        _ => None,
+    }
+}
+
+fn value_labels(v: &Value) -> Vec<String> {
+    match v {
+        Value::List(items) => items
+            .iter()
+            .map(|i| value_as_string(i).unwrap_or_default())
+            .filter(|s| !s.is_empty())
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+fn value_map(v: &Value) -> BTreeMap<String, Value> {
+    match v {
+        Value::Map(m) => m.iter().map(|(k, val)| (k.clone(), val.clone())).collect(),
+        _ => BTreeMap::new(),
+    }
+}
+
+fn opt_value(s: Option<&str>) -> Value {
+    match s {
+        Some(x) => Value::String(x.into()),
+        None => Value::Null,
+    }
+}
+
+fn value_from_json(v: &JsonValue) -> Value {
+    match v {
+        JsonValue::Null => Value::Null,
+        JsonValue::Bool(b) => Value::Bool(*b),
+        JsonValue::Int(i) => Value::Int(*i),
+        JsonValue::Float(f) => Value::Float(*f),
+        JsonValue::String(s) => Value::String(s.as_str().into()),
+        JsonValue::Array(arr) => Value::List(Arc::new(
+            arr.iter()
+                .map(|x| value_from_json(x))
+                .collect::<Vec<Value>>(),
+        )),
+        JsonValue::Object(obj) => {
+            let mut m = BTreeMap::new();
+            for (k, val) in obj {
+                m.insert(k.clone(), value_from_json(val));
+            }
+            Value::Map(Arc::new(m))
+        }
+        _ => Value::Null,
+    }
+}
+
+// ----------------------------------------------------------------------
+// Helpers
+// ----------------------------------------------------------------------
+fn pseudo_random(seed: &str) -> f64 {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for b in seed.as_bytes() {
+        h ^= *b as u64;
+        h = h.wrapping_mul(0x1000_0000_01b3);
+    }
+    let r = ((h >> 11) as f64) / ((1u64 << 53) as f64);
+    r * 2.0 - 1.0
+}
+
+fn sample_graph() -> JsonValue {
+    let mut nodes: Vec<JsonValue> = Vec::new();
+    let mut edges: Vec<JsonValue> = Vec::new();
+
+    let departments = [
+        ("dept_1", "Engineering", "Department"),
+        ("dept_2", "Human Resources", "Department"),
+        ("dept_3", "Sales", "Department"),
+        ("dept_4", "Marketing", "Department"),
+        ("dept_5", "Finance", "Department"),
+    ];
+    for (nid, name, cat) in departments {
+        nodes.push(json!({
+            "id": nid,
+            "label": name,
+            "labels": [cat],
+            "x": pseudo_random(nid),
+            "y": pseudo_random(nid),
+            "size": 3.0,
+        }));
+    }
+
+    let positions = [
+        ("pos_1", "CTO", "Position"),
+        ("pos_2", "Senior Software Engineer", "Position"),
+        ("pos_3", "Software Engineer", "Position"),
+        ("pos_4", "Junior Developer", "Position"),
+        ("pos_5", "HR Director", "Position"),
+        ("pos_6", "HR Manager", "Position"),
+        ("pos_7", "Sales Director", "Position"),
+        ("pos_8", "Sales Manager", "Position"),
+        ("pos_9", "Marketing Director", "Position"),
+        ("pos_10", "CFO", "Position"),
+        ("pos_11", "DevOps Engineer", "Position"),
+        ("pos_12", "Data Scientist", "Position"),
+        ("pos_13", "Security Engineer", "Position"),
+    ];
+    for (nid, title, cat) in positions {
+        nodes.push(json!({
+            "id": nid,
+            "label": title,
+            "labels": [cat],
+            "x": pseudo_random(nid),
+            "y": pseudo_random(nid),
+            "size": 2.0,
+        }));
+    }
+
+    let employees = [
+        ("emp_1", "John Smith", "Engineering", "pos_1", "dept_1"),
+        ("emp_2", "Sarah Johnson", "Engineering", "pos_2", "dept_1"),
+        ("emp_3", "Michael Chen", "Engineering", "pos_3", "dept_1"),
+        ("emp_4", "Emily Davis", "Engineering", "pos_4", "dept_1"),
+        ("emp_5", "Kevin Rodriguez", "Engineering", "pos_12", "dept_1"),
+        ("emp_6", "Jennifer Wilson", "Human Resources", "pos_5", "dept_2"),
+        ("emp_7", "Robert Brown", "Human Resources", "pos_6", "dept_2"),
+        ("emp_8", "David Martinez", "Sales", "pos_7", "dept_3"),
+        ("emp_9", "Lisa Anderson", "Sales", "pos_8", "dept_3"),
+        ("emp_10", "Christopher Lee", "Marketing", "pos_9", "dept_4"),
+        ("emp_11", "Daniel Robinson", "Finance", "pos_10", "dept_5"),
+        ("emp_12", "Alex Turner", "Engineering", "pos_11", "dept_1"),
+        ("emp_13", "Emma Wilson", "Engineering", "pos_13", "dept_1"),
+    ];
+    for (nid, name, _dept_name, _pos_id, _dept_id) in employees {
+        nodes.push(json!({
+            "id": nid,
+            "label": name,
+            "labels": ["Employee"],
+            "x": pseudo_random(nid),
+            "y": pseudo_random(nid),
+            "size": 2.0,
+        }));
+    }
+
+    let skills = [
+        ("skill_1", "Python"),
+        ("skill_2", "JavaScript"),
+        ("skill_3", "Java"),
+        ("skill_4", "Go"),
+        ("skill_5", "React"),
+        ("skill_6", "Node.js"),
+        ("skill_7", "AWS"),
+        ("skill_8", "Kubernetes"),
+        ("skill_9", "Docker"),
+        ("skill_10", "Machine Learning"),
+        ("skill_11", "Leadership"),
+        ("skill_12", "Cybersecurity"),
+        ("skill_13", "Digital Marketing"),
+        ("skill_14", "Financial Planning"),
+        ("skill_15", "Recruitment"),
+    ];
+    for (nid, name) in skills {
+        nodes.push(json!({
+            "id": nid,
+            "label": name,
+            "labels": ["Skill"],
+            "x": pseudo_random(nid),
+            "y": pseudo_random(nid),
+            "size": 1.5,
+        }));
+    }
+
+    let projects = [
+        ("proj_1", "Cloud Migration"),
+        ("proj_2", "AI Agent Pipeline"),
+        ("proj_3", "Refonte SI"),
+    ];
+    for (nid, title) in projects {
+        nodes.push(json!({
+            "id": nid,
+            "label": title,
+            "labels": ["Project"],
+            "x": pseudo_random(nid),
+            "y": pseudo_random(nid),
+            "size": 2.5,
+        }));
+    }
+
+    let emp_skill_map = [
+        ("emp_1", "skill_1"),
+        ("emp_1", "skill_4"),
+        ("emp_1", "skill_11"),
+        ("emp_2", "skill_1"),
+        ("emp_2", "skill_5"),
+        ("emp_2", "skill_6"),
+        ("emp_2", "skill_7"),
+        ("emp_3", "skill_3"),
+        ("emp_3", "skill_8"),
+        ("emp_3", "skill_9"),
+        ("emp_4", "skill_2"),
+        ("emp_4", "skill_5"),
+        ("emp_5", "skill_1"),
+        ("emp_5", "skill_10"),
+        ("emp_6", "skill_11"),
+        ("emp_6", "skill_15"),
+        ("emp_8", "skill_11"),
+        ("emp_10", "skill_13"),
+        ("emp_11", "skill_14"),
+        ("emp_12", "skill_7"),
+        ("emp_12", "skill_8"),
+        ("emp_12", "skill_9"),
+        ("emp_13", "skill_12"),
+        ("emp_13", "skill_1"),
+    ];
+    for (eid, sid) in emp_skill_map {
+        edges.push(json!({
+            "id": format!("e_{}", eid),
+            "source": eid,
+            "target": sid,
+            "label": "PROFICIENT_IN",
+        }));
+    }
+
+    let emp_proj_map = [
+        ("emp_1", "proj_1"),
+        ("emp_2", "proj_1"),
+        ("emp_12", "proj_1"),
+        ("emp_1", "proj_2"),
+        ("emp_2", "proj_2"),
+        ("emp_5", "proj_2"),
+        ("emp_3", "proj_3"),
+        ("emp_4", "proj_3"),
+    ];
+    for (eid, pid) in emp_proj_map {
+        edges.push(json!({
+            "id": format!("e_{}_{}", eid, pid),
+            "source": eid,
+            "target": pid,
+            "label": "WORKS_ON",
+        }));
+    }
+
+    let reports = [
+        ("emp_2", "emp_1"),
+        ("emp_3", "emp_1"),
+        ("emp_4", "emp_1"),
+        ("emp_5", "emp_1"),
+        ("emp_7", "emp_6"),
+        ("emp_9", "emp_8"),
+    ];
+    for (eid, mid) in reports {
+        edges.push(json!({
+            "id": format!("e_{}", eid),
+            "source": eid,
+            "target": mid,
+            "label": "REPORTS_TO",
+        }));
+    }
+
+    json!({ "nodes": nodes, "edges": edges })
+}

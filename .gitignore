@@ -1,0 +1,12 @@
+target/
+debug/
+release/
+.env
+.env.*
+!.env.example
+relskills.rl
+relskills/
+__pycache__/
+*.pyc
+*.log
+.DS_Store
