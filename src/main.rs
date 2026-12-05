@@ -48,8 +48,15 @@ fn app_error(err: relate::Error) -> AppError {
 }
 
 async fn serve_static() -> Result<Html<String>, AppError> {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/static/graph-view-cytoscape.html");
-    let html = std::fs::read_to_string(path).unwrap_or_default();
+    // Default to the source-tree location so `cargo run` keeps working; a
+    // container (or packaged install) points STATIC_DIR at the deployed assets.
+    let dir = std::env::var("STATIC_DIR")
+        .unwrap_or_else(|_| concat!(env!("CARGO_MANIFEST_DIR"), "/static").to_string());
+    let path = std::path::Path::new(&dir).join("graph-view-cytoscape.html");
+    let html = std::fs::read_to_string(&path).map_err(|e| AppError {
+        status: StatusCode::INTERNAL_SERVER_ERROR,
+        message: format!("failed to read {}: {}", path.display(), e),
+    })?;
     Ok(Html(html))
 }
 
@@ -210,8 +217,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/projects", post(add_project))
         .with_state(state);
 
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:5000").await?;
-    println!("Relskills Rust server listening on http://127.0.0.1:5000");
+    // BIND_ADDR lets a container listen on 0.0.0.0 while local dev stays on
+    // loopback by default.
+    let bind_addr = std::env::var("BIND_ADDR").unwrap_or_else(|_| "127.0.0.1:5000".to_string());
+    let listener = tokio::net::TcpListener::bind(&bind_addr).await?;
+    println!("Relskills Rust server listening on http://{bind_addr}");
     axum::serve(listener, app).await?;
     Ok(())
 }

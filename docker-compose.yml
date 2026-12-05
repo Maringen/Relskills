@@ -1,0 +1,17 @@
+services:
+  relskills:
+    build: .
+    image: relskills:latest
+    ports:
+      - "5000:5000"
+    environment:
+      BIND_ADDR: 0.0.0.0:5000
+      STATIC_DIR: /app/static
+      RELATE_DATABASE: /data/relskills.rl
+      RELSKILLS_SEED: "1"
+    volumes:
+      - relskills-data:/data
+    restart: unless-stopped
+
+volumes:
+  relskills-data:

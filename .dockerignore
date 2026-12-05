@@ -1,0 +1,20 @@
+target/
+.git/
+.gitignore
+
+# Local database / runtime state
+relskills.rl
+*.rl
+*.log
+
+# Local env + editor/OS cruft
+.env
+.env.*
+!.env.example
+.DS_Store
+__pycache__/
+*.pyc
+
+# Container tooling itself
+Dockerfile
+docker-compose.yml

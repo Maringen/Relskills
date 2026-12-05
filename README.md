@@ -43,6 +43,8 @@ Relskills/
 │   └── graph.rs                # RelskillsGraph — Relate-backed graph service
 ├── static/
 │   └── graph-view-cytoscape.html   # Cytoscape view (copied from HRGraph2)
+├── Dockerfile                 # Multi-stage container build
+├── docker-compose.yml         # One-command build + run with a data volume
 ├── .env.example
 └── README.md
 ```
@@ -66,6 +68,34 @@ The API / dashboard is served at <http://127.0.0.1:5000>.
 | --- | --- |
 | API / dashboard | <http://127.0.0.1:5000> |
 | Relate store | `./relskills.rl` (single file) or `:memory:` |
+
+## Docker
+
+A multi-stage `Dockerfile` builds a small runtime image (Debian slim, non-root
+user) and persists the graph store on a volume.
+
+```bash
+# Build and run with Compose (recommended)
+docker compose up --build
+
+# …or plain Docker
+docker build -t relskills .
+docker run --rm -p 5000:5000 -v relskills-data:/data relskills
+```
+
+The dashboard is then available at <http://localhost:5000>.
+
+Container settings (all optional; defaults shown):
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `BIND_ADDR` | `0.0.0.0:5000` (container) / `127.0.0.1:5000` (local) | Listen address |
+| `STATIC_DIR` | `/app/static` (container) / the repo's `static/` (local) | Where `graph-view-cytoscape.html` is read from |
+| `RELATE_DATABASE` | `/data/relskills.rl` (container) / `./relskills.rl` (local) | Relate store |
+| `RELSKILLS_SEED` | `1` | Seed the demo graph when the store is empty |
+
+The `/data` volume keeps the demo graph across restarts; delete the volume to
+re-seed from scratch.
 
 ## API endpoints
 
