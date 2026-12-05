@@ -1,4 +1,5 @@
 mod graph;
+mod nl;
 
 use axum::{
     body::Body,
@@ -34,7 +35,7 @@ impl IntoResponse for AppError {
         let body = serde_json::to_string(&ErrorResponse { error: self.message })
             .unwrap_or_else(|_| "{\"error\":\"internal error\"}".to_string());
         let mut response = Response::new(Body::from(body));
-        response.status(self.status);
+        *response.status_mut() = self.status;
         response
     }
 }
@@ -48,7 +49,7 @@ fn app_error(err: relate::Error) -> AppError {
 
 async fn serve_static() -> Result<Html<String>, AppError> {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/static/graph-view-cytoscape.html");
-    let html = std::fs::read(path).unwrap_or_default();
+    let html = std::fs::read_to_string(path).unwrap_or_default();
     Ok(Html(html))
 }
 
@@ -67,11 +68,17 @@ async fn get_graph(State(state): State<AppState>) -> Result<Json<JsonValue>, App
 #[derive(Debug, serde::Deserialize)]
 struct QueryRequest {
     query: String,
+    /// "natural" or "cypher". When omitted, the query is auto-detected.
+    #[serde(default)]
+    mode: Option<String>,
+    /// UI language used to localize natural-language help: en, fr, it, de.
+    #[serde(default)]
+    lang: Option<String>,
 }
 
 async fn run_query(
-    Json(payload): Json<QueryRequest>,
     State(state): State<AppState>,
+    Json(payload): Json<QueryRequest>,
 ) -> Result<Json<JsonValue>, AppError> {
     if payload.query.trim().is_empty() {
         return Err(AppError {
@@ -79,8 +86,20 @@ async fn run_query(
             message: "Query cannot be empty".to_string(),
         });
     }
+    let natural = match payload.mode.as_deref() {
+        Some("natural") => true,
+        Some("cypher") => false,
+        _ => !nl::looks_like_cypher(&payload.query),
+    };
+    let lang = payload.lang.as_deref().unwrap_or("en");
     let mut graph = state.graph.lock().await;
-    let data = graph.run_query(&payload.query).map_err(app_error)?;
+    let data = if natural {
+        graph
+            .run_natural_query(&payload.query, lang)
+            .map_err(app_error)?
+    } else {
+        graph.run_query(&payload.query).map_err(app_error)?
+    };
     Ok(Json(data))
 }
 
@@ -96,8 +115,8 @@ struct RelateRequest {
 }
 
 async fn relate(
-    Json(payload): Json<RelateRequest>,
     State(state): State<AppState>,
+    Json(payload): Json<RelateRequest>,
 ) -> Result<Json<JsonValue>, AppError> {
     if payload.rel_type.trim().is_empty() {
         return Err(AppError {
@@ -120,8 +139,8 @@ async fn relate(
 }
 
 async fn add_employee(
-    Json(payload): Json<JsonValue>,
     State(state): State<AppState>,
+    Json(payload): Json<JsonValue>,
 ) -> Result<Json<JsonValue>, AppError> {
     let id = payload.get("id").cloned().unwrap_or(serde_json::Value::Null);
     let mut graph = state.graph.lock().await;
@@ -130,8 +149,8 @@ async fn add_employee(
 }
 
 async fn add_skill(
-    Json(payload): Json<JsonValue>,
     State(state): State<AppState>,
+    Json(payload): Json<JsonValue>,
 ) -> Result<Json<JsonValue>, AppError> {
     let id = payload.get("id").cloned().unwrap_or(serde_json::Value::Null);
     let mut graph = state.graph.lock().await;
@@ -140,8 +159,8 @@ async fn add_skill(
 }
 
 async fn add_department(
-    Json(payload): Json<JsonValue>,
     State(state): State<AppState>,
+    Json(payload): Json<JsonValue>,
 ) -> Result<Json<JsonValue>, AppError> {
     let id = payload.get("id").cloned().unwrap_or(serde_json::Value::Null);
     let mut graph = state.graph.lock().await;
@@ -150,8 +169,8 @@ async fn add_department(
 }
 
 async fn add_position(
-    Json(payload): Json<JsonValue>,
     State(state): State<AppState>,
+    Json(payload): Json<JsonValue>,
 ) -> Result<Json<JsonValue>, AppError> {
     let id = payload.get("id").cloned().unwrap_or(serde_json::Value::Null);
     let mut graph = state.graph.lock().await;
@@ -160,8 +179,8 @@ async fn add_position(
 }
 
 async fn add_project(
-    Json(payload): Json<JsonValue>,
     State(state): State<AppState>,
+    Json(payload): Json<JsonValue>,
 ) -> Result<Json<JsonValue>, AppError> {
     let id = payload.get("id").cloned().unwrap_or(serde_json::Value::Null);
     let mut graph = state.graph.lock().await;
@@ -172,10 +191,8 @@ async fn add_project(
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let uri = std::env::var("RELATE_DATABASE").unwrap_or_else(|_| "./relskills.rl".to_string());
-    let graph = Arc::new(
-        RelskillsGraph::open(&uri)
-            .map_err(|e| format!("failed to open Relate store: {}", e))?,
-    );
+    let graph = RelskillsGraph::open(&uri)
+        .map_err(|e| format!("failed to open Relate store: {}", e))?;
     let state = AppState {
         graph: Arc::new(tokio::sync::Mutex::new(graph)),
     };

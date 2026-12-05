@@ -56,6 +56,10 @@ cargo run          # needs a Rust toolchain (rustup); fetches the `relate` crate
 The backend opens the Relate store configured through the `RELATE_DATABASE`
 environment variable (default: `./relskills.rl`).
 
+When the store is empty, the demo graph shown by the dashboard is merged into
+it on startup so the Query Chat has data to answer questions about. Set
+`RELSKILLS_SEED=0` to start with an empty store instead.
+
 The API / dashboard is served at <http://127.0.0.1:5000>.
 
 | Service | URL |
@@ -69,7 +73,7 @@ The API / dashboard is served at <http://127.0.0.1:5000>.
 | --- | --- | --- |
 | GET | `/` | Serves the Cytoscape graph view |
 | GET | `/graph` | Returns `{nodes: [...], edges: [...]}` for the Cytoscape view |
-| POST | `/query` | Runs a Cypher query, returns the result text |
+| POST | `/query` | Runs Cypher or natural-language queries (see below) |
 | POST | `/relate` | Creates (merges) a relationship between two nodes |
 | POST | `/employees` | Creates an `Employee` node |
 | POST | `/skills` | Creates a `Skill` node |
@@ -77,6 +81,19 @@ The API / dashboard is served at <http://127.0.0.1:5000>.
 | POST | `/positions` | Creates a `Position` node |
 | POST | `/projects` | Creates a `Project` node |
 | GET | `/health` | Health check |
+
+### Query modes
+
+`POST /query` accepts `{"query": "...", "mode": "natural" | "cypher"}`.
+`mode` is optional: when omitted, the query is treated as Cypher if it starts
+with a Cypher keyword (`MATCH`, `RETURN`, `CREATE`, …), otherwise as a natural
+question. In `natural` mode the server translates common questions in
+**English, French, Italian and German** — such as *"who knows Python?"*,
+*"Qui connaît Python ?"*, *"Chi conosce Python?"* or *"Wer kennt Python?"* —
+into Cypher, resolving skill/department/position/project/employee names from
+the live graph. Unrecognized questions return a localized help message rather
+than an error. The dashboard's **NL / Cypher** toggle sends the matching mode
+and the selected UI language.
 
 ### Example: relate an employee to a skill
 
@@ -87,7 +104,7 @@ POST /relate
   "source_id": "emp_1",
   "target_label": "Skill",
   "target_id": "skill_python",
-  "type": "PROFICIENT_IN",
+  "rel_type": "PROFICIENT_IN",
   "properties": {"acquired_date": "2024-01-15", "proficiency_level": "Expert"}
 }
 ```
@@ -110,6 +127,8 @@ and adapted for Relskills:
 - Fetches `/graph` for the graph data, renders nodes / edges with typed colors
 - Filter panel (node types, skills, departments, employees, positions, projects)
 - Search, legend, zoom / fit controls, chat query panel (NL + Cypher mode)
+- NL query answers highlight the matched nodes (and the edges connecting them)
+  in the graph view; the API returns their element ids in `highlights`
 - Draggable filter / legend / chat panels, tooltips, neighborhood highlighting
 
 ## License

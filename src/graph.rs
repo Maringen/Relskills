@@ -4,10 +4,10 @@
 //! (https://relatedb.ai) - through its Rust crate.
 
 use relate::{Database, Error, QueryResult, Value};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use serde_json::{json, JsonValue};
+use serde_json::{json, Value as JsonValue};
 
 pub struct RelskillsGraph {
     uri: String,
@@ -17,10 +17,98 @@ pub struct RelskillsGraph {
 impl RelskillsGraph {
     pub fn open(uri: &str) -> Result<Self, Error> {
         let database = Database::open(uri)?;
-        Ok(Self {
+        let mut graph = Self {
             uri: uri.to_string(),
             database,
-        })
+        };
+        // Populate a fresh store with the demo graph the dashboard advertises,
+        // so natural-language questions have data to answer. Set
+        // RELSKILLS_SEED=0 to start with an empty store instead.
+        let seed_enabled = std::env::var("RELSKILLS_SEED")
+            .map(|v| v != "0")
+            .unwrap_or(true);
+        if seed_enabled {
+            graph.seed_if_empty()?;
+        }
+        Ok(graph)
+    }
+
+    /// Merge the demo dataset into the store when it is empty.
+    fn seed_if_empty(&mut self) -> Result<(), Error> {
+        let result = self.run("MATCH (n) RETURN count(n) AS c", None)?;
+        let count = result
+            .rows
+            .first()
+            .and_then(|row| row.first())
+            .map(|v| match v {
+                Value::Int(i) => *i,
+                _ => 0,
+            })
+            .unwrap_or(0);
+        if count > 0 {
+            return Ok(());
+        }
+
+        let sample = sample_graph();
+
+        if let Some(nodes) = sample.get("nodes").and_then(|v| v.as_array()) {
+            for node in nodes {
+                let Some(kind) = node
+                    .get("labels")
+                    .and_then(|v| v.as_array())
+                    .and_then(|a| a.first())
+                    .and_then(|v| v.as_str())
+                else {
+                    continue;
+                };
+                let Some(id) = node.get("id").and_then(|v| v.as_str()) else {
+                    continue;
+                };
+                let Some(label) = node.get("label").and_then(|v| v.as_str()) else {
+                    continue;
+                };
+                if !matches!(
+                    kind,
+                    "Employee" | "Department" | "Skill" | "Project" | "Position"
+                ) {
+                    continue;
+                }
+                let prop = if kind == "Position" { "title" } else { "name" };
+                let query = format!("MERGE (n:{kind} {{id: $id}}) SET n.{prop} = $label");
+                let mut params = BTreeMap::new();
+                params.insert("id".to_string(), Value::String(id.into()));
+                params.insert("label".to_string(), Value::String(label.into()));
+                self.run(&query, Some(params))?;
+            }
+        }
+
+        if let Some(edges) = sample.get("edges").and_then(|v| v.as_array()) {
+            for edge in edges {
+                let Some(rel) = edge.get("label").and_then(|v| v.as_str()) else {
+                    continue;
+                };
+                let Some(source) = edge.get("source").and_then(|v| v.as_str()) else {
+                    continue;
+                };
+                let Some(target) = edge.get("target").and_then(|v| v.as_str()) else {
+                    continue;
+                };
+                if !matches!(
+                    rel,
+                    "PROFICIENT_IN" | "WORKS_ON" | "REPORTS_TO" | "WORKS_IN" | "HAS_POSITION"
+                ) {
+                    continue;
+                }
+                let query =
+                    format!("MATCH (a {{id: $source}}), (b {{id: $target}}) MERGE (a)-[:{rel}]->(b)");
+                let mut params = BTreeMap::new();
+                params.insert("source".to_string(), Value::String(source.into()));
+                params.insert("target".to_string(), Value::String(target.into()));
+                self.run(&query, Some(params))?;
+            }
+        }
+
+        Ok(())
     }
 
     fn run(
@@ -146,6 +234,90 @@ impl RelskillsGraph {
     }
 
     // ------------------------------------------------------------------
+    // Natural-language query (Query Chat)
+    // ------------------------------------------------------------------
+    pub fn run_natural_query(&mut self, input: &str, lang: &str) -> Result<JsonValue, Error> {
+        let entities = self.entity_index()?;
+        let Some(cypher) = crate::nl::to_cypher(input, &entities) else {
+            return Ok(json!({
+                "result": crate::nl::help_text(lang),
+                "highlights": [],
+            }));
+        };
+
+        let result = self.run(&cypher, None)?;
+        let columns = &result.header.columns;
+
+        let mut lines: Vec<String> = Vec::new();
+        let mut highlights: BTreeSet<String> = BTreeSet::new();
+
+        for row in &result.rows {
+            let mut parts: Vec<String> = Vec::new();
+            for (i, col) in columns.iter().enumerate() {
+                let value = if i < row.len() {
+                    value_to_string(&row[i])
+                } else {
+                    "null".to_string()
+                };
+
+                // Columns aliased `<something>_id` carry graph element ids used
+                // to highlight nodes in the Cytoscape view; they are not shown.
+                if col.ends_with("_id") {
+                    if value != "null" && !value.is_empty() {
+                        highlights.insert(value);
+                    }
+                } else {
+                    parts.push(format!("{} = {}", col, value));
+                }
+            }
+            if !parts.is_empty() {
+                lines.push(parts.join(" | "));
+            }
+        }
+
+        let text = if lines.is_empty() {
+            "Query executed successfully. No results returned.".to_string()
+        } else {
+            lines.join("\n")
+        };
+
+        Ok(json!({
+            "result": text,
+            "highlights": highlights.into_iter().collect::<Vec<_>>(),
+        }))
+    }
+
+    /// Collect the node names currently in the graph, grouped by label, so the
+    /// natural-language layer can resolve entities regardless of language.
+    fn entity_index(&mut self) -> Result<crate::nl::EntityIndex, Error> {
+        let result = self.run(
+            "MATCH (n) RETURN labels(n) AS labels, coalesce(n.name, n.title) AS name",
+            None,
+        )?;
+
+        let mut index = crate::nl::EntityIndex::default();
+        for row in &result.rows {
+            if row.len() < 2 {
+                continue;
+            }
+            let kind = value_labels(&row[0]).into_iter().next().unwrap_or_default();
+            let name = value_to_string(&row[1]);
+            if name.is_empty() || name == "null" {
+                continue;
+            }
+            match kind.as_str() {
+                "Employee" => index.employees.push(name),
+                "Skill" => index.skills.push(name),
+                "Department" => index.departments.push(name),
+                "Position" => index.positions.push(name),
+                "Project" => index.projects.push(name),
+                _ => {}
+            }
+        }
+        Ok(index)
+    }
+
+    // ------------------------------------------------------------------
     // Relationships (match-or-create via MERGE)
     // ------------------------------------------------------------------
     pub fn relate(
@@ -169,7 +341,7 @@ impl RelskillsGraph {
         let mut params = BTreeMap::new();
         params.insert("source_id".to_string(), Value::String(source_id.into()));
         params.insert("target_id".to_string(), Value::String(target_id.into()));
-        params.insert("props".to_string(), Value::Map(Arc::new(props_map)));
+        params.insert("props".to_string(), Value::Map(Arc::new(props_map.into())));
         let result = self.run(&query, Some(params))?;
         let stats = &result.stats;
         let nodes_created = stats.nodes_created;
@@ -301,6 +473,7 @@ fn value_to_string(v: &Value) -> String {
     }
 }
 
+#[allow(dead_code)]
 fn value_to_json(v: &Value) -> JsonValue {
     match v {
         Value::Null => JsonValue::Null,
@@ -362,8 +535,15 @@ fn value_from_json(v: &JsonValue) -> Value {
     match v {
         JsonValue::Null => Value::Null,
         JsonValue::Bool(b) => Value::Bool(*b),
-        JsonValue::Int(i) => Value::Int(*i),
-        JsonValue::Float(f) => Value::Float(*f),
+        JsonValue::Number(n) => {
+            if let Some(i) = n.as_i64() {
+                Value::Int(i)
+            } else if let Some(f) = n.as_f64() {
+                Value::Float(f)
+            } else {
+                Value::Null
+            }
+        }
         JsonValue::String(s) => Value::String(s.as_str().into()),
         JsonValue::Array(arr) => Value::List(Arc::new(
             arr.iter()
@@ -375,9 +555,8 @@ fn value_from_json(v: &JsonValue) -> Value {
             for (k, val) in obj {
                 m.insert(k.clone(), value_from_json(val));
             }
-            Value::Map(Arc::new(m))
+            Value::Map(Arc::new(m.into()))
         }
-        _ => Value::Null,
     }
 }
 
@@ -457,7 +636,7 @@ fn sample_graph() -> JsonValue {
         ("emp_12", "Alex Turner", "Engineering", "pos_11", "dept_1"),
         ("emp_13", "Emma Wilson", "Engineering", "pos_13", "dept_1"),
     ];
-    for (nid, name, _dept_name, _pos_id, _dept_id) in employees {
+    for (nid, name, _dept_name, pos_id, dept_id) in employees {
         nodes.push(json!({
             "id": nid,
             "label": name,
@@ -465,6 +644,18 @@ fn sample_graph() -> JsonValue {
             "x": pseudo_random(nid),
             "y": pseudo_random(nid),
             "size": 2.0,
+        }));
+        edges.push(json!({
+            "id": format!("e_{}_works_in", nid),
+            "source": nid,
+            "target": dept_id,
+            "label": "WORKS_IN",
+        }));
+        edges.push(json!({
+            "id": format!("e_{}_has_position", nid),
+            "source": nid,
+            "target": pos_id,
+            "label": "HAS_POSITION",
         }));
     }
 
@@ -540,7 +731,7 @@ fn sample_graph() -> JsonValue {
     ];
     for (eid, sid) in emp_skill_map {
         edges.push(json!({
-            "id": format!("e_{}", eid),
+            "id": format!("e_{}_skill_{}", eid, sid),
             "source": eid,
             "target": sid,
             "label": "PROFICIENT_IN",
@@ -576,7 +767,7 @@ fn sample_graph() -> JsonValue {
     ];
     for (eid, mid) in reports {
         edges.push(json!({
-            "id": format!("e_{}", eid),
+            "id": format!("e_reports_{}_{}", eid, mid),
             "source": eid,
             "target": mid,
             "label": "REPORTS_TO",

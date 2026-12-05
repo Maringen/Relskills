@@ -447,6 +447,7 @@
                 chatFoundPosition: 'Trouvé {count} employés dans la position {position}:',
                 chatFoundEmployees: 'Trouvé {count} employés dans le système:',
                 chatCypherSuccess: 'Requête Cypher exécutée avec succès. Trouvé {count} résultats:',
+                chatCypherPosition: 'Requête Cypher exécutée. Trouvé {count} résultats:',
                 chatCypherNodes: 'Requête Cypher exécutée avec succès. Trouvé {count} nœuds {type}:',
                 chatHelp: "Je comprends que vous posez des questions sur le graphe de connaissances RH. Essayez des requêtes comme:\n• 'Qui est compétent en Python?'\n• 'Montrez tous les employés de l\\'Engineering'\n• 'Qui travaille comme Responsable Marketing?'\n• 'Qui est notre DAF?'\n• 'Qui est le DSI?'",
                 chatCypherHelp: "Requête Cypher exécutée. Pour cette démo, essayez:\n• MATCH (e:Employee)-[:PROFICIENT_IN]->(s:Skill) WHERE s.label = 'Python' RETURN e\n• MATCH (e:Employee)-[:WORKS_IN]->(d:Department) WHERE d.label = 'Engineering' RETURN e",
@@ -516,7 +517,7 @@
                 clear: 'Löschen',
                 searchPlaceholder: '🔍 Knoten suchen...',
                 chatQuery: 'Abfrage-Chat',
-                legend: 'Legenda',
+                legend: 'Legende',
                 fitView: 'Ansicht anpassen',
                 redoLayout: 'Layout neu berechnen',
                 zoomIn: 'Zoom +',
@@ -957,12 +958,12 @@
                 const response = await fetch('/query', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ query: query })
+                    body: JSON.stringify({ query: query, mode: queryMode, lang: currentLang })
                 });
 
                 if (!response.ok) {
                     const errorData = await response.json().catch(() => ({}));
-                    throw new Error(errorData.detail || 'Query failed');
+                    throw new Error(errorData.error || errorData.detail || 'Query failed');
                 }
 
                 const data = await response.json();
@@ -970,6 +971,11 @@
 
                 // Add assistant response
                 addChatMessage(data.result, false);
+
+                // Highlight the nodes this query matched in the graph view
+                if (Array.isArray(data.highlights) && data.highlights.length) {
+                    highlightNodesInGraph(data.highlights);
+                }
 
                 // Note: In the future, if the backend returns structured node lists,
                 // we can call addChatResults(data.results) here to enable clickable links.
@@ -1073,6 +1079,45 @@
                     cy.animate({ fit: { eles: neighborhood, padding: 50 }, duration: 500 });
                 }
             });
+        }
+
+        // Highlight all nodes matched by a Query Chat answer, plus the edges
+        // that connect them (e.g. employee -> matched skill), and fit the view.
+        function highlightNodesInGraph(nodeIds) {
+            if (!cy || !Array.isArray(nodeIds) || nodeIds.length === 0) return;
+
+            const wanted = new Set(nodeIds.map(String));
+            const nodes = cy.nodes().filter(n => wanted.has(String(n.id())));
+            if (nodes.length === 0) return;
+
+            const persons = nodes.filter(n => n.data('type') === 'Employee');
+
+            cy.batch(() => {
+                cy.elements().removeClass('dimmed').removeClass('highlighted');
+                cy.nodes().style('width', 30).style('height', 30).style('border-width', 0);
+
+                const connectingEdges = cy.edges().filter(e =>
+                    wanted.has(String(e.source().id())) && wanted.has(String(e.target().id()))
+                );
+
+                cy.elements().addClass('dimmed');
+                nodes.removeClass('dimmed').addClass('highlighted').style({
+                    'border-width': 3,
+                    'border-color': '#667eea'
+                });
+                // Make the matching persons stand out from the context nodes
+                if (persons.length > 0) {
+                    persons.style({
+                        'width': 55,
+                        'height': 55,
+                        'border-width': 5,
+                        'border-color': '#e91e63'
+                    });
+                }
+                connectingEdges.removeClass('dimmed').addClass('highlighted');
+            });
+
+            cy.animate({ fit: { eles: nodes, padding: 60 }, duration: 500 });
         }
 
         function toggleChatPanel() {
