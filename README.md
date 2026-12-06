@@ -42,7 +42,10 @@ Relskills/
 │   ├── main.rs                 # Axum server (routes, state, error handling)
 │   └── graph.rs                # RelskillsGraph — Relate-backed graph service
 ├── static/
-│   └── graph-view-cytoscape.html   # Cytoscape view (copied from HRGraph2)
+│   ├── graph-view-cytoscape.html   # Cytoscape view (copied from HRGraph2)
+│   └── demos/demoday.html          # Self-contained product demo
+├── scripts/
+│   └── record-demo.mjs         # Records the demo walkthrough to MP4
 ├── Dockerfile                 # Multi-stage container build
 ├── docker-compose.yml         # One-command build + run with a data volume
 ├── .env.example
@@ -160,6 +163,33 @@ and adapted for Relskills:
 - NL query answers highlight the matched nodes (and the edges connecting them)
   in the graph view; the API returns their element ids in `highlights`
 - Draggable filter / legend / chat panels, tooltips, neighborhood highlighting
+
+## Product demo
+
+[`static/demos/demoday.html`](static/demos/demoday.html) is a self-contained
+walkthrough of the dashboard, served at <http://127.0.0.1:5000/demos/demoday.html>
+and linked from the dashboard header. It mirrors the real Cytoscape chrome — the
+header search, the gradient Filters panel, the legend, the view controls and the
+collapsible Query Chat — over the same seeded graph, in three guided steps
+(browse by skill → search the graph → ask in plain English, EN/FR/IT/DE).
+
+Keyboard `←` / `→` change steps, `?step=N` deep-links one, and a host page can
+drive it with `postMessage({type: "setStep", step: N})`.
+
+### Recording the video
+
+`scripts/record-demo.mjs` drives that page in headless Chrome over CDP, records
+the screen with `Page.startScreencast` and encodes the result with `ffmpeg`.
+
+```bash
+cargo run &                                  # the demo must be served
+node scripts/record-demo.mjs recordings/demo.mp4
+```
+
+The recording is a 1080×1080 H.264 MP4 of ~85 s: the whole graph, filtering to
+Python, searching for `python` and `kubernetes`, three Query Chat answers
+(NL, NL, Cypher), a language switch and a re-layout. Requirements: a Chromium
+binary (`CHROME_BIN`, defaults to Brave) and `ffmpeg` on `PATH`.
 
 ## License
 

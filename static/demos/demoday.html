@@ -705,12 +705,22 @@ function graphSVG(){
       <path d="M0,0 L6,3 L0,6 z" fill="${c}"/>
     </marker>`).join("");
 
-  const v = S.view;
   return `<defs>${markers}</defs>
-    <g transform="translate(${v.x||W/2} ${v.y||H/2}) scale(${v.z||1})
-       translate(${-(v.cx||W/2)} ${-(v.cy||H/2)})">
+    <g id="scene" transform="${viewTransform()}">
       ${gx}${nx}
     </g>`;
+}
+
+function viewTransform(){
+  const v = S.view;
+  return `translate(${v.x||W/2} ${v.y||H/2}) scale(${v.z||1}) ` +
+         `translate(${-(v.cx||W/2)} ${-(v.cy||H/2)})`;
+}
+
+function paintView(){
+  const scene = document.getElementById("scene");
+  if (scene) scene.setAttribute("transform", viewTransform());
+  else paint();
 }
 
 function boundsOf(ids){
@@ -725,7 +735,7 @@ function boundsOf(ids){
   return {minX:minX-38, maxX:maxX+38, minY:minY-22, maxY:maxY+26};
 }
 
-function renderGraph(){
+function targetView(){
   const f = focusSet();
   if (f && f.kind !== "types" && f.ids && f.ids.size){
     // Frame the spotlight inside the area the open panels leave free.
@@ -734,15 +744,45 @@ function renderGraph(){
     // the open Query Chat covers the lower right corner, so use the band above it
     const y1 = S.chatOpen ? 156 : H - 12;
     const fitZ = Math.min((x1-x0)/(b.maxX-b.minX), (y1-y0)/(b.maxY-b.minY));
-    S.view = {
+    return {
       x:(x0+x1)/2, y:(y0+y1)/2,
       z: Math.max(0.72, Math.min(1.8, fitZ)) * S.zoom,
       cx:(b.minX+b.maxX)/2, cy:(b.minY+b.maxY)/2
     };
-  } else {
-    S.view = {x:W/2, y:H/2, z:S.zoom, cx:W/2, cy:H/2};
   }
-  document.getElementById("graph").innerHTML = graphSVG();
+  return {x:W/2, y:H/2, z:S.zoom, cx:W/2, cy:H/2};
+}
+
+function paint(){ document.getElementById("graph").innerHTML = graphSVG(); }
+
+let viewAnim = 0;
+function renderGraph(instant){
+  const to = targetView();
+  if (instant || !S.view){
+    if (viewAnim) cancelAnimationFrame(viewAnim);
+    viewAnim = 0;
+    S.view = to;
+    paint();
+    return;
+  }
+  const from = {...S.view};
+  const dur = 760, t0 = performance.now();
+  if (viewAnim) cancelAnimationFrame(viewAnim);
+  paint();   // apply the new focus/dimming right away, then glide the camera
+  const tick = now => {
+    const k = Math.min(1, (now - t0) / dur);
+    const e = 1 - Math.pow(1 - k, 3);          // easeOutCubic, same feel as cytoscape's fit
+    S.view = {
+      x:  from.x  + (to.x  - from.x ) * e,
+      y:  from.y  + (to.y  - from.y ) * e,
+      z:  from.z  + (to.z  - from.z ) * e,
+      cx: from.cx + (to.cx - from.cx) * e,
+      cy: from.cy + (to.cy - from.cy) * e
+    };
+    paintView();
+    viewAnim = k < 1 ? requestAnimationFrame(tick) : 0;
+  };
+  viewAnim = requestAnimationFrame(tick);
 }
 
 /* ---------------------------------------------------------------
@@ -945,7 +985,7 @@ function renderChat(){
     return;
   }
   body.innerHTML = S.messages.map(renderMsg).join("");
-  body.scrollTop = 0;
+  body.scrollTop = body.scrollHeight;
 }
 
 function send(){
@@ -953,7 +993,7 @@ function send(){
   const text = input.value.trim();
   if (!text) return;
   const m = answer(text);
-  S.messages.unshift(m);
+  S.messages.push(m);
   input.value = "";
   if (m.ids && m.ids.length){
     const persons = new Set((m.people||[]).map(p=>p.id));
@@ -1113,7 +1153,7 @@ function applyStep(n){
     renderGraph();
   } else {
     const m = answer("Who knows Python?");
-    S.messages.unshift(m);
+    S.messages.push(m);
     S.focus = {ids:new Set(m.ids), direct:new Set(m.ids),
       persons:new Set(m.people.map(p=>p.id)), kind:"chat"};
     renderChat();
