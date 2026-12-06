@@ -6,194 +6,36 @@
 <title>Relskills — product demo</title>
 <style>
 :root{
-  --bg:#0f1117;
-  --bg-sidebar:#0a0c10;
-  --bg-card:#181b22;
-  --border:#1e2029;
-  --text:#e4e4e7;
-  --muted:#71717a;
-  --faint:#52525b;
   --brand:#667eea;
-  --brand-dim:rgba(102,126,234,.12);
+  --brand2:#764ba2;
+  --bg:#fafafa;
+  --surface:#ffffff;
+  --line:#e9e9ef;
+  --ink:#333333;
+  --body:#555555;
+  --muted:#8a8a93;
   --font:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",
          Roboto,Helvetica,Arial,sans-serif;
-  --mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,
-         Consolas,monospace
+  --mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{
-  height:100%;overflow:hidden;font-family:var(--font);
-  font-size:14px;color:var(--text);background:var(--bg);
-  -webkit-font-smoothing:antialiased
-}
-
-/* ---- layout ---- */
-.shell{display:flex;height:100vh}
-.sidebar{
-  width:220px;min-width:220px;flex-shrink:0;
-  background:var(--bg-sidebar);border-right:1px solid var(--border);
-  display:flex;flex-direction:column;overflow-y:auto
-}
-.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
-
-/* ---- sidebar ---- */
-.sidebar-logo{
-  padding:20px 20px 16px;display:flex;align-items:center;
-  gap:10px;font-size:15px;font-weight:600;letter-spacing:-.01em
-}
-.logo-icon{
-  width:22px;height:22px;border-radius:5px;
-  display:flex;align-items:center;justify-content:center
-}
-.sidebar-section{padding:4px 12px;margin-bottom:4px}
-.section-label{
-  font-size:11px;text-transform:uppercase;letter-spacing:.08em;
-  color:var(--faint);padding:8px 8px 6px;font-weight:500
-}
-.nav-item{
-  display:flex;align-items:center;gap:9px;padding:7px 10px;
-  border-radius:6px;color:var(--muted);font-size:13px;
-  cursor:pointer;transition:all .12s;user-select:none
-}
-.nav-item:hover{background:var(--bg-card);color:var(--text)}
-.nav-item.active{background:var(--brand-dim);color:var(--brand)}
-.nav-item svg{width:16px;height:16px;flex-shrink:0;opacity:.6}
-.nav-item.active svg{opacity:1}
-.nav-item .icon{
-  width:4px;height:4px;border-radius:50%;
-  background:currentColor;opacity:.5;flex-shrink:0
-}
-.nav-item.active .icon{opacity:1;background:var(--brand)}
-.nav-divider{height:1px;background:var(--border);margin:8px 12px}
-
-/* ---- topbar ---- */
-.topbar{
-  height:48px;border-bottom:1px solid var(--border);
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 24px;background:var(--bg)
-}
-.topbar-search{
-  display:flex;align-items:center;gap:8px;
-  background:var(--bg-card);border:1px solid var(--border);
-  border-radius:8px;padding:6px 12px;font-size:12px;
-  color:var(--muted);width:240px
-}
-.topbar-search kbd{
-  font-family:var(--font);font-size:10px;background:var(--bg);
-  border:1px solid var(--border);border-radius:4px;
-  padding:1px 5px;color:var(--faint);margin-left:auto
-}
-
-/* ---- content ---- */
-.content{flex:1;overflow-y:auto;padding:28px 32px}
-.breadcrumb{
-  font-size:12px;color:var(--faint);margin-bottom:24px;
-  display:flex;align-items:center;gap:6px
-}
-.breadcrumb a{color:var(--muted);text-decoration:none}
-h1{font-size:28px;font-weight:700;letter-spacing:-.03em;
-   margin-bottom:8px;line-height:1.2}
-.desc{color:var(--text);font-size:15px;line-height:1.6;
-      margin-bottom:28px;opacity:0.85}
-h2{font-size:20px;font-weight:600;letter-spacing:-.02em;
-   margin:32px 0 12px;padding-top:20px;
-   border-top:1px solid var(--border)}
-p{color:var(--muted);font-size:14px;line-height:1.7;
-  margin-bottom:16px}
-
-/* ---- code ---- */
-.code-block{
-  background:var(--bg-sidebar);border:1px solid var(--border);
-  border-radius:8px;padding:16px 18px;font-family:var(--mono);
-  font-size:12.5px;line-height:1.7;overflow-x:auto;
-  margin-bottom:20px;position:relative
-}
-.code-block .copy{
-  position:absolute;top:10px;right:10px;background:var(--bg-card);
-  border:1px solid var(--border);border-radius:5px;
-  padding:4px 8px;font-size:10px;color:var(--muted);
-  cursor:pointer;font-family:var(--font)
-}
-code{
-  font-family:var(--mono);font-size:12px;background:var(--bg-card);
-  border:1px solid var(--border);border-radius:4px;
-  padding:2px 6px;color:var(--brand)
-}
-
-/* ---- callout ---- */
-.callout{
-  background:var(--brand-dim);
-  border:1px solid color-mix(in srgb,var(--brand) 20%,transparent);
-  border-radius:8px;padding:14px 18px;margin-bottom:20px;
-  display:flex;gap:10px;align-items:flex-start;font-size:13px;
-  line-height:1.55;color:var(--text)
-}
-.callout-icon{color:var(--brand);flex-shrink:0;font-size:16px;
-              margin-top:1px}
-
-/* ---- tables ---- */
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{text-align:left;padding:10px 16px;
-   background:rgba(255,255,255,.02);
-   border-bottom:1px solid var(--border);
-   color:var(--muted);font-weight:500;font-size:11px;
-   text-transform:uppercase;letter-spacing:.06em}
-td{padding:10px 16px;border-bottom:1px solid var(--border)}
-tr:last-child td{border-bottom:0}
-
-/* ---- cards / badges ---- */
-.card{
-  background:var(--bg-card);border:1px solid var(--border);
-  border-radius:8px;padding:14px 18px;margin-bottom:8px
-}
-.card-name{font-weight:600;font-size:14px;margin-bottom:4px}
-.card-detail{font-size:13px;color:var(--muted);line-height:1.55}
-.badge{
-  display:inline-flex;align-items:center;gap:4px;
-  padding:3px 8px;border-radius:999px;
-  font-size:11px;font-weight:500
-}
-.btn{
-  padding:6px 14px;border-radius:6px;font-size:12px;
-  font-weight:500;border:none;cursor:pointer;
-  font-family:var(--font)
-}
-
-/* ---- stat metrics ---- */
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
-       margin-bottom:24px}
-.stat{background:var(--bg-card);border:1px solid var(--border);
-      border-radius:8px;padding:16px 18px}
-.stat-label{font-size:11px;color:var(--muted);
-            text-transform:uppercase;letter-spacing:.05em;
-            margin-bottom:4px}
-.stat-value{font-size:22px;font-weight:600;
-            letter-spacing:-.02em}
-
-/* ---- demoday tag ---- */
-.demoday-tag{
-  position:fixed;bottom:10px;left:12px;font-size:9px;
-  letter-spacing:.12em;text-transform:uppercase;
-  color:rgba(255,255,255,.22);font-family:var(--font);
-  pointer-events:none
-}
+html,body{height:100%;overflow:hidden;font-family:var(--font);
+  color:var(--ink);background:#eef0f3;-webkit-font-smoothing:antialiased}
 
 /* =====================================================================
    demo shell — card + step bar
    ===================================================================== */
 .demo-shell{
   width:100%;height:100vh;display:flex;align-items:center;
-  justify-content:center;background:#f5f5f5;padding:20px
+  justify-content:center;background:#f5f5f5;padding:20px;overflow:auto
 }
 .demo-card{
-  max-width:640px;width:100%;border-radius:16px;border:1px solid #d1d5db;
+  max-width:640px;min-width:604px;width:100%;border-radius:16px;border:1px solid #d1d5db;
   overflow:hidden;background:#fff;
   box-shadow:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.04)
 }
-.demo-canvas{aspect-ratio:4/3;overflow:hidden;position:relative;background:var(--bg)}
-.demo-canvas .shell{height:100%}
-.demo-canvas .demoday-tag{position:absolute;bottom:6px;left:0;right:0;
-  text-align:center;color:rgba(255,255,255,.18)}
+.demo-canvas{aspect-ratio:4/3;overflow:hidden;position:relative;
+  background:var(--surface)}
 .demo-steps{
   position:relative;background:#fff;padding:14px 52px 16px;
   display:flex;align-items:center;gap:14px
@@ -207,191 +49,253 @@ tr:last-child td{border-bottom:0}
 .step-arrow:hover{background:#f3f4f6;color:#111827}
 #prev{left:12px}
 #next{right:12px}
-.step-num{
-  font-size:26px;font-weight:600;color:#9ca3af;line-height:1;
-  letter-spacing:-.02em;min-width:32px
-}
+.step-num{font-size:26px;font-weight:600;color:#9ca3af;line-height:1;
+  letter-spacing:-.02em;min-width:32px}
 .step-title{font-size:18px;font-weight:700;color:#0a0a0a;letter-spacing:-.01em}
 .step-desc{font-size:13px;color:#374151;line-height:1.45;margin-top:3px}
 .step-dots{position:absolute;top:10px;right:14px;display:flex;gap:5px}
 .step-dots .dot{width:5px;height:5px;border-radius:50%;background:#d1d5db;cursor:pointer}
 .step-dots .dot.on{background:#111827}
-
-/* short windows: let the card scroll instead of clipping */
-@media (max-height:620px){
+@media (max-height:640px){
   html,body{overflow:auto;height:auto}
   .demo-shell{height:auto;min-height:100vh;padding:12px}
 }
 
 /* =====================================================================
-   product styles
+   product — Relskills dashboard (light, same chrome as static/graph-view)
    ===================================================================== */
-.demo-canvas .sidebar{width:200px;min-width:200px}
-.logo-icon{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;
-  font-size:12px;font-weight:700}
-.nav-count{margin-left:auto;font-size:10px;color:var(--faint);font-weight:500}
-.nav-item.active .nav-count{color:var(--brand)}
-.sidebar-foot{margin-top:auto;padding:10px 14px;border-top:1px solid var(--border);
-  font-size:10px;color:var(--faint);display:flex;align-items:center;gap:6px}
-.live-dot{width:6px;height:6px;border-radius:50%;background:#3dd68c;
-  box-shadow:0 0 0 3px rgba(61,214,140,.14);flex-shrink:0}
-.topbar-search input{flex:1;min-width:0;background:transparent;border:none;
-  outline:none;color:var(--text);font-family:var(--font);font-size:12px}
-.topbar-search input::placeholder{color:var(--faint)}
-.langs{display:flex;gap:4px}
-.lang{font-size:10px;font-weight:600;padding:3px 6px;border-radius:5px;
-  border:1px solid var(--border);background:transparent;color:var(--faint);
-  cursor:pointer;font-family:var(--font)}
-.lang.on{color:var(--brand);border-color:rgba(102,126,234,.4);background:var(--brand-dim)}
-.content.dense{padding:22px 24px;
-  mask-image:linear-gradient(to bottom,#000 calc(100% - 14px),transparent)}
-h1.sm{font-size:24px}
-.desc.tight{margin-bottom:16px;font-size:13px;line-height:1.55}
+.app{height:100%;display:flex;flex-direction:column;background:var(--bg);
+  font-size:11px;color:var(--ink);position:relative}
+.hdr{
+  height:46px;min-height:46px;background:#fff;display:flex;align-items:center;
+  gap:10px;padding:0 12px;box-shadow:0 2px 10px rgba(0,0,0,.1);
+  position:relative;z-index:20
+}
+.hdr h1{font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;
+  letter-spacing:-.01em}
+.hdr h1 span{color:#9a9aa2;font-weight:500}
+.hdr-search{flex:1;display:flex;justify-content:center;min-width:0}
+.hdr-search .box{
+  display:flex;align-items:center;width:100%;max-width:190px;
+  border:1px solid #ddd;border-radius:4px;padding:5px 7px;background:#fff;
+  transition:border-color .2s,box-shadow .2s
+}
+.hdr-search .box:focus-within{border-color:var(--brand);
+  box-shadow:0 0 0 2px rgba(102,126,234,.15)}
+.hdr-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;
+  font:inherit;font-size:10.5px;color:var(--ink)}
+.hdr-search input::placeholder{color:#9a9aa2}
+.langs{display:flex;gap:3px}
+.lang{border:2px solid #ddd;background:#f0f0f0;border-radius:5px;
+  padding:1px 5px;font-size:8.5px;font-weight:700;color:#666;cursor:pointer;
+  font-family:inherit;line-height:1.5}
+.lang.on{background:linear-gradient(135deg,var(--brand),var(--brand2));
+  color:#fff;border-color:var(--brand)}
+.nav-link{color:var(--brand);font-size:10px;text-decoration:none;white-space:nowrap}
+.nav-link:hover{text-decoration:underline}
 
-/* lists */
-.row{display:flex;align-items:center;gap:10px;padding:8px 2px;
-  border-bottom:1px solid var(--border);cursor:pointer}
-.row:last-child{border-bottom:0}
-.row:hover{background:rgba(255,255,255,.02)}
-.row.static{cursor:default}
-.row-main{min-width:0;flex:1}
-.row-name{font-size:13px;font-weight:500;color:var(--text);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row-sub{font-size:11px;color:var(--muted);margin-top:2px}
-.row-count{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
-.dot-s{width:7px;height:7px;border-radius:50%;flex-shrink:0}
-.chev{width:12px;height:12px;color:var(--faint);flex-shrink:0;transition:transform .15s}
-.chev.open{transform:rotate(90deg);color:var(--brand)}
+.stage{position:relative;flex:1;overflow:hidden;background:var(--bg)}
+svg.graph{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+svg.graph:active{cursor:grabbing}
 
-/* skill expansion */
-.skill-detail{background:var(--bg-card);border:1px solid var(--border);
-  border-radius:8px;padding:10px 12px;margin:2px 0 10px}
-.skill-detail .meta{font-size:11px;color:var(--muted);margin-bottom:8px}
-.chip{display:inline-flex;align-items:center;gap:5px;
-  background:rgba(255,255,255,.04);border:1px solid var(--border);
-  border-radius:999px;padding:3px 8px;font-size:11px;color:var(--text);
-  margin:0 4px 4px 0;white-space:nowrap}
-.chip .av{width:14px;height:14px;font-size:8px}
-.link{color:var(--brand);font-size:11px;cursor:pointer;display:inline-block;
-  margin-top:6px}
-.link:hover{text-decoration:underline}
+.panel{position:absolute;background:#fff;border-radius:10px;
+  box-shadow:0 4px 18px rgba(0,0,0,.14);overflow:hidden;z-index:12}
+.panel-hd{background:linear-gradient(135deg,var(--brand),var(--brand2));
+  color:#fff;padding:6px 9px;display:flex;align-items:center;
+  justify-content:space-between;font-size:10.5px;font-weight:600}
+.panel-hd button{background:none;border:0;color:#fff;font-size:14px;
+  line-height:1;cursor:pointer;padding:0 2px}
+.filters{left:10px;top:10px;width:196px;max-height:calc(100% - 20px);
+  display:flex;flex-direction:column}
+.filters .panel-bd{padding:7px 8px;overflow-y:auto}
+.sec{margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid #f2f2f4}
+.sec:last-of-type{border-bottom:0;margin-bottom:4px;padding-bottom:2px}
+.lbl{font-size:8px;font-weight:700;color:var(--ink);text-transform:uppercase;
+  letter-spacing:.05em;margin-bottom:3px}
+.chk{display:flex;align-items:center;gap:5px;padding:1.5px 2px;font-size:9.5px;
+  color:var(--body);cursor:pointer;border-radius:3px}
+.chk:hover{background:#f5f5f7}
+.chk input{accent-color:var(--brand);width:10px;height:10px;cursor:pointer}
+select{width:100%;padding:3px 5px;border:1.5px solid #ddd;border-radius:5px;
+  font-size:9.5px;color:var(--ink);background:#fff;cursor:pointer;
+  font-family:inherit;outline:none}
+select:focus{border-color:var(--brand)}
+.actions{display:flex;gap:5px;margin-top:5px}
+.actions button{flex:1;padding:4px 6px;border:0;border-radius:5px;font-size:9.5px;
+  font-weight:600;cursor:pointer;font-family:inherit}
+.btn-primary{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff}
+.btn-primary:hover{box-shadow:0 2px 8px rgba(102,126,234,.4)}
+.btn-second{background:#f0f0f0;color:#666}
+.btn-second:hover{background:#e6e6e6}
+.results{margin-top:5px;background:#f8f9fa;border-radius:5px;padding:4px 5px;
+  font-size:8.5px;color:#777;text-align:center;line-height:1.3}
+.results.on{background:linear-gradient(135deg,rgba(102,126,234,.1),
+  rgba(118,75,162,.1));color:var(--brand);font-weight:600}
 
-/* avatars + dept badges */
-.av{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;
-  justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;
-  background:rgba(66,165,245,.14);color:#7cc4fa}
-.badge.dept{background:rgba(76,175,80,.12);color:#8fd694}
-.badge.type{background:rgba(255,255,255,.05);color:var(--muted)}
+.legend{right:10px;top:10px;width:124px;padding:7px 9px;z-index:11}
+.legend h4{font-size:8px;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--ink);margin-bottom:4px}
+.lg{display:flex;align-items:center;gap:5px;font-size:9px;color:var(--body);
+  padding:1.5px 0}
+.lg i{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 
-/* department cards */
-.dep-card{display:flex;align-items:center;gap:10px;background:var(--bg-card);
-  border:1px solid var(--border);border-radius:8px;padding:11px 12px;margin-bottom:7px}
-.dep-card .name{font-size:13px;font-weight:600}
-.dep-card .sub{font-size:11px;color:var(--muted);margin-top:2px}
-.dep-card .num{margin-left:auto;font-size:18px;font-weight:600;color:var(--text)}
+.controls{position:absolute;left:214px;bottom:10px;z-index:12;display:grid;
+  grid-template-columns:1fr 1fr;gap:4px;padding:5px;background:#fff;
+  border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.13)}
+.controls button{background:linear-gradient(135deg,var(--brand),var(--brand2));
+  color:#fff;border:0;border-radius:4px;padding:4px 7px;font-size:9px;
+  cursor:pointer;font-family:inherit;white-space:nowrap}
+.controls button:hover{opacity:.9}
 
-/* bars */
-.bar{height:3px;border-radius:2px;background:rgba(255,255,255,.06);overflow:hidden;
-  margin-top:6px}
-.bar i{display:block;height:100%;border-radius:2px;background:var(--brand)}
+.chat{position:absolute;right:10px;bottom:10px;width:212px;background:#fff;
+  border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.16);z-index:14;
+  display:flex;flex-direction:column;overflow:hidden;
+  transition:height .22s ease}
+.chat.collapsed{height:29px}
+.chat.open{height:258px}
+.chat-hd{background:linear-gradient(135deg,var(--brand),var(--brand2));
+  color:#fff;padding:0 9px;display:flex;align-items:center;
+  justify-content:space-between;height:29px;min-height:29px;cursor:pointer;
+  gap:6px}
+.chat-hd h3{font-size:10px;font-weight:600;white-space:nowrap}
+.chat-hd .right{display:flex;align-items:center;gap:4px}
+.mode{display:flex;gap:2px;background:rgba(255,255,255,.14);border-radius:4px;
+  padding:1px}
+.mode button{border:0;background:transparent;color:rgba(255,255,255,.65);
+  font-size:8px;padding:2px 5px;border-radius:3px;cursor:pointer;
+  font-family:inherit;line-height:1.3}
+.mode button.on{background:rgba(255,255,255,.3);color:#fff}
+.chat-toggle{background:none;border:0;color:#fff;font-size:13px;line-height:1;
+  cursor:pointer;padding:0 2px;font-family:inherit}
+.chat-bd{flex:1;overflow-y:auto;padding:7px 8px;font-size:9.5px;min-height:0}
+.empty-chat{color:#9a9aa2;font-style:italic;font-size:9px;text-align:center;
+  padding:14px 6px;line-height:1.5}
+.msg{margin-bottom:8px}
+.msg .q{font-weight:600;font-size:9px;color:var(--ink);margin-bottom:2px}
+.msg .a{color:var(--body);font-size:9.5px;line-height:1.45}
+.res-list{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.pill{background:#eef0ff;color:#5666cf;border-radius:999px;padding:1px 6px;
+  font-size:8px;white-space:nowrap}
+.pill.hit{background:#fde8f0;color:#c2185b}
+.chat-code{background:#f7f7fa;border:1px solid #ececf2;border-radius:4px;
+  padding:4px 5px;font-family:var(--mono);font-size:7.5px;color:#555;
+  line-height:1.5;margin-top:3px;word-break:break-word}
+.chat-in{display:flex;gap:4px;padding:5px;border-top:1px solid #eee;
+  flex-shrink:0;background:#fff}
+.chat-in textarea{flex:1;border:1.5px solid #ddd;border-radius:5px;
+  padding:3px 5px;font:inherit;font-size:9px;resize:none;height:28px;
+  color:var(--ink);outline:none;line-height:1.4}
+.chat-in textarea:focus{border-color:var(--brand)}
+.chat-in button{background:linear-gradient(135deg,var(--brand),var(--brand2));
+  color:#fff;border:0;border-radius:5px;padding:0 7px;font-size:9px;
+  font-weight:600;cursor:pointer;font-family:inherit}
 
-/* graph view */
-.content.graph{padding:0;position:relative;overflow:hidden;display:block}
-.graph-svg{width:100%;height:100%;display:block;cursor:grab}
-.fcard{position:absolute;background:rgba(24,27,34,.92);border:1px solid var(--border);
-  border-radius:8px;padding:8px 10px;font-size:10px;color:var(--muted);
-  backdrop-filter:blur(6px);z-index:5;line-height:1.45}
-.ghead{top:12px;left:12px;padding:7px 10px}
-.ghead b{color:var(--text);font-size:11px;font-weight:600;display:block}
-.ghead em{font-style:normal;color:var(--brand)}
-.legend{bottom:12px;right:12px;display:grid;grid-template-columns:1fr 1fr;
-  gap:4px 12px;padding:9px 11px}
-.lg{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);
-  white-space:nowrap}
-.lg i{width:7px;height:7px;border-radius:50%;flex-shrink:0}
-.lg b{color:var(--faint);font-weight:500;margin-left:auto;padding-left:6px}
-.zbtns{bottom:12px;left:12px;display:flex;gap:4px;padding:4px}
-.zbtn{width:22px;height:22px;border-radius:5px;border:1px solid var(--border);
-  background:transparent;color:var(--muted);cursor:pointer;font-size:12px;
-  line-height:1;display:flex;align-items:center;justify-content:center;
-  font-family:var(--font)}
-.zbtn:hover{background:var(--bg-card);color:var(--text)}
-.gdetail{top:12px;right:12px;max-width:150px}
-.gdetail b{color:var(--text);font-size:11px;display:block;margin-bottom:2px}
-.gdetail .rel{color:var(--faint)}
-.empty{padding:24px 4px;text-align:center;color:var(--muted);font-size:12px}
-
-/* query view */
-.seg{display:inline-flex;background:var(--bg-card);border:1px solid var(--border);
-  border-radius:6px;padding:2px}
-.seg button{border:none;background:transparent;color:var(--muted);font-size:11px;
-  padding:4px 10px;border-radius:4px;cursor:pointer;font-family:var(--font);
-  font-weight:500}
-.seg button.on{background:var(--brand-dim);color:var(--brand)}
-.qhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.qform{display:flex;gap:6px;margin-bottom:10px}
-.qform input{flex:1;min-width:0;background:var(--bg-card);border:1px solid var(--border);
-  border-radius:7px;padding:8px 11px;color:var(--text);font-family:var(--font);
-  font-size:12px;outline:none}
-.qform input:focus{border-color:rgba(102,126,234,.5)}
-.qform button{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;
-  border-radius:7px;padding:0 12px;font-size:12px;font-weight:500;cursor:pointer;
-  font-family:var(--font)}
-.chips-line{display:flex;flex-wrap:wrap;gap:0;margin-bottom:14px}
-.chips-line .chip{cursor:pointer}
-.chips-line .chip:hover{border-color:rgba(102,126,234,.45);color:#fff}
-.answer{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;
-  padding:11px 13px;margin-bottom:9px}
-.answer .q{font-size:11px;color:var(--faint);margin-bottom:5px}
-.answer .a{font-size:13px;line-height:1.5;color:var(--text)}
-.answer .chips{display:flex;flex-wrap:wrap;margin-top:7px}
-.hl{color:#fff;font-weight:600}
+.demoday-tag{position:absolute;right:14px;bottom:4px;font-size:7.5px;
+  letter-spacing:.12em;text-transform:uppercase;color:#d1d5db;
+  font-family:var(--font);pointer-events:none;z-index:5}
 </style>
 </head>
 <body>
 <div class="demo-shell">
   <div class="demo-card">
     <div class="demo-canvas">
-      <div class="shell">
-        <aside class="sidebar">
-          <div class="sidebar-logo">
-            <span class="logo-icon">R</span> Relskills
+      <div class="app">
+        <div class="hdr">
+          <h1>Relskills Knowledge Graph <span>(Cytoscape)</span></h1>
+          <div class="hdr-search">
+            <label class="box"><input id="q" placeholder="🔍 Search nodes..."
+              autocomplete="off" spellcheck="false"></label>
           </div>
-          <div class="sidebar-section">
-            <div class="section-label">Workspace</div>
-            <div class="nav-item" data-nav="graph"><span class="icon"></span>Graph</div>
-            <div class="nav-item" data-nav="query"><span class="icon"></span>Query Chat</div>
-          </div>
-          <div class="nav-divider"></div>
-          <div class="sidebar-section">
-            <div class="section-label">Entities</div>
-            <div class="nav-item" data-nav="skills"><span class="icon"></span>Skills<span class="nav-count">15</span></div>
-            <div class="nav-item" data-nav="employees"><span class="icon"></span>Employees<span class="nav-count">13</span></div>
-            <div class="nav-item" data-nav="departments"><span class="icon"></span>Departments<span class="nav-count">5</span></div>
-            <div class="nav-item" data-nav="positions"><span class="icon"></span>Positions<span class="nav-count">13</span></div>
-            <div class="nav-item" data-nav="projects"><span class="icon"></span>Projects<span class="nav-count">3</span></div>
-          </div>
-          <div class="sidebar-foot">
-            <span class="live-dot"></span> relskills.rl · Relate
-          </div>
-        </aside>
+          <div class="langs" id="langs"></div>
+          <a class="nav-link" href="#" onclick="return false">Dashboard</a>
+        </div>
 
-        <div class="main">
-          <div class="topbar">
-            <div class="topbar-search">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none"
-                   stroke="currentColor" stroke-width="2" style="flex-shrink:0">
-                <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
-              </svg>
-              <input id="q" placeholder="Search nodes..." autocomplete="off" spellcheck="false">
-              <kbd>⌘K</kbd>
+        <div class="stage">
+          <svg class="graph" id="graph" viewBox="0 0 640 434"></svg>
+
+          <aside class="panel filters" id="filters">
+            <div class="panel-hd">
+              <span data-t="filters">Filters</span>
+              <button onclick="toggleFilters()">×</button>
             </div>
-            <div class="langs" id="topLangs"></div>
+            <div class="panel-bd">
+              <div class="sec">
+                <div class="lbl" data-t="nodeTypes">Node Types</div>
+                <label class="chk"><input type="checkbox" data-type="Employee" checked>
+                  <span data-t="employee">Employee</span></label>
+                <label class="chk"><input type="checkbox" data-type="Department" checked>
+                  <span data-t="department">Department</span></label>
+                <label class="chk"><input type="checkbox" data-type="Position" checked>
+                  <span data-t="position">Position</span></label>
+                <label class="chk"><input type="checkbox" data-type="Project" checked>
+                  <span data-t="project">Project</span></label>
+                <label class="chk"><input type="checkbox" data-type="Skill" checked>
+                  <span data-t="skill">Skill</span></label>
+              </div>
+              <div class="sec">
+                <div class="lbl" data-t="skills">Skills</div>
+                <select id="f-skill" onchange="onFilterChange('f-skill')"></select>
+              </div>
+              <div class="sec">
+                <div class="lbl" data-t="departments">Departments</div>
+                <select id="f-dept" onchange="onFilterChange('f-dept')"></select>
+              </div>
+              <div class="sec">
+                <div class="lbl" data-t="employeeName">Employee Name</div>
+                <select id="f-emp" onchange="onFilterChange('f-emp')"></select>
+              </div>
+              <div class="sec">
+                <div class="lbl" data-t="positions">Positions</div>
+                <select id="f-pos" onchange="onFilterChange('f-pos')"></select>
+              </div>
+              <div class="sec">
+                <div class="lbl" data-t="projects">Projects</div>
+                <select id="f-proj" onchange="onFilterChange('f-proj')"></select>
+              </div>
+              <div class="actions">
+                <button class="btn-primary" data-t="apply" onclick="applyFilters()">Apply</button>
+                <button class="btn-second" data-t="clear" onclick="clearFilters()">Clear</button>
+              </div>
+              <div class="results" id="results">No filters applied</div>
+            </div>
+          </aside>
+
+          <div class="panel legend">
+            <h4 data-t="nodeTypes">Node Types</h4>
+            <div class="lg"><i style="background:#42a5f5"></i><span data-t="employees">Employees</span></div>
+            <div class="lg"><i style="background:#4caf50"></i><span data-t="departmentsL">Departments</span></div>
+            <div class="lg"><i style="background:#ff9800"></i><span data-t="positions">Positions</span></div>
+            <div class="lg"><i style="background:#9c27b0"></i><span data-t="projects">Projects</span></div>
+            <div class="lg"><i style="background:#f44336"></i><span data-t="skillsL">Skills</span></div>
           </div>
-          <div class="content dense" id="view"></div>
+
+          <div class="controls">
+            <button data-t="fitView" onclick="fit()">Fit View</button>
+            <button data-t="redoLayout" onclick="redoLayout()">Redo Layout</button>
+            <button data-t="zoomIn" onclick="zoom(1.15)">Zoom +</button>
+            <button data-t="zoomOut" onclick="zoom(0.87)">Zoom -</button>
+          </div>
+
+          <div class="chat collapsed" id="chat">
+            <div class="chat-hd" onclick="toggleChat()">
+              <h3 data-t="chatQuery">Query Chat</h3>
+              <div class="right">
+                <div class="mode" onclick="event.stopPropagation()">
+                  <button id="m-nl" class="on" onclick="setMode('natural')">NL</button>
+                  <button id="m-cy" onclick="setMode('cypher')">Cypher</button>
+                </div>
+                <button class="chat-toggle" id="chatToggle"
+                  onclick="event.stopPropagation();toggleChat()">−</button>
+              </div>
+            </div>
+            <div class="chat-bd" id="chatBody"></div>
+            <div class="chat-in">
+              <textarea id="chatInput" placeholder="Type your query here..." rows="2"></textarea>
+              <button data-t="send" onclick="send()">Send</button>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="demoday-tag">made with demoday</div>
     </div>
 
     <div class="demo-steps">
@@ -403,6 +307,7 @@ h1.sm{font-size:24px}
       </div>
       <button class="step-arrow" id="next" aria-label="Next step">›</button>
       <div class="step-dots" id="dots"></div>
+      <div class="demoday-tag">made with demoday</div>
     </div>
   </div>
 </div>
@@ -500,8 +405,7 @@ RAW.reports.forEach(([e,m])=>edges.push({s:e,t:m,rel:"REPORTS_TO"}));
 const adj = new Map(nodes.map(n=>[n.id,new Set()]));
 edges.forEach(({s,t})=>{ adj.get(s).add(t); adj.get(t).add(s); });
 
-const empById = new Map(RAW.emp.map(([id,name,pid,did])=>
-  [id,{id,name,pid,did}]));
+const empById = new Map(RAW.emp.map(([id,name,pid,did])=>[id,{id,name,pid,did}]));
 const skillById = new Map(RAW.skill.map(([id,name])=>[id,{id,name}]));
 const deptById = new Map(RAW.dep.map(([id,name])=>[id,{id,name}]));
 const posById = new Map(RAW.pos.map(([id,name])=>[id,{id,name}]));
@@ -509,35 +413,117 @@ const projById = new Map(RAW.proj.map(([id,name])=>[id,{id,name}]));
 
 const expertsOf = sid => RAW.empSkill.filter(([,s])=>s===sid).map(([e])=>empById.get(e));
 const skillsOf  = eid => RAW.empSkill.filter(([e])=>e===eid).map(([,s])=>skillById.get(s));
-const projectsOf= eid => RAW.empProj.filter(([e])=>e===eid).map(([,p])=>projById.get(p));
 const membersOf = did => RAW.emp.filter(([, , ,d])=>d===did).map(([id])=>empById.get(id));
 const holdersOf = pid => RAW.emp.filter(([, ,p])=>p===pid).map(([id])=>empById.get(id));
+const projMembers = prj => RAW.empProj.filter(([,p])=>p===prj).map(([e])=>empById.get(e));
 
-const initials = name => name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
-const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc = s => String(s).replace(/[&<>"]/g,
+  c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------------------------------------------------------------
+   UI strings — copied from static/graph-view-cytoscape.html
+   --------------------------------------------------------------- */
+const TPL = {
+  en:{
+    filters:"Filters", nodeTypes:"Node Types", skills:"Skills", departments:"Departments",
+    employeeName:"Employee Name", positions:"Positions", projects:"Projects",
+    apply:"Apply", clear:"Clear", employee:"Employee", department:"Department",
+    position:"Position", project:"Project", skill:"Skill",
+    employees:"Employees", departmentsL:"Departments", skillsL:"Skills",
+    allSkills:"All Skills", allDepartments:"All Departments", allEmployees:"All Employees",
+    allPositions:"All Positions", allProjects:"All Projects",
+    chatQuery:"Query Chat", askAnything:"Ask me anything about the Relskills graph!",
+    send:"Send", noFilters:"No filters applied", nodesVisible:"{count} nodes visible",
+    connectionCount:"{label}: {count} connections",
+    foundSkilled:"Found {count} employees skilled in {skill}:",
+    foundDept:"Found {count} employees in {dept}:",
+    foundPos:"Found {count} employees in position {position}:",
+    help:"I can answer questions about people, skills, departments, positions and projects — e.g. “who knows Python?”",
+    fitView:"Fit View", redoLayout:"Redo Layout", zoomIn:"Zoom +", zoomOut:"Zoom -",
+    search:"🔍 Search nodes...", ask:"Type your query here...",
+    thinking:"Thinking...", executed:"Cypher query executed. Found {count} results:",
+    executedOne:"Cypher query executed. Found 1 result:"
+  },
+  fr:{
+    filters:"Filtres", nodeTypes:"Types de nœuds", skills:"Compétences",
+    departments:"Départements", employeeName:"Nom de l'employé", positions:"Postes",
+    projects:"Projets", apply:"Appliquer", clear:"Effacer", employee:"Employé",
+    department:"Département", position:"Poste", project:"Projet", skill:"Compétence",
+    employees:"Employés", departmentsL:"Départements", skillsL:"Compétences",
+    allSkills:"Toutes les compétences", allDepartments:"Tous les départements",
+    allEmployees:"Tous les employés", allPositions:"Tous les postes",
+    allProjects:"Tous les projets",
+    chatQuery:"Chat de requête", askAnything:"Demandez-moi n'importe quoi sur le graphe Relskills !",
+    send:"Envoyer", noFilters:"Aucun filtre appliqué", nodesVisible:"{count} nœuds visibles",
+    connectionCount:"{label}: {count} connexions",
+    foundSkilled:"Trouvé {count} employés compétents en {skill}:",
+    foundDept:"Trouvé {count} employés dans {dept}:",
+    foundPos:"Trouvé {count} employés au poste {position}:",
+    help:"Je réponds aux questions sur les personnes, compétences, départements, postes et projets — par ex. « Qui connaît Python ? »",
+    fitView:"Ajuster la vue", redoLayout:"Refaire la disposition", zoomIn:"Zoom +", zoomOut:"Zoom -",
+    search:"🔍 Rechercher des nœuds...", ask:"Tapez votre requête...",
+    thinking:"Réflexion...", executed:"Requête Cypher exécutée. Trouvé {count} résultats :",
+    executedOne:"Requête Cypher exécutée. Trouvé 1 résultat :"
+  },
+  it:{
+    filters:"Filtri", nodeTypes:"Tipi di nodo", skills:"Competenze",
+    departments:"Dipartimenti", employeeName:"Nome dipendente", positions:"Posizioni",
+    projects:"Progetti", apply:"Applica", clear:"Pulisci", employee:"Dipendente",
+    department:"Dipartimento", position:"Posizione", project:"Progetto", skill:"Competenza",
+    employees:"Dipendenti", departmentsL:"Dipartimenti", skillsL:"Competenze",
+    allSkills:"Tutte le competenze", allDepartments:"Tutti i dipartimenti",
+    allEmployees:"Tutti i dipendenti", allPositions:"Tutte le posizioni",
+    allProjects:"Tutti i progetti",
+    chatQuery:"Chat Query", askAnything:"Chiedimi qualsiasi cosa sul grafo Relskills!",
+    send:"Invia", noFilters:"Nessun filtro applicato", nodesVisible:"{count} nodi visibili",
+    connectionCount:"{label}: {count} connessioni",
+    foundSkilled:"Trovati {count} dipendenti esperti in {skill}:",
+    foundDept:"Trovati {count} dipendenti in {dept}:",
+    foundPos:"Trovati {count} dipendenti nella posizione {position}:",
+    help:"Rispondo a domande su persone, competenze, dipartimenti, posizioni e progetti — ad es. « Chi conosce Python? »",
+    fitView:"Adatta vista", redoLayout:"Rifai layout", zoomIn:"Zoom +", zoomOut:"Zoom -",
+    search:"🔍 Cerca nodi...", ask:"Scrivi la tua query...",
+    thinking:"Sto pensando...", executed:"Query Cypher eseguita. Trovati {count} risultati:",
+    executedOne:"Query Cypher eseguita. Trovato 1 risultato:"
+  },
+  de:{
+    filters:"Filter", nodeTypes:"Knotentypen", skills:"Fähigkeiten",
+    departments:"Abteilungen", employeeName:"Mitarbeitername", positions:"Positionen",
+    projects:"Projekte", apply:"Anwenden", clear:"Löschen", employee:"Mitarbeiter",
+    department:"Abteilung", position:"Position", project:"Projekt", skill:"Fähigkeit",
+    employees:"Mitarbeiter", departmentsL:"Abteilungen", skillsL:"Fähigkeiten",
+    allSkills:"Alle Fähigkeiten", allDepartments:"Alle Abteilungen",
+    allEmployees:"Alle Mitarbeiter", allPositions:"Alle Positionen",
+    allProjects:"Alle Projekte",
+    chatQuery:"Abfrage-Chat", askAnything:"Frag mich etwas über den Relskills-Graphen!",
+    send:"Senden", noFilters:"Keine Filter angewendet", nodesVisible:"{count} Knoten sichtbar",
+    connectionCount:"{label}: {count} Verbindungen",
+    foundSkilled:"{count} Mitarbeiter mit {skill}-Kenntnissen gefunden:",
+    foundDept:"{count} Mitarbeiter in {dept} gefunden:",
+    foundPos:"{count} Mitarbeiter in Position {position} gefunden:",
+    help:"Ich beantworte Fragen zu Personen, Fähigkeiten, Abteilungen, Positionen und Projekten — z. B. „Wer kennt Python?“",
+    fitView:"Ansicht anpassen", redoLayout:"Layout neu berechnen", zoomIn:"Zoom +", zoomOut:"Zoom -",
+    search:"🔍 Knoten suchen...", ask:"Anfrage eingeben...",
+    thinking:"Denke nach...", executed:"Cypher-Abfrage ausgeführt. {count} Ergebnisse gefunden:",
+    executedOne:"Cypher-Abfrage ausgeführt. 1 Ergebnis gefunden:"
+  }
+};
+const t = k => TPL[S.lang][k] || TPL.en[k] || k;
 
 /* ---------------------------------------------------------------
    State
    --------------------------------------------------------------- */
 const S = {
-  nav:"skills", step:1, q:"", skill:"skill_1", node:null,
-  lang:"en", mode:"natural", ask:"", answers:[]
+  step:1, q:"", focus:null, types:{Employee:true,Department:true,Position:true,
+  Project:true,Skill:true}, lang:"en", mode:"natural", chatOpen:false,
+  messages:[], zoom:1, view:{x:320,y:217,z:1,cx:320,cy:217}
 };
 
-const STEPS = [
-  {n:"01", title:"Browse the skill library",
-   desc:"Every skill in the graph, with the people who hold it — 15 skills, one click to the experts."},
-  {n:"02", title:"Search the graph",
-   desc:"Type “python” — matching people and skills light up, and the paths between them stay visible."},
-  {n:"03", title:"Ask in plain English",
-   desc:"Query Chat answers “who knows Python?” in EN, FR, IT or DE — over the seeded Relate store."}
-];
-
 /* ---------------------------------------------------------------
-   Force layout (deterministic, one-time)
+   Force layout
    --------------------------------------------------------------- */
-let POS = null, ZOOM = 1;
-const W = 440, H = 384, PAD = 34;
+const W = 640, H = 434, PAD = 46;
+let POS = null;
 
 function pseudo(seed){
   let h = 2166136261 >>> 0;
@@ -549,45 +535,78 @@ function layout(jitter){
   const n = nodes.length;
   const pos = nodes.map((nd,i)=>{
     const a = i * 2.399963 + (jitter||0);
-    const r = 34 + Math.sqrt(i) * 33;
+    const r = 60 + Math.sqrt(i) * 44;
     return {
-      x: W/2 + Math.cos(a) * r * (0.85 + pseudo(nd.id)*0.3),
-      y: H/2 + Math.sin(a) * r * 0.8
+      x: W/2 + Math.cos(a) * r * (0.62 + pseudo(nd.id)*0.3),
+      y: H/2 + Math.sin(a) * r * (0.42 + pseudo(nd.id)*0.22)
     };
   });
   const vel = pos.map(()=>({x:0,y:0}));
-  for (let it=0; it<170; it++){
-    const cool = 1 - it/190;
+  for (let it=0; it<320; it++){
+    const cool = 1 - it/360;
     for (let i=0;i<n;i++){
       for (let j=i+1;j<n;j++){
         const dx = pos[j].x-pos[i].x, dy = pos[j].y-pos[i].y;
         const d2 = dx*dx+dy*dy+0.5, d = Math.sqrt(d2);
-        const f = 1250/d2;
+        const f = Math.min(16, 5200/d2);
         const fx = (dx/d)*f, fy = (dy/d)*f;
         vel[i].x -= fx; vel[i].y -= fy;
         vel[j].x += fx; vel[j].y += fy;
       }
     }
     edges.forEach(({s,t})=>{
-      const i = nodes.findIndex(nd=>nd.id===s);
-      const j = nodes.findIndex(nd=>nd.id===t);
+      const i = idx.get(s), j = idx.get(t);
       const dx = pos[j].x-pos[i].x, dy = pos[j].y-pos[i].y;
       const d = Math.sqrt(dx*dx+dy*dy)+0.01;
-      const f = (d-62)*0.028;
+      const f = (d-96)*0.026;
       const fx = (dx/d)*f, fy = (dy/d)*f;
       vel[i].x += fx; vel[i].y += fy;
       vel[j].x -= fx; vel[j].y -= fy;
     });
     for (let i=0;i<n;i++){
-      vel[i].x += (W/2-pos[i].x)*0.0035;
-      vel[i].y += (H/2-pos[i].y)*0.0035;
+      vel[i].x += (W/2-pos[i].x)*0.0022;
+      vel[i].y += (H/2-pos[i].y)*0.0022;
       pos[i].x += Math.max(-14,Math.min(14,vel[i].x*cool));
       pos[i].y += Math.max(-14,Math.min(14,vel[i].y*cool));
       vel[i].x *= 0.55; vel[i].y *= 0.55;
-      pos[i].x = Math.max(PAD, Math.min(W-PAD, pos[i].x));
-      pos[i].y = Math.max(PAD, Math.min(H-PAD, pos[i].y));
     }
   }
+
+  // Fill the canvas: spread the settled cloud across the whole viewport.
+  const xs = pos.map(p=>p.x), ys = pos.map(p=>p.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const spanX = (maxX-minX) || 1, spanY = (maxY-minY) || 1;
+  const padX = 46, padY = 30;
+  pos.forEach(p=>{
+    p.x = padX + (p.x-minX)/spanX * (W-2*padX);
+    p.y = padY + (p.y-minY)/spanY * (H-2*padY);
+  });
+
+  // Relax overlapping neighbours so names stay readable.
+  for (let it=0; it<160; it++){
+    let moved = false;
+    for (let i=0;i<n;i++){
+      for (let j=i+1;j<n;j++){
+        let dx = pos[j].x-pos[i].x, dy = pos[j].y-pos[i].y;
+        let d = Math.sqrt(dx*dx+dy*dy);
+        if (d < 0.01){ dx = 0.7; dy = 0.7; d = 1; }
+        const min = 32;
+        if (d < min){
+          const push = (min-d)/2*0.72, ux = dx/d, uy = dy/d;
+          pos[i].x -= ux*push; pos[i].y -= uy*push;
+          pos[j].x += ux*push; pos[j].y += uy*push;
+          moved = true;
+        }
+      }
+    }
+    pos.forEach(p=>{
+      p.x = Math.max(padX-18, Math.min(W-padX+18, p.x));
+      p.y = Math.max(26, Math.min(H-28, p.y));
+    });
+    if (!moved) break;
+  }
+
   const map = new Map();
   nodes.forEach((nd,i)=>map.set(nd.id,pos[i]));
   return map;
@@ -595,519 +614,576 @@ function layout(jitter){
 const idx = new Map(nodes.map((nd,i)=>[nd.id,i]));
 
 /* ---------------------------------------------------------------
-   Views
+   Focus computation
    --------------------------------------------------------------- */
-function viewSkills(){
-  const q = S.q.trim().toLowerCase();
-  const list = RAW.skill.map(([id,name])=>({id,name}))
-    .filter(s=>!q || s.name.toLowerCase().includes(q));
-  if (!list.length) return emptyState();
+function focusSet(){
+  if (S.focus) return S.focus;
 
-  return `
-    <h1 class="sm">Skills</h1>
-    <div class="desc tight">15 skills · 13 employees — click one for the experts.</div>
-    ${list.map(s=>{
-      const ex = expertsOf(s.id);
-      const open = S.skill === s.id;
-      return `
-      <div class="row" onclick="toggleSkill('${s.id}')">
-        <span class="dot-s" style="background:${TYPE_COLOR.Skill}"></span>
-        <div class="row-main">
-          <div class="row-name">${esc(s.name)}</div>
-          <div class="bar"><i style="width:${Math.round(ex.length/13*100)}%;background:${TYPE_COLOR.Skill}"></i></div>
-        </div>
-        <span class="row-count">${ex.length} ${ex.length===1?"person":"people"}</span>
-        <svg class="chev ${open?"open":""}" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
-      </div>
-      ${open ? `
-      <div class="skill-detail">
-        <div class="meta">${ex.length} of 13 employees hold <b style="color:#e4e4e7">${esc(s.name)}</b> · PROFICIENT_IN</div>
-        ${ex.map(e=>{
-          const d = deptById.get(e.did);
-          return `<span class="chip"><span class="av">${initials(e.name)}</span>${esc(e.name)} · ${esc(d.name)}</span>`;
-        }).join("")}
-        <div class="link" onclick="showInGraph('${esc(s.name)}')">Show in graph →</div>
-      </div>` : ""}
-      `;
-    }).join("")}
-  `;
+  const q = S.q.trim().toLowerCase();
+  if (q){
+    const direct = new Set();
+    nodes.forEach(n=>{ if (n.label.toLowerCase().includes(q)) direct.add(n.id); });
+    if (!direct.size) return null;
+    const ids = new Set(direct);
+    direct.forEach(id=>adj.get(id).forEach(x=>ids.add(x)));
+    return {ids, direct, persons:new Set(), kind:"search"};
+  }
+
+  const unchecked = Object.keys(S.types).filter(k=>!S.types[k]);
+  if (unchecked.length) return {ids:null, direct:new Set(), persons:new Set(),
+    kind:"types", hidden:new Set(unchecked)};
+
+  return null;
 }
 
-function viewEmployees(){
-  const q = S.q.trim().toLowerCase();
-  const list = RAW.emp.map(([id,name,pid,did])=>({id,name,pid,did,d:deptById.get(did),p:posById.get(pid)}))
-    .filter(e=>!q || e.name.toLowerCase().includes(q) || e.d.name.toLowerCase().includes(q) ||
-                e.p.name.toLowerCase().includes(q));
-  if (!list.length) return emptyState();
-  return `
-    <h1 class="sm">Employees</h1>
-    <div class="desc tight">13 people, their department and current position.</div>
-    ${list.map(e=>`
-      <div class="row static">
-        <span class="av">${initials(e.name)}</span>
-        <div class="row-main">
-          <div class="row-name">${esc(e.name)}</div>
-          <div class="row-sub">${esc(e.p.name)}</div>
-        </div>
-        <span class="badge dept">${esc(e.d.name)}</span>
-      </div>`).join("")}
-  `;
-}
+/* ---------------------------------------------------------------
+   Graph rendering
+   --------------------------------------------------------------- */
+function graphSVG(){
+  const f = focusSet();
+  const hiddenTypes = f && f.kind === "types" ? f.hidden : null;
+  const dimmed = n => {
+    if (f && f.kind !== "types") return !f.ids.has(n.id);
+    if (hiddenTypes) return hiddenTypes.has(n.type);
+    return false;
+  };
 
-function viewDepartments(){
-  const q = S.q.trim().toLowerCase();
-  const list = RAW.dep.filter(([,n])=>!q || n.toLowerCase().includes(q));
-  if (!list.length) return emptyState();
-  return `
-    <h1 class="sm">Departments</h1>
-    <div class="desc tight">5 departments — headcount and members from the graph.</div>
-    ${list.map(([id,name])=>{
-      const m = membersOf(id);
-      return `
-      <div class="dep-card">
-        <span class="dot-s" style="background:${TYPE_COLOR.Department}"></span>
-        <div>
-          <div class="name">${esc(name)}</div>
-          <div class="sub">${m.map(e=>esc(e.name.split(" ")[0])).join(", ")}</div>
-        </div>
-        <span class="num">${m.length}</span>
-      </div>`;
-    }).join("")}
-  `;
-}
-
-function viewPositions(){
-  const q = S.q.trim().toLowerCase();
-  const list = RAW.pos.map(([id,title])=>({id,title,holders:holdersOf(id)}))
-    .filter(p=>!q || p.title.toLowerCase().includes(q));
-  if (!list.length) return emptyState();
-  return `
-    <h1 class="sm">Positions</h1>
-    <div class="desc tight">13 positions defined — each one held by a single employee.</div>
-    ${list.map(p=>`
-      <div class="row static">
-        <span class="dot-s" style="background:${TYPE_COLOR.Position}"></span>
-        <div class="row-main">
-          <div class="row-name">${esc(p.title)}</div>
-          <div class="row-sub">${p.holders.map(h=>esc(h.name)).join(", ") || "vacant"}</div>
-        </div>
-        <span class="row-count">${p.holders.length}</span>
-      </div>`).join("")}
-  `;
-}
-
-function viewProjects(){
-  const q = S.q.trim().toLowerCase();
-  const list = RAW.proj.map(([id,title])=>({id,title}))
-    .filter(p=>!q || p.title.toLowerCase().includes(q));
-  if (!list.length) return emptyState();
-  return `
-    <h1 class="sm">Projects</h1>
-    <div class="desc tight">3 projects linked to the people working on them.</div>
-    ${list.map(p=>{
-      const m = RAW.empProj.filter(([,pid])=>pid===p.id).map(([e])=>empById.get(e));
-      return `
-      <div class="card">
-        <div class="card-name">${esc(p.title)}</div>
-        <div class="card-detail">${m.length} ${m.length===1?"member":"members"} · WORKS_ON</div>
-        <div class="chips" style="margin-top:8px">
-          ${m.map(e=>`<span class="chip"><span class="av">${initials(e.name)}</span>${esc(e.name)}</span>`).join("")}
-        </div>
-      </div>`;
-    }).join("")}
-  `;
-}
-
-function viewGraph(){
-  const q = S.q.trim().toLowerCase();
-  const sel = S.node;
-  const direct = new Set();
-  if (q) nodes.forEach(n=>{ if (n.label.toLowerCase().includes(q)) direct.add(n.id); });
-  let match = new Set(direct);
-  if (q) direct.forEach(id=>{
-    // a matched skill brings its experts into the light
-    if (byId.get(id).type === "Skill"){
-      RAW.empSkill.filter(([,s])=>s===id).forEach(([e])=>match.add(e));
-    }
-  });
-  if (sel){ match = new Set([sel, ...adj.get(sel)]); }
-  const active = !!(q || sel);
-
-  const gx = [];
-  edges.forEach(({s,t,rel})=>{
+  const gx = edges.map(({s,t,rel})=>{
     const a = POS.get(s), b = POS.get(t);
-    const on = active && (match.has(s) && match.has(t));
-    gx.push(`<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}"
-      stroke="${REL_COLOR[rel]||"#444"}" stroke-width="${on?1.4:0.8}"
-      stroke-opacity="${active?(on?0.5:0.05):0.16}"/>`);
-  });
+    const off = dimmed(byId.get(s)) || dimmed(byId.get(t));
+    const lit = f && f.kind !== "types" && f.ids.has(s) && f.ids.has(t);
+    return `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}"
+      x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}"
+      stroke="${REL_COLOR[rel]||"#aaa"}" stroke-width="${lit?1.8:1}"
+      stroke-opacity="${off?0.07:lit?0.85:0.42}"
+      marker-end="url(#arw-${rel})"/>`;
+  }).join("");
 
-  const nx = nodes.map(n=>{
+  // Greedy label placement: below, above, right, left — first free slot wins.
+  const placed = [];
+  const free = r => !placed.some(q =>
+    r.x < q.x+q.w && r.x+r.w > q.x && r.y < q.y+q.h && r.y+r.h > q.y);
+
+  const circles = [], labels = [];
+  nodes.forEach(n=>{
     const p = POS.get(n.id);
-    const r = n.type==="Department"?8 : n.type==="Project"?6.5 : n.type==="Position"?5.5 : n.type==="Employee"?5 : 4;
-    const on = match.has(n.id);
-    const color = TYPE_COLOR[n.type];
-    const op = active ? (on?1:0.14) : 0.92;
-    const rr = on ? r+1.6 : r;
-    const showLabel = !active || on;
+    const off = dimmed(n);
+    const isDirect = f && f.kind === "search" && f.direct.has(n.id);
+    const isPerson = f && f.persons && f.persons.has(n.id);
+    const isFocusNode = f && f.kind !== "types" && f.ids.has(n.id);
+    const r = 7 + (isDirect ? 2 : 0) + (isPerson ? 3 : 0) + (isFocusNode && !isDirect && !isPerson ? 1 : 0);
+    const stroke = isPerson ? "#e91e63" : (isFocusNode ? "#667eea" : "none");
+    const sw = isPerson ? 3 : (isFocusNode ? 2.5 : 0);
+
     let label = "";
-    if (showLabel){
-      const def = n.type==="Department" || n.type==="Project";
-      if (def || active){
-        const vx = p.x - W/2, vy = p.y - H/2;
-        const vl = Math.hypot(vx, vy) || 1;
-        const ux = vx/vl, uy = vy/vl;
-        let lx = p.x + ux*(rr+5);
-        const ly = p.y + uy*(rr+6) + 2.4;
-        let anchor = ux > 0.35 ? "start" : ux < -0.35 ? "end" : "middle";
-        const est = n.label.length * 4.1;
-        if (anchor === "end" && lx - est < 4) lx = 4 + est;
-        else if (anchor === "start" && lx + est > W-4) lx = W - 4 - est;
-        else if (anchor === "middle"){
-          lx = Math.max(est/2+4, Math.min(W-est/2-4, lx));
-        }
-        label = `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}"
-          font-size="7.6" font-family="var(--font)"
-          fill="${on?"#ffffff":"#b3bac6"}" fill-opacity="${on?1:0.85}"
-          font-weight="${on?600:500}"
-          style="paint-order:stroke;stroke:#0f1117;stroke-width:2.4;stroke-linejoin:round;pointer-events:none">${esc(n.label)}</text>`;
-      }
+    if (!off){
+      const w = n.label.length * 3.95 + 2, h = 8.4;
+      const cands = [
+        {x:p.x-w/2, y:p.y+r+3, ax:p.x, ay:p.y+r+10.2, anc:"middle"},
+        {x:p.x-w/2, y:p.y-r-11.4, ax:p.x, ay:p.y-r-4.2, anc:"middle"},
+        {x:p.x+r+3, y:p.y-h/2, ax:p.x+r+3, ay:p.y+2.7, anc:"start"},
+        {x:p.x-r-3-w, y:p.y-h/2, ax:p.x-r-3, ay:p.y+2.7, anc:"end"}
+      ];
+      const spot = cands.find(c => free({x:c.x-1.5, y:c.y-1.5, w:w+3, h:h+3})) || cands[0];
+      placed.push({x:spot.x-1.5, y:spot.y-1.5, w:w+3, h:h+3});
+      labels.push(`<text x="${spot.ax.toFixed(1)}" y="${spot.ay.toFixed(1)}"
+        text-anchor="${spot.anc}" font-size="7.4" font-family="var(--font)"
+        fill="${isFocusNode||isDirect?"#222":"#4b5563"}"
+        style="paint-order:stroke;stroke:#fafafa;stroke-width:2.4;stroke-linejoin:round;pointer-events:none">${esc(n.label)}</text>`);
     }
-    return `<g class="n" onclick="pickNode('${n.id}')" style="cursor:pointer">
+    circles.push(`<g onclick="pickNode('${n.id}')" style="cursor:pointer;opacity:${off?0.13:1}">
       <title>${esc(n.label)} · ${n.type}</title>
-      <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${rr}"
-        fill="${color}" fill-opacity="${op}"
-        stroke="${on?"#ffffff":"#0f1117"}" stroke-width="${on?1.1:0.8}"
-        style="${on?"filter:drop-shadow(0 0 6px "+color+")":""}"/>
-      ${label}
+      <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}"
+        fill="${TYPE_COLOR[n.type]}" stroke="${stroke}" stroke-width="${sw}"/>
+    </g>`);
+  });
+  const nx = circles.join("") + labels.join("");
+
+  const markers = Object.entries(REL_COLOR).map(([rel,c])=>
+    `<marker id="arw-${rel}" viewBox="0 0 6 6" refX="5" refY="3"
+      markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="${c}"/>
+    </marker>`).join("");
+
+  const v = S.view;
+  return `<defs>${markers}</defs>
+    <g transform="translate(${v.x||W/2} ${v.y||H/2}) scale(${v.z||1})
+       translate(${-(v.cx||W/2)} ${-(v.cy||H/2)})">
+      ${gx}${nx}
     </g>`;
+}
+
+function boundsOf(ids){
+  let minX=Infinity, minY=Infinity, maxX=-Infinity, maxY=-Infinity;
+  ids.forEach(id=>{
+    const p = POS.get(id); if (!p) return;
+    minX = Math.min(minX,p.x); maxX = Math.max(maxX,p.x);
+    minY = Math.min(minY,p.y); maxY = Math.max(maxY,p.y);
   });
+  if (!isFinite(minX)) return null;
+  // room for the label that sits under every node
+  return {minX:minX-38, maxX:maxX+38, minY:minY-22, maxY:maxY+26};
+}
 
-  const head = q
-    ? `<b>${match.size} node${match.size===1?"":"s"} for <em>“${esc(S.q.trim())}”</em></b>
-       <span>${match.size
-          ? [...direct].map(id=>byId.get(id).label).slice(0,2).join(" · ")
-            + (direct.size>2?" …":"")
-            + (match.size>direct.size?` + ${match.size-direct.size} linked`:"")
-          : "nothing in the graph"}</span>`
-    : `<b>Knowledge graph</b><span>49 nodes · 64 edges · 5 relationship types</span>`;
-
-  let detail = "";
-  if (sel){
-    const n = byId.get(sel);
-    const nb = [...adj.get(sel)].map(id=>byId.get(id));
-    detail = `<div class="fcard gdetail">
-      <b>${esc(n.label)}</b>
-      <span class="rel">${n.type} · ${nb.length} connections</span>
-      <div style="margin-top:4px;color:#a1a1aa">${nb.slice(0,4).map(x=>esc(x.label)).join(", ")}${nb.length>4?" …":""}</div>
-      ${n.type==="Skill"?`<div class="link" onclick="toggleSkill('${n.id}');go('skills')">See experts →</div>`:""}
-    </div>`;
+function renderGraph(){
+  const f = focusSet();
+  if (f && f.kind !== "types" && f.ids && f.ids.size){
+    // Frame the spotlight inside the area the open panels leave free.
+    const b = boundsOf(f.ids);
+    const x0 = 216, x1 = 504, y0 = 12;
+    // the open Query Chat covers the lower right corner, so use the band above it
+    const y1 = S.chatOpen ? 156 : H - 12;
+    const fitZ = Math.min((x1-x0)/(b.maxX-b.minX), (y1-y0)/(b.maxY-b.minY));
+    S.view = {
+      x:(x0+x1)/2, y:(y0+y1)/2,
+      z: Math.max(0.72, Math.min(1.8, fitZ)) * S.zoom,
+      cx:(b.minX+b.maxX)/2, cy:(b.minY+b.maxY)/2
+    };
+  } else {
+    S.view = {x:W/2, y:H/2, z:S.zoom, cx:W/2, cy:H/2};
   }
-
-  return `
-    <div class="fcard ghead">${head}</div>
-    ${detail}
-    <svg class="graph-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
-      <g transform="translate(${W/2} ${H/2}) scale(${ZOOM}) translate(${-W/2} ${-H/2})">
-        ${gx.join("")}
-        ${nx.join("")}
-      </g>
-    </svg>
-    <div class="fcard zbtns">
-      <button class="zbtn" onclick="zoom(1.12)" title="Zoom in">+</button>
-      <button class="zbtn" onclick="zoom(0.89)" title="Zoom out">−</button>
-      <button class="zbtn" onclick="fit()" title="Reset layout">⟲</button>
-    </div>
-    <div class="fcard legend">
-      ${["Employee","Skill","Department","Position","Project"].map(t=>{
-        const c = nodes.filter(n=>n.type===t).length;
-        return `<span class="lg"><i style="background:${TYPE_COLOR[t]}"></i>${t}<b>${c}</b></span>`;
-      }).join("")}
-    </div>`;
-}
-
-function viewQuery(){
-  const last = S.answers[0];
-  const chips = [
-    ["Who knows Python?","en"],
-    ["Qui connaît Kubernetes ?","fr"],
-    ["Chi conosce React?","it"],
-    ["Wer kennt Docker?","de"]
-  ];
-  return `
-    <h1 class="sm">Query Chat</h1>
-    <div class="desc tight">Ask a question — Relskills resolves names from the live graph.</div>
-    <div class="qhead">
-      <div class="seg">
-        <button class="${S.mode==="natural"?"on":""}" onclick="setMode('natural')">NL</button>
-        <button class="${S.mode==="cypher"?"on":""}" onclick="setMode('cypher')">Cypher</button>
-      </div>
-    </div>
-    <form class="qform" onsubmit="return window.ask(event)">
-      <input id="askBox" value="${esc(S.ask)}" placeholder="${S.mode==="natural"?"Ask anything…":"MATCH (n) RETURN n LIMIT 10"}" autocomplete="off">
-      <button type="submit">Run</button>
-    </form>
-    <div class="chips-line">
-      ${chips.map(([c,l])=>`<span class="chip" onclick="fillAsk(${JSON.stringify(c).replace(/"/g,"&quot;")},'${l}')">${esc(c)}</span>`).join("")}
-    </div>
-    ${last ? renderAnswer(last) : `<div class="empty">No question yet — try “Who knows Python?”</div>`}
-  `;
-}
-
-function renderAnswer(a){
-  if (a.mode === "cypher"){
-    return `
-    <div class="answer">
-      <div class="q">Cypher</div>
-      <div class="code-block" style="margin:0 0 8px;padding:10px 12px;font-size:11px">${esc(a.cypher)}</div>
-      <div class="a">${esc(a.summary)}</div>
-      <div class="chips">${a.rows.map(r=>`<span class="chip">${esc(r)}</span>`).join("")}</div>
-    </div>`;
-  }
-  const showed = a.people.map(p=>`<span class="chip"><span class="av">${initials(p.name)}</span>${esc(p.name)}</span>`).join("");
-  return `
-    <div class="answer">
-      <div class="q">${esc(a.asked)}</div>
-      <div class="a">${a.text}</div>
-      ${showed?`<div class="chips">${showed}</div>`:""}
-      ${a.graph ? `<div class="link" onclick="showInGraph(${JSON.stringify(a.graph).replace(/"/g,"&quot;")})">Show in graph →</div>`:""}
-    </div>`;
-}
-
-function emptyState(){
-  return `<div class="empty">No matches for “${esc(S.q.trim())}”.</div>`;
-}
-
-function render(){
-  const el = document.getElementById("view");
-  if (S.nav === "graph"){ el.className = "content graph"; el.innerHTML = viewGraph(); return; }
-  el.className = "content dense";
-  el.innerHTML = {
-    skills:viewSkills, employees:viewEmployees, departments:viewDepartments,
-    positions:viewPositions, projects:viewProjects, query:viewQuery
-  }[S.nav]();
-}
-
-function renderNav(){
-  document.querySelectorAll("[data-nav]").forEach(el=>{
-    el.classList.toggle("active", el.dataset.nav === S.nav);
-  });
-  document.getElementById("topLangs").innerHTML =
-    ["en","fr","it","de"].map(l=>`<button class="lang ${S.lang===l?"on":""}" onclick="setLang('${l}')">${l.toUpperCase()}</button>`).join("");
+  document.getElementById("graph").innerHTML = graphSVG();
 }
 
 /* ---------------------------------------------------------------
-   Interactions
+   Panels
    --------------------------------------------------------------- */
-function go(nav){
-  S.nav = nav; S.node = null;
-  renderNav(); render();
+function fillSelect(id, items, allKey){
+  const el = document.getElementById(id);
+  el.innerHTML = `<option value="">${esc(t(allKey))}</option>` +
+    items.sort().map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");
 }
 
-function toggleSkill(id){
-  S.skill = S.skill === id ? null : id;
-  render();
+function buildFilters(){
+  fillSelect("f-skill", RAW.skill.map(([,n])=>n), "allSkills");
+  fillSelect("f-dept", RAW.dep.map(([,n])=>n), "allDepartments");
+  fillSelect("f-emp", RAW.emp.map(([,n])=>n), "allEmployees");
+  fillSelect("f-pos", RAW.pos.map(([,n])=>n), "allPositions");
+  fillSelect("f-proj", RAW.proj.map(([,n])=>n), "allProjects");
+  document.querySelectorAll(".chk input").forEach(cb=>{
+    cb.onchange = ()=>{ S.focus = null; S.types[cb.dataset.type] = cb.checked; updateResults(); renderGraph(); };
+  });
 }
 
-function pickNode(id){
-  S.node = S.node === id ? null : id;
-  render();
+function onFilterChange(id){
+  ["f-skill","f-dept","f-emp","f-pos","f-proj"].forEach(other=>{
+    if (other !== id) document.getElementById(other).value = "";
+  });
 }
 
-function showInGraph(label){
-  S.q = label; S.node = null; S.nav = "graph";
-  const input = document.getElementById("q");
-  if (input) input.value = label;
-  renderNav(); render();
-}
-
-function zoom(f){ ZOOM = Math.max(0.55, Math.min(2.2, ZOOM*f)); render(); }
-function fit(){ ZOOM = 1; POS = layout(Math.random()*6); render(); }
-
-function setLang(l){
-  S.lang = l;
-  if (S.answers.length && S.answers[0].mode === "natural"){
-    S.answers = [answerFor(S.answers[0].asked)];
+function selectedTarget(){
+  const order = [["f-skill","Skill"],["f-dept","Department"],["f-emp","Employee"],
+                 ["f-pos","Position"],["f-proj","Project"]];
+  for (const [id,type] of order){
+    const v = document.getElementById(id).value;
+    if (v) return {type, label:v};
   }
-  renderNav(); render();
+  return null;
 }
-function setMode(m){ S.mode = m; render(); }
-function fillAsk(text, lang){
-  if (lang) S.lang = lang;
-  S.ask = text;
-  const i = document.getElementById("askBox");
-  if (i) i.value = text;
-  renderNav();
-  ask({preventDefault(){}});
+
+function applyFilters(){
+  const target = selectedTarget();
+  if (!target){
+    S.focus = null;
+    updateResults();
+    renderGraph();
+    return;
+  }
+  const node = nodes.find(n=>n.type===target.type && n.label===target.label);
+  if (!node){ S.focus = null; updateResults(); renderGraph(); return; }
+  const ids = new Set([node.id, ...adj.get(node.id)]);
+  S.focus = {ids, direct:new Set([node.id]), persons:new Set(), kind:"filter"};
+  updateResults(target.label, adj.get(node.id).size);
+  renderGraph();
+}
+
+function updateResults(label, count){
+  const el = document.getElementById("results");
+  const f = focusSet();
+  if (label !== undefined){
+    el.textContent = t("connectionCount").replace("{label}", label).replace("{count}", count);
+    el.classList.add("on");
+    return;
+  }
+  if (f && f.kind === "types"){
+    const visible = nodes.filter(n=>!f.hidden.has(n.type)).length;
+    el.textContent = t("nodesVisible").replace("{count}", visible);
+    el.classList.add("on");
+  } else {
+    el.textContent = t("noFilters");
+    el.classList.remove("on");
+  }
+}
+
+function clearFilters(){
+  ["f-skill","f-dept","f-emp","f-pos","f-proj"].forEach(id=>{
+    document.getElementById(id).value = "";
+  });
+  document.querySelectorAll(".chk input").forEach(cb=>{
+    cb.checked = true; S.types[cb.dataset.type] = true;
+  });
+  S.focus = null;
+  updateResults();
+  renderGraph();
+}
+
+function toggleFilters(){
+  const el = document.getElementById("filters");
+  el.style.display = el.style.display === "none" ? "flex" : "none";
 }
 
 /* ---------------------------------------------------------------
-   Query engine — mirrors the server's name resolution
+   Chat
    --------------------------------------------------------------- */
-const HELP = {
-  en:"I can answer questions about people, skills, departments, positions and projects — e.g. “who knows Python?”",
-  fr:"Je peux répondre aux questions sur les personnes, compétences, départements, postes et projets — par ex. « Qui connaît Python ? »",
-  it:"Posso rispondere a domande su persone, competenze, dipartimenti, posizioni e progetti — ad es. « Chi conosce Python? »",
-  de:"Ich beantworte Fragen zu Personen, Fähigkeiten, Abteilungen, Positionen und Projekten — z. B. „Wer kennt Python?“"
-};
-const T = {
-  en:{know:n=>`${n} ${n===1?"person knows":"people know"}`, has:n=>`${n} ${n===1?"employee works":"employees work"} in`, on:n=>`${n} ${n===1?"person works":"people work"} on`},
-  fr:{know:n=>`${n} personne${n>1?"s":""} maîtrise${n>1?"nt":""}`, has:n=>`${n} employé${n>1?"s":""} travaille${n>1?"nt":""} dans`, on:n=>`${n} personne${n>1?"s":""} travaille${n>1?"nt":""} sur`},
-  it:{know:n=>`${n} person${n===1?"a":"e"} conosc${n===1?"e":"ono"}`, has:n=>`${n} dipendent${n===1?"e":"i"} lavora${n===1?"":"no"} in`, on:n=>`${n} person${n===1?"a":"e"} lavora${n===1?"":"no"} su`},
-  de:{know:n=>`${n} ${n===1?"Mitarbeiter kennt":"Mitarbeiter kennen"}`, has:n=>`${n} ${n===1?"Mitarbeiter arbeitet":"Mitarbeiter arbeiten"} in`, on:n=>`${n} ${n===1?"Mitarbeiter arbeitet":"Mitarbeiter arbeiten"} an`}
-};
+function toggleChat(force){
+  S.chatOpen = force === undefined ? !S.chatOpen : force;
+  const chat = document.getElementById("chat");
+  chat.classList.toggle("open", S.chatOpen);
+  chat.classList.toggle("collapsed", !S.chatOpen);
+  document.getElementById("chatToggle").textContent = S.chatOpen ? "−" : "+";
+  renderGraph();
+  if (S.chatOpen) document.getElementById("chatInput").focus();
+}
 
-function answerFor(text){
+function setMode(m){
+  S.mode = m;
+  document.getElementById("m-nl").classList.toggle("on", m === "natural");
+  document.getElementById("m-cy").classList.toggle("on", m === "cypher");
+  document.getElementById("chatInput").placeholder =
+    m === "natural" ? t("ask") : "MATCH (n) RETURN n LIMIT 10";
+  renderChat();
+}
+
+function answer(text){
   const ql = text.toLowerCase().trim();
-  const lang = S.lang;
 
-  // employee by full name
+  if (S.mode === "cypher"){
+    const skill = RAW.skill.map(([id,name])=>({id,name}))
+      .find(s=>ql.includes(s.name.toLowerCase()));
+    if (skill && ql.includes("match")){
+      const people = expertsOf(skill.id);
+      return {question:text, mode:"cypher",
+        cypher:`MATCH (e:Employee)-[:PROFICIENT_IN]->(s:Skill {name: "${skill.name}"})\nRETURN e.name ORDER BY e.name`,
+        count:people.length, rows:people.map(p=>p.name),
+        ids:[skill.id, ...people.map(p=>p.id)]};
+    }
+    return {question:text, mode:"cypher", cypher:"MATCH (n) RETURN n LIMIT 10",
+      count:10, rows:nodes.slice(0,10).map(n=>n.label),
+      ids:nodes.slice(0,10).map(n=>n.id)};
+  }
+
   const emp = RAW.emp.map(([,name])=>name).find(n=>ql.includes(n.toLowerCase()));
   if (emp){
     const e = [...empById.values()].find(x=>x.name===emp);
-    const sk = skillsOf(e.id).map(s=>s.name);
-    const pj = projectsOf(e.id).map(p=>p.name);
-    return {asked:text, mode:"natural", people:[e], graph:e.name,
-      text:`<span class="hl">${esc(e.name)}</span> — ${esc(posById.get(e.pid).name)}, ${esc(deptById.get(e.did).name)}.
-            ${sk.length?`Skills: ${sk.map(s=>`<span class="hl">${esc(s)}</span>`).join(", ")}.`:""}
-            ${pj.length?`Projects: ${pj.map(p=>esc(p)).join(", ")}.`:""}`};
+    return {question:text, kind:"employee", entity:e,
+      people:[e], ids:[e.id, ...adj.get(e.id)]};
   }
 
-  // skill
   const skill = RAW.skill.map(([id,name])=>({id,name}))
     .find(s=>ql.includes(s.name.toLowerCase()));
   if (skill){
     const people = expertsOf(skill.id);
-    return {asked:text, mode:"natural", people, graph:skill.name,
-      text:`${T[lang].know(people.length)} <span class="hl">${esc(skill.name)}</span>.`};
+    return {question:text, kind:"skill", entity:skill, people,
+      ids:[skill.id, ...people.map(p=>p.id)]};
   }
 
-  // department
   const dep = RAW.dep.find(([,n])=>ql.includes(n.toLowerCase()));
   if (dep){
     const people = membersOf(dep[0]);
-    return {asked:text, mode:"natural", people, graph:null,
-      text:`${T[lang].has(people.length)} <span class="hl">${esc(dep[1])}</span>.`};
+    return {question:text, kind:"dept", entity:{name:dep[1]}, people,
+      ids:[dep[0], ...people.map(p=>p.id)]};
   }
 
-  // position
   const pos = RAW.pos.find(([,n])=>ql.includes(n.toLowerCase()));
   if (pos){
     const people = holdersOf(pos[0]);
-    return {asked:text, mode:"natural", people, graph:null,
-      text:`<span class="hl">${esc(pos[1])}</span> — ${people.map(p=>esc(p.name)).join(", ") || "vacant"}.`};
+    return {question:text, kind:"position", entity:{name:pos[1]}, people,
+      ids:[pos[0]]};
   }
 
-  // project
-  const proj = RAW.proj.find(([,n])=>ql.includes(n.toLowerCase()));
-  if (proj){
-    const people = RAW.empProj.filter(([,p])=>p===proj[0]).map(([e])=>empById.get(e));
-    return {asked:text, mode:"natural", people, graph:proj[1],
-      text:`${T[lang].on(people.length)} <span class="hl">${esc(proj[1])}</span>.`};
+  const prj = RAW.proj.find(([,n])=>ql.includes(n.toLowerCase()));
+  if (prj){
+    const people = projMembers(prj[0]);
+    return {question:text, kind:"project", entity:{name:prj[1]}, people,
+      ids:[prj[0], ...people.map(p=>p.id)]};
   }
 
-  return {asked:text, mode:"natural", people:[], graph:null, text:esc(HELP[lang])};
+  return {question:text, kind:"help", people:[], ids:[]};
 }
 
-function ask(ev){
-  ev.preventDefault();
-  const input = document.getElementById("askBox");
-  const text = (input ? input.value : S.ask).trim();
-  if (!text) return false;
-  S.ask = text;
-
-  if (S.mode === "cypher"){
-    const ql = text.toLowerCase();
-    const skill = RAW.skill.map(([id,name])=>({id,name})).find(s=>ql.includes(s.name.toLowerCase()));
-    if (skill && /match/.test(ql)){
-      const people = expertsOf(skill.id);
-      S.answers.unshift({
-        asked:text, mode:"cypher",
-        cypher:`MATCH (e:Employee)-[:PROFICIENT_IN]->(s:Skill {name: "${skill.name}"})\nRETURN e.name ORDER BY e.name`,
-        summary:`Cypher query executed. Found ${people.length} results.`,
-        rows: people.map(p=>p.name)
-      });
-    } else {
-      S.answers.unshift({
-        asked:text, mode:"cypher",
-        cypher:"MATCH (n) RETURN n LIMIT 10",
-        summary:"Cypher query executed. Found 10 results.",
-        rows:nodes.slice(0,10).map(n=>n.label)
-      });
-    }
-  } else {
-    S.answers.unshift(answerFor(text));
+function renderMsg(m){
+  let html = `<div class="msg"><div class="q">${esc(m.question)}</div>`;
+  if (m.mode === "cypher"){
+    html += `<div class="chat-code">${esc(m.cypher)}</div>
+      <div class="a" style="margin-top:4px">${esc(m.count === 1
+        ? t("executedOne") : t("executed").replace("{count}", m.count))}</div>
+      <div class="res-list">${m.rows.map(r=>`<span class="pill">${esc(r)}</span>`).join("")}</div>`;
+    return html + "</div>";
   }
-  render();
-  return false;
+  const n = m.people ? m.people.length : 0;
+  let text = t("help");
+  if (m.kind === "skill")
+    text = t("foundSkilled").replace("{count}", n).replace("{skill}", esc(m.entity.name));
+  else if (m.kind === "dept")
+    text = t("foundDept").replace("{count}", n).replace("{dept}", esc(m.entity.name));
+  else if (m.kind === "position")
+    text = t("foundPos").replace("{count}", n).replace("{position}", esc(m.entity.name));
+  else if (m.kind === "employee")
+    text = `<b style="color:#333">${esc(m.entity.name)}</b> — ${esc(posById.get(m.entity.pid).name)}, ${esc(deptById.get(m.entity.did).name)}`;
+  else if (m.kind === "project")
+    text = `${esc(m.entity.name)} — ${n} member${n===1?"":"s"}`;
+  html += `<div class="a">${text}</div>`;
+  if (m.people && m.people.length)
+    html += `<div class="res-list">${m.people.map(p=>`<span class="pill hit">${esc(p.name)}</span>`).join("")}</div>`;
+  return html + "</div>";
+}
+
+function renderChat(){
+  const body = document.getElementById("chatBody");
+  if (!S.messages.length){
+    body.innerHTML = `<div class="empty-chat">${esc(t("askAnything"))}</div>`;
+    return;
+  }
+  body.innerHTML = S.messages.map(renderMsg).join("");
+  body.scrollTop = 0;
+}
+
+function send(){
+  const input = document.getElementById("chatInput");
+  const text = input.value.trim();
+  if (!text) return;
+  const m = answer(text);
+  S.messages.unshift(m);
+  input.value = "";
+  if (m.ids && m.ids.length){
+    const persons = new Set((m.people||[]).map(p=>p.id));
+    S.focus = {ids:new Set(m.ids), direct:new Set(m.ids), persons, kind:"chat"};
+  }
+  renderChat();
+  renderGraph();
+}
+
+/* ---------------------------------------------------------------
+   Graph interactions
+   --------------------------------------------------------------- */
+function pickNode(id){
+  const node = byId.get(id);
+  if (!node) return;
+  const ids = new Set([id, ...adj.get(id)]);
+  S.focus = {ids, direct:new Set([id]),
+    persons:new Set(node.type==="Employee"?[id]:[]), kind:"pick"};
+  updateResults(node.label, adj.get(id).size);
+  renderGraph();
+}
+
+function zoom(f){
+  S.zoom = Math.max(0.6, Math.min(2.4, S.zoom * f));
+  renderGraph();
+}
+
+function fit(){
+  S.zoom = 1;
+  renderGraph();
+}
+
+function redoLayout(){
+  POS = layout(Math.random() * 6);
+  renderGraph();
+}
+
+/* ---------------------------------------------------------------
+   Language
+   --------------------------------------------------------------- */
+function applyLang(){
+  document.querySelectorAll("[data-t]").forEach(el=>{
+    el.textContent = t(el.dataset.t);
+  });
+  document.getElementById("langs").innerHTML =
+    ["en","fr","it","de"].map(l=>`<button class="lang ${S.lang===l?"on":""}"
+      onclick="setLang('${l}')">${l.toUpperCase()}</button>`).join("");
+  document.getElementById("q").placeholder = t("search");
+  document.getElementById("chatInput").placeholder =
+    S.mode === "natural" ? t("ask") : "MATCH (n) RETURN n LIMIT 10";
+  ["f-skill","f-dept","f-emp","f-pos","f-proj"].forEach(id=>{
+    const sel = document.getElementById(id);
+    if (sel.options.length) sel.options[0].textContent = t(sel.dataset.allKey || "allSkills");
+  });
+  renderChat();
+  renderStepCopy();
+}
+
+function setLang(l){
+  S.lang = l;
+  [["f-skill","allSkills"],["f-dept","allDepartments"],["f-emp","allEmployees"],
+   ["f-pos","allPositions"],["f-proj","allProjects"]].forEach(([id,key])=>{
+    document.getElementById(id).dataset.allKey = key;
+  });
+  applyLang();
+  updateResultsKeep();
+}
+
+function updateSearchResults(){
+  const dm = directMatches();
+  const el = document.getElementById("results");
+  if (!dm.size){
+    el.textContent = t("noFilters");
+    el.classList.remove("on");
+    return;
+  }
+  const ids = new Set(dm);
+  dm.forEach(id=>adj.get(id).forEach(x=>ids.add(x)));
+  el.textContent = dm.size === 1
+    ? t("connectionCount")
+        .replace("{label}", byId.get([...dm][0]).label)
+        .replace("{count}", ids.size - 1)
+    : t("nodesVisible").replace("{count}", ids.size);
+  el.classList.add("on");
+}
+
+function updateResultsKeep(){
+  const f = focusSet();
+  if (f && f.kind === "filter"){
+    const id = [...f.direct][0];
+    updateResults(byId.get(id).label, adj.get(id).size);
+  } else if (f && f.kind === "types"){
+    updateResults();
+  } else if (f && f.kind === "search"){
+    updateSearchResults();
+  } else {
+    updateResults();
+  }
 }
 
 /* ---------------------------------------------------------------
    Steps
    --------------------------------------------------------------- */
-function applyStep(n, fromUser){
+const STEPS = {
+  en:[
+    {n:"01", title:"Browse by skill",
+     desc:"Pick Python in Filters and press Apply — the graph isolates the skill and its 4 connections."},
+    {n:"02", title:"Search the graph",
+     desc:"Type “python” in the header search — the skill lights up together with everyone connected to it."},
+    {n:"03", title:"Ask in plain English",
+     desc:"Query Chat answers “who knows Python?” in EN, FR, IT or DE — and highlights the people."}
+  ],
+  fr:[
+    {n:"01", title:"Parcourir par compétence",
+     desc:"Choisissez Python dans Filtres puis Appliquer — le graphe isole la compétence et ses 4 connexions."},
+    {n:"02", title:"Rechercher dans le graphe",
+     desc:"Tapez « python » dans la recherche — la compétence s'allume avec toutes les personnes qui y sont reliées."},
+    {n:"03", title:"Demander en langage naturel",
+     desc:"Le Chat de requête répond à « qui connaît Python ? » en EN, FR, IT ou DE — et met les personnes en évidence."}
+  ],
+  it:[
+    {n:"01", title:"Sfoglia per competenza",
+     desc:"Scegli Python nei Filtri e premi Applica — il grafo isola la competenza e le sue 4 connessioni."},
+    {n:"02", title:"Cerca nel grafo",
+     desc:"Scrivi « python » nella ricerca — la competenza si illumina insieme a tutte le persone collegate."},
+    {n:"03", title:"Chiedi in linguaggio naturale",
+     desc:"La Chat Query risponde a « chi conosce Python? » in EN, FR, IT o DE — ed evidenzia le persone."}
+  ],
+  de:[
+    {n:"01", title:"Nach Fähigkeit stöbern",
+     desc:"Python unter Filter wählen und Anwenden drücken — der Graph isoliert die Fähigkeit und ihre 4 Verbindungen."},
+    {n:"02", title:"Im Graphen suchen",
+     desc:"„python“ in die Suche tippen — die Fähigkeit leuchtet zusammen mit allen verbundenen Personen auf."},
+    {n:"03", title:"In Alltagssprache fragen",
+     desc:"Der Abfrage-Chat beantwortet „wer kennt Python?“ in EN, FR, IT oder DE — und hebt die Personen hervor."}
+  ]
+};
+const steps = () => STEPS[S.lang] || STEPS.en;
+
+function applyStep(n){
   S.step = n;
-  const input = document.getElementById("q");
+  S.focus = null;
+  S.messages = [];
+  document.getElementById("q").value = "";
+  S.q = "";
+  S.zoom = 1;
+  clearFilters();
+  toggleChat(n === 3);
+
   if (n === 1){
-    S.nav = "skills"; S.skill = "skill_1"; S.q = ""; S.node = null;
+    document.getElementById("f-skill").value = "Python";
+    applyFilters();
   } else if (n === 2){
-    S.nav = "graph"; S.node = null; S.q = "python"; S.skill = null;
+    S.q = "python";
+    document.getElementById("q").value = "python";
+    updateSearchResults();
+    renderGraph();
   } else {
-    S.nav = "query"; S.q = ""; S.node = null; S.ask = "Who knows Python?";
-    if (!S.answers.length){
-      S.answers = [answerFor("Who knows Python?")];
-    }
+    const m = answer("Who knows Python?");
+    S.messages.unshift(m);
+    S.focus = {ids:new Set(m.ids), direct:new Set(m.ids),
+      persons:new Set(m.people.map(p=>p.id)), kind:"chat"};
+    renderChat();
+    renderGraph();
   }
-  if (input) input.value = S.q;
-  renderNav(); render();
-  document.getElementById("stepNum").textContent = STEPS[n-1].n;
-  document.getElementById("stepTitle").textContent = STEPS[n-1].title;
-  document.getElementById("stepDesc").textContent = STEPS[n-1].desc;
+
+  renderStepCopy();
   document.querySelectorAll(".step-dots .dot").forEach((d,i)=>
     d.classList.toggle("on", i === n-1));
 }
 
+function directMatches(){
+  const q = S.q.trim().toLowerCase();
+  const s = new Set();
+  if (q) nodes.forEach(n=>{ if (n.label.toLowerCase().includes(q)) s.add(n.id); });
+  return s;
+}
+
+function renderStepCopy(){
+  const st = steps()[S.step-1];
+  document.getElementById("stepNum").textContent = st.n;
+  document.getElementById("stepTitle").textContent = st.title;
+  document.getElementById("stepDesc").textContent = st.desc;
+}
+
 function setStep(n){
   n = ((n-1)%3+3)%3 + 1;
-  applyStep(n, true);
+  applyStep(n);
 }
 
 /* ---------------------------------------------------------------
    Boot
    --------------------------------------------------------------- */
 function boot(){
+  POS = layout(0);
+
   document.getElementById("dots").innerHTML =
-    STEPS.map((_,i)=>`<span class="dot ${i===0?"on":""}" onclick="setStep(${i+1})"></span>`).join("");
+    steps().map((_,i)=>`<span class="dot ${i===0?"on":""}"
+      onclick="setStep(${i+1})"></span>`).join("");
 
-  document.querySelectorAll("[data-nav]").forEach(el=>{
-    el.addEventListener("click", ()=>{ go(el.dataset.nav); setStepForNav(el.dataset.nav); });
+  document.getElementById("langs").innerHTML =
+    ["en","fr","it","de"].map(l=>`<button class="lang ${l==="en"?"on":""}"
+      onclick="setLang('${l}')">${l.toUpperCase()}</button>`).join("");
+
+  buildFilters();
+  setLang("en");
+
+  document.getElementById("q").addEventListener("input", e=>{
+    S.q = e.target.value;
+    S.focus = null;
+    updateResultsKeep();
+    renderGraph();
   });
 
-  const input = document.getElementById("q");
-  input.addEventListener("input", ()=>{
-    S.q = input.value;
-    if (S.nav === "graph" || S.nav === "skills" ||
-        S.nav === "employees" || S.nav === "departments" ||
-        S.nav === "positions" || S.nav === "projects"){
-      render();
+  document.getElementById("chatInput").addEventListener("keydown", e=>{
+    if (e.key === "Enter" && !e.shiftKey){
+      e.preventDefault();
+      send();
     }
-  });
-  input.addEventListener("keydown", e=>{
-    if (e.key === "Enter"){ go("graph"); }
-    if (e.key === "Escape"){ input.value = ""; S.q = ""; render(); }
-  });
-  document.addEventListener("keydown", e=>{
-    if ((e.metaKey||e.ctrlKey) && e.key.toLowerCase() === "k"){
-      e.preventDefault(); input.focus(); input.select();
-    }
-    if (e.target && e.target.tagName === "INPUT") return;
-    if (e.key === "ArrowRight"){ e.preventDefault(); setStep(S.step+1); }
-    if (e.key === "ArrowLeft"){ e.preventDefault(); setStep(S.step-1); }
   });
 
   document.getElementById("prev").onclick = ()=>setStep(S.step-1);
   document.getElementById("next").onclick = ()=>setStep(S.step+1);
+
+  document.addEventListener("keydown", e=>{
+    if (e.target && e.target.tagName === "TEXTAREA") return;
+    if (e.target && e.target.tagName === "INPUT") return;
+    if (e.key === "ArrowRight"){ e.preventDefault(); setStep(S.step+1); }
+    if (e.key === "ArrowLeft"){ e.preventDefault(); setStep(S.step-1); }
+  });
 
   window.addEventListener("message", e=>{
     if (e.data && e.data.type === "setStep" && e.data.step){
@@ -1115,30 +1191,17 @@ function boot(){
     }
   });
 
-  POS = layout(0);
   const params = new URLSearchParams(location.search);
   const st = parseInt(params.get("step") || "1", 10);
-  applyStep(st >= 1 && st <= 3 ? st : 1, false);
-  renderNav();
+  applyStep(st >= 1 && st <= 3 ? st : 1);
 }
 
-/* navigation clicks should keep the step bar honest */
-function setStepForNav(nav){
-  const map = {skills:1, graph:2, query:3};
-  const n = map[nav];
-  if (!n) return;
-  document.getElementById("stepNum").textContent = STEPS[n-1].n;
-  document.getElementById("stepTitle").textContent = STEPS[n-1].title;
-  document.getElementById("stepDesc").textContent = STEPS[n-1].desc;
-  S.step = n;
-  document.querySelectorAll(".step-dots .dot").forEach((d,i)=>
-    d.classList.toggle("on", i === n-1));
-}
-
-window.go = go; window.toggleSkill = toggleSkill; window.pickNode = pickNode;
-window.showInGraph = showInGraph; window.zoom = zoom; window.fit = fit;
-window.setLang = setLang; window.setMode = setMode; window.fillAsk = fillAsk;
-window.ask = ask; window.setStep = setStep;
+window.setStep = setStep; window.setLang = setLang; window.setMode = setMode;
+window.toggleChat = toggleChat; window.toggleFilters = toggleFilters;
+window.applyFilters = applyFilters; window.clearFilters = clearFilters;
+window.onFilterChange = onFilterChange; window.pickNode = pickNode;
+window.zoom = zoom; window.fit = fit; window.redoLayout = redoLayout;
+window.send = send;
 
 boot();
 </script>
