@@ -10,3 +10,4 @@ __pycache__/
 *.pyc
 *.log
 .DS_Store
+recordings/preview-*.mp4

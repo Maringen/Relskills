@@ -179,17 +179,39 @@ drive it with `postMessage({type: "setStep", step: N})`.
 ### Recording the video
 
 `scripts/record-demo.mjs` drives that page in headless Chrome over CDP, records
-the screen with `Page.startScreencast` and encodes the result with `ffmpeg`.
+the screen with `Page.startScreencast` and encodes the result with `ffmpeg`
+(driver: [`scripts/lib/film.mjs`](scripts/lib/film.mjs)). Nothing in the videos
+is a mock-up: it is the real page, clicked and typed into.
 
 ```bash
-cargo run &                                  # the demo must be served
-node scripts/record-demo.mjs recordings/demo.mp4
+cargo run &                       # the demo must be served
+node scripts/record-demo.mjs      # square (default) → recordings/demo.mp4
+node scripts/record-demo.mjs wide # → recordings/demo-16x9.mp4
+node scripts/record-demo.mjs short# → recordings/demo-30s.mp4
 ```
 
-The recording is a 1080×1080 H.264 MP4 of ~85 s: the whole graph, filtering to
-Python, searching for `python` and `kubernetes`, three Query Chat answers
-(NL, NL, Cypher), a language switch and a re-layout. Requirements: a Chromium
-binary (`CHROME_BIN`, defaults to Brave) and `ffmpeg` on `PATH`.
+Three cuts, all 30 fps H.264 in `yuv420p`:
+
+| format | output | size | length | captions |
+| --- | --- | --- | --- | --- |
+| `square` | `recordings/demo.mp4` | 1080×1080 | ~82 s | none — the app carries itself |
+| `wide` | `recordings/demo-16x9.mp4` | 1920×1080 | ~82 s | step captions in a dark side panel |
+| `short` | `recordings/demo-30s.mp4` | 1080×1080 | ~32 s | step captions under the app |
+
+The full walkthrough shows the whole graph, filtering to Python, opening a skill
+node, searching for `python` and `kubernetes`, three Query Chat answers (NL, NL,
+Cypher), a language switch (EN → FR → IT → EN) and a re-layout. The short cut
+keeps one answer and one follow-up and drops the language switch.
+
+Options: `--out=path` writes somewhere else, `--preview` renders a short test
+clip (no choreography) so the dressing, panel geometry and caption layout can be
+checked in seconds. Caption text, panel geometry and choreography live in
+`scripts/record-demo.mjs`; the film dressing (cursor, caption bars) is injected
+into the page at record time, so the demo page itself stays untouched.
+
+Requirements: a Chromium binary (`CHROME_BIN`, defaults to Brave) and `ffmpeg`
+on `PATH`, plus the app serving the page (`DEMO_URL`, default
+`http://127.0.0.1:5000/demos/demoday.html`).
 
 ## License
 

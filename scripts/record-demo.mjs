@@ -1,406 +1,566 @@
 #!/usr/bin/env node
 /**
- * Record a walkthrough of the Relskills product demo.
+ * Record the Relskills product demo.
  *
- *   node scripts/record-demo.mjs [out.mp4]
+ *   node scripts/record-demo.mjs [format] [--out=path] [--preview]
  *
- * Drives static/demos/demoday.html in headless Chrome over CDP and records the
- * page with Page.startScreencast, then assembles the frames with ffmpeg.
+ * formats
+ *   square   (default) 1080x1080, full walkthrough, no captions
+ *   wide                1920x1080, full walkthrough, captions in a side panel
+ *   short               1080x1080, ~30 s cut, captions under the app
  *
- * Requires: a Chromium/Chrome binary (CHROME_BIN or Brave), ffmpeg on PATH, and
- * the app serving the demo (default http://127.0.0.1:5000/demos/demoday.html).
+ * The demo page is driven in headless Chrome over CDP and recorded with
+ * Page.startScreencast by scripts/lib/film.mjs, so nothing here is a mock-up:
+ * the video is the real page, clicked and typed into.
+ *
+ * Requires: a Chromium/Chrome binary (CHROME_BIN or Brave), ffmpeg on PATH and
+ * the app serving the demo (DEMO_URL, default http://127.0.0.1:5000/...).
  */
 
-import { spawn } from 'node:child_process';
-import fs from 'node:fs/promises';
 import path from 'node:path';
-import os from 'node:os';
+import {record} from './lib/film.mjs';
 
-const CHROME = process.env.CHROME_BIN || '/opt/brave.com/brave/brave';
 const DEMO_URL = process.env.DEMO_URL || 'http://127.0.0.1:5000/demos/demoday.html';
-const OUT = path.resolve(process.argv[2] || 'recordings/demo.mp4');
-const W = 1080, H = 1080, FPS = 30;
-const WORK = path.join(os.tmpdir(), 'relskills-video');
-const FRAMES = path.join(WORK, 'frames');
 
-/* ------------------------------------------------------------------ CDP */
-class CDP {
-  constructor(ws) {
-    this.ws = ws;
-    this.seq = 0;
-    this.pending = new Map();
-    this.listeners = new Map();
-    ws.addEventListener('message', ev => {
-      const msg = JSON.parse(ev.data);
-      if (msg.id !== undefined) {
-        const p = this.pending.get(msg.id);
-        if (!p) return;
-        this.pending.delete(msg.id);
-        msg.error ? p.reject(new Error(`${msg.error.message} (${p.method})`)) : p.resolve(msg.result);
-        return;
-      }
-      const key = `${msg.sessionId || ''}:${msg.method}`;
-      (this.listeners.get(key) || []).forEach(fn => fn(msg.params));
-    });
-  }
-
-  static async connect(url) {
-    const ws = new WebSocket(url);
-    await new Promise((res, rej) => {
-      ws.addEventListener('open', res, { once: true });
-      ws.addEventListener('error', () => rej(new Error(`cannot connect to ${url}`)), { once: true });
-    });
-    return new CDP(ws);
-  }
-
-  send(method, params = {}, sessionId) {
-    const id = ++this.seq;
-    const payload = { id, method, params };
-    if (sessionId) payload.sessionId = sessionId;
-    this.ws.send(JSON.stringify(payload));
-    return new Promise((resolve, reject) => this.pending.set(id, { resolve, reject, method }));
-  }
-
-  on(method, fn, sessionId) {
-    const key = `${sessionId || ''}:${method}`;
-    if (!this.listeners.has(key)) this.listeners.set(key, []);
-    this.listeners.get(key).push(fn);
-  }
-
-  close() { this.ws.close(); }
-}
-
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-
-async function waitForHttp(url, timeoutMs = 10000) {
-  const t0 = Date.now();
-  while (Date.now() - t0 < timeoutMs) {
-    try {
-      const r = await fetch(url);
-      if (r.ok) return await r.json();
-    } catch { /* not up yet */ }
-    await sleep(150);
-  }
-  throw new Error(`devtools endpoint did not come up: ${url}`);
-}
-
-/* ------------------------------------------------------- the walkthrough */
-const FILM = String.raw`
-(async () => {
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
-  const $ = s => document.querySelector(s);
-  const card = $('.demo-card');
-  const svg = document.getElementById('graph');
-
-  /* --- film dressing ------------------------------------------------- */
-  const st = document.createElement('style');
-  st.textContent = [
-    'html,body{overflow:hidden!important;height:100%!important;background:linear-gradient(160deg,#f7f8fc 0%,#eceff7 55%,#e6eaf4 100%)!important}',
-    '.demo-shell{padding:0!important;height:100vh!important;overflow:hidden!important;background:transparent!important}',
-    '.demo-card{transform:scale(1.625);transform-origin:center center;box-shadow:0 24px 70px rgba(30,41,59,.20),0 2px 8px rgba(30,41,59,.06)!important}',
-    '#film-cursor{position:fixed;left:540px;top:540px;width:20px;height:22px;z-index:9999;pointer-events:none;opacity:0;',
-    'transition:left .42s cubic-bezier(.22,.68,.24,1),top .42s cubic-bezier(.22,.68,.24,1),transform .1s ease,opacity .4s ease;',
-    'transform:translate(-1px,-1px)}',
-    '#film-cursor.press{transform:translate(-1px,-1px) scale(.82)}',
-    '#film-ring{position:fixed;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px solid rgba(102,126,234,.9);z-index:9998;pointer-events:none;opacity:0;transform:scale(.3)}',
-    '#film-ring.go{animation:filmRing .5s ease-out}',
-    '@keyframes filmRing{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(2.2)}}'
-  ].join('');
-
-  document.head.appendChild(st);
-
-  const cur = document.createElement('div');
-  cur.id = 'film-cursor';
-  cur.innerHTML = '<svg viewBox="0 0 20 22" width="20" height="22"><path d="M1 1 L1 17.2 L5.6 12.9 L8.6 19.6 L11.6 18.2 L8.6 11.7 L15 11.4 Z" fill="#fff" stroke="#111827" stroke-width="1.4" stroke-linejoin="round"/></svg>';
-  document.body.appendChild(cur);
-  const ring = document.createElement('div');
-  ring.id = 'film-ring';
-  document.body.appendChild(ring);
-
-  const place = (x, y) => { cur.style.left = x + 'px'; cur.style.top = y + 'px'; };
-  const moveToEl = async (el, dy = 0, ms = 420) => {
-    const b = el.getBoundingClientRect();
-    place(b.left + b.width / 2, b.top + b.height / 2 + dy);
-    await sleep(ms);
-  };
-  const moveToNode = async (id, ms = 420) => {
-    const p = POS.get(id);
-    const q = svg.createSVGPoint();
-    q.x = (p.x - S.view.cx) * S.view.z + S.view.x;
-    q.y = (p.y - S.view.cy) * S.view.z + S.view.y;
-    const sp = q.matrixTransform(svg.getScreenCTM());
-    place(sp.x, sp.y);
-    await sleep(ms);
-  };
-  const click = async () => {
-    cur.classList.add('press');
-    ring.style.left = cur.style.left; ring.style.top = cur.style.top;
-    ring.classList.remove('go'); void ring.offsetWidth; ring.classList.add('go');
-    await sleep(110);
-    cur.classList.remove('press');
-    await sleep(120);
-  };
-  const clickEl = async (el, dy = 0) => {
-    await moveToEl(el, dy);
-    await click();
-    el.dispatchEvent(new MouseEvent('click', {bubbles: true}));
-    await sleep(160);
-  };
-  const clickNode = async (id) => {
-    await moveToNode(id);
-    await click();
-    pickNode(id);
-    await sleep(160);
-  };
-  const typeInto = async (el, text, ms = 95) => {
-    el.focus();
-    el.value = '';
-    el.dispatchEvent(new Event('input', {bubbles: true}));
-    for (const ch of text) {
-      el.value += ch;
-      el.dispatchEvent(new Event('input', {bubbles: true}));
-      await sleep(ms);
+/* ------------------------------------------------------------- formats */
+const FORMATS = {
+  square: {
+    width: 1080, height: 1080, out: 'recordings/demo.mp4', film: 'full',
+    cfg: {
+      layout: 'bleed', captions: null, padX: 20, padY: 20, pointer: 20, openZ: 0.88,
+      bg: 'linear-gradient(160deg,#f7f8fc 0%,#eceff7 55%,#e6eaf4 100%)',
+      shadow: '0 24px 70px rgba(30,41,59,.20),0 2px 8px rgba(30,41,59,.06)'
     }
-  };
-  const glide = (z0, z1, ms) => new Promise(res => {
-    const t0 = performance.now();
-    const tick = now => {
-      const k = Math.min(1, (now - t0) / ms);
-      const e = 1 - Math.pow(1 - k, 2);
-      S.view = {x: W / 2, y: H / 2, z: z0 + (z1 - z0) * e, cx: W / 2, cy: H / 2};
-      paintView();
-      k < 1 ? requestAnimationFrame(tick) : res();
-    };
-    requestAnimationFrame(tick);
+  },
+  wide: {
+    width: 1920, height: 1080, out: 'recordings/demo-16x9.mp4', film: 'full',
+    cfg: {
+      layout: 'side', captions: 'side', panel: 600, padX: 64, padY: 40, pointer: 26, openZ: 0.88,
+      bg: 'radial-gradient(115% 100% at 8% 0%,#fbfcff 0%,#f1f4fa 48%,#e6ebf6 100%)',
+      shadow: '0 36px 90px rgba(15,23,42,.18),0 4px 14px rgba(15,23,42,.06)'
+    }
+  },
+  short: {
+    width: 1080, height: 1080, out: 'recordings/demo-30s.mp4', film: 'short',
+    cfg: {
+      layout: 'bar', captions: 'bar',
+      padX: 76, padTop: 84, capH: 150, gap: 44, padBottom: 56, pointer: 20, openZ: 0.9,
+      bg: 'linear-gradient(165deg,#f8f9fd 0%,#eef1f9 60%,#e6ebf7 100%)',
+      shadow: '0 28px 70px rgba(30,41,59,.18),0 2px 8px rgba(30,41,59,.05)'
+    }
+  }
+};
+
+/* -------------------------------------------------------------- prelude */
+/* Runs inside the page. Keeps the demo untouched: all film dressing and the
+   cursor live only here. No template literals below — this is a raw string. */
+const PRELUDE = String.raw`
+const cfg = window.__filmCfg;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const $ = s => document.querySelector(s);
+const card = document.querySelector('.demo-card');
+const svg = document.getElementById('graph');
+
+/* --- dress the page ------------------------------------------------ */
+const style = document.createElement('style');
+style.textContent = [
+  'html,body{margin:0!important;height:100%!important;overflow:hidden!important;background:' + cfg.bg + '!important}',
+  'body{cursor:none!important}',
+  '.demo-shell{display:block!important;height:100%!important;min-height:0!important;padding:0!important;overflow:hidden!important;background:transparent!important}',
+  '.demo-card{position:fixed!important;left:0;top:0;margin:0!important;width:640px!important;',
+  'max-width:none!important;min-width:0!important;transform-origin:0 0!important;box-shadow:' + cfg.shadow + '!important}',
+  '#film-cursor{position:fixed;left:-100px;top:-100px;z-index:99999;pointer-events:none;opacity:0;',
+  'transition:left .4s cubic-bezier(.22,.68,.24,1),top .4s cubic-bezier(.22,.68,.24,1),transform .1s ease,opacity .5s ease;',
+  'transform:translate(-1px,-1px);filter:drop-shadow(0 3px 5px rgba(2,6,23,.3))}',
+  '#film-cursor.press{transform:translate(-1px,-1px) scale(.78)}',
+  '#film-ring{position:fixed;width:' + (cfg.pointer * 1.3) + 'px;height:' + (cfg.pointer * 1.3) + 'px;',
+  'margin:' + (-cfg.pointer * 0.65) + 'px 0 0 ' + (-cfg.pointer * 0.65) + 'px;border-radius:50%;',
+  'border:2px solid rgba(102,126,234,.95);z-index:99998;pointer-events:none;opacity:0}',
+  '#film-ring.go{animation:filmRing .55s ease-out}',
+  '@keyframes filmRing{0%{opacity:.9;transform:scale(.25)}100%{opacity:0;transform:scale(2.5)}}',
+
+  /* captions — shared */
+  '#film-cap{position:fixed;z-index:90000;font-family:var(--font);overflow:hidden}',
+  '.cap-mark{display:flex;align-items:center;justify-content:center;border-radius:11px;',
+  'background:linear-gradient(135deg,#667eea,#764ba2);box-shadow:0 8px 22px rgba(102,126,234,.38)}',
+
+  /* captions — side panel (16:9) */
+  '#film-cap.side{left:0;top:0;width:' + cfg.panel + 'px;height:100%;color:#fff;',
+  'background:linear-gradient(168deg,#0a1120 0%,#101a31 55%,#141d3a 100%)}',
+  '#film-cap.side .cap-glow{position:absolute;left:-200px;top:-240px;width:620px;height:620px;border-radius:50%;',
+  'background:radial-gradient(closest-side,rgba(102,126,234,.40),rgba(118,75,162,.12) 60%,transparent 72%)}',
+  '#film-cap.side .cap-dots{position:absolute;inset:0;',
+  'background-image:radial-gradient(rgba(148,163,184,.16) 1px,transparent 1px);background-size:26px 26px}',
+  '#film-cap.side .cap-brand{position:absolute;left:64px;top:70px;display:flex;align-items:center;gap:14px}',
+  '#film-cap.side .cap-mark{width:38px;height:38px}',
+  '#film-cap.side .cap-word{display:block;font-size:21px;font-weight:700;letter-spacing:-.02em;color:#f8fafc;line-height:1.1}',
+  '#film-cap.side .cap-tag{display:block;margin-top:4px;font-size:10px;font-weight:600;letter-spacing:.14em;',
+  'text-transform:uppercase;color:#5f6f8a}',
+  '#film-cap.side .cap-body{position:absolute;left:64px;right:52px;top:50%;transform:translateY(-50%)}',
+  '#film-cap.side .cap-kicker{display:flex;align-items:center;gap:10px;font-size:11.5px;font-weight:700;',
+  'letter-spacing:.18em;text-transform:uppercase;color:#a5b4fc;margin-bottom:20px}',
+  '#film-cap.side .cap-kicker::before{content:"";width:24px;height:2px;border-radius:2px;',
+  'background:linear-gradient(90deg,#818cf8,#c084fc)}',
+  '#film-cap.side .cap-kicker.empty{display:none}',
+  '#film-cap.side .cap-title{font-size:39px;line-height:1.22;font-weight:600;letter-spacing:-.025em;color:#f8fafc}',
+  '#film-cap.side .cap-sub{margin-top:20px;font-size:16.5px;line-height:1.6;color:#94a3b8}',
+  '#film-cap.side .cap-steps{position:absolute;left:64px;bottom:62px;display:flex;gap:26px;align-items:center}',
+  '#film-cap.side .cap-steps span{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:#475569}',
+  '#film-cap.side .cap-steps i{width:6px;height:6px;border-radius:50%;background:#334155;transition:background .3s}',
+  '#film-cap.side .cap-steps span.on{color:#e2e8f0}',
+  '#film-cap.side .cap-steps span.on i{background:linear-gradient(135deg,#818cf8,#c084fc);',
+  'box-shadow:0 0 0 4px rgba(129,140,248,.16)}',
+
+  /* captions — bar (square social cut) */
+  '#film-cap.bar{color:#0b1220}',
+  '#film-cap.bar .cap-glow,#film-cap.bar .cap-dots,#film-cap.bar .cap-brand{display:none}',
+  '#film-cap.bar .cap-kicker{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:700;',
+  'letter-spacing:.16em;text-transform:uppercase;color:#5b6bd8;margin-bottom:10px}',
+  '#film-cap.bar .cap-kicker::before{content:"";width:20px;height:2px;border-radius:2px;',
+  'background:linear-gradient(90deg,#667eea,#764ba2)}',
+  '#film-cap.bar .cap-kicker.empty{display:none}',
+  '#film-cap.bar .cap-title{font-size:37px;line-height:1.16;font-weight:600;letter-spacing:-.03em;color:#0b1220}',
+  '#film-cap.bar .cap-sub{margin-top:8px;font-size:17px;line-height:1.4;color:#64748b}',
+  '#film-cap.bar .cap-steps{display:none}',
+  cfg.captions ? '.demo-steps{display:none!important}' : ''
+].join('');
+document.head.appendChild(style);
+
+const cur = document.createElement('div');
+cur.id = 'film-cursor';
+cur.innerHTML = '<svg viewBox="0 0 20 22" width="' + cfg.pointer + '" height="' + (cfg.pointer * 1.1) + '">' +
+  '<path d="M1 1 L1 17.2 L5.6 12.9 L8.6 19.6 L11.6 18.2 L8.6 11.7 L15 11.4 Z" fill="#fff" ' +
+  'stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+document.body.appendChild(cur);
+const ring = document.createElement('div');
+ring.id = 'film-ring';
+document.body.appendChild(ring);
+
+/* --- place the app card -------------------------------------------- */
+const cw = card.offsetWidth;
+const ch = card.offsetHeight;
+let scale, cardX, cardY;
+if (cfg.layout === 'side') {
+  const availW = cfg.vw - cfg.panel - 2 * cfg.padX;
+  const availH = cfg.vh - 2 * cfg.padY;
+  scale = Math.min(availW / cw, availH / ch);
+  cardX = cfg.panel + (cfg.vw - cfg.panel - cw * scale) / 2;
+  cardY = (cfg.vh - ch * scale) / 2;
+} else if (cfg.layout === 'bar') {
+  const availW = cfg.vw - 2 * cfg.padX;
+  const availH = cfg.vh - cfg.padTop - cfg.gap - cfg.capH - cfg.padBottom;
+  scale = Math.min(availW / cw, availH / ch);
+  cardX = (cfg.vw - cw * scale) / 2;
+  cardY = cfg.padTop + Math.max(0, (availH - ch * scale) / 2);
+} else {
+  scale = Math.min((cfg.vw - 2 * cfg.padX) / cw, (cfg.vh - 2 * cfg.padY) / ch);
+  cardX = (cfg.vw - cw * scale) / 2;
+  cardY = (cfg.vh - ch * scale) / 2;
+}
+card.style.transform = 'scale(' + scale + ')';
+card.style.left = cardX + 'px';
+card.style.top = cardY + 'px';
+
+/* --- captions ------------------------------------------------------- */
+let capEl = null, capKicker, capTitle, capSub, capBody, capFirst = true;
+if (cfg.captions) {
+  capEl = document.createElement('div');
+  capEl.id = 'film-cap';
+  capEl.className = cfg.captions;
+  capEl.innerHTML = [
+    '<div class="cap-glow"></div><div class="cap-dots"></div>',
+    '<div class="cap-brand"><span class="cap-mark">',
+      '<svg viewBox="0 0 24 24" width="20" height="20"><g fill="none" stroke="#fff" stroke-width="1.7" ',
+      'stroke-linecap="round"><path d="M12 6.5v11"/><path d="M12 12l6 4.5"/><path d="M12 12l-6 4.5"/></g>',
+      '<circle cx="12" cy="5" r="2.3" fill="#fff"/><circle cx="6" cy="18.6" r="2.3" fill="#fff"/>',
+      '<circle cx="18" cy="18.6" r="2.3" fill="#fff"/></svg></span>',
+      '<span><span class="cap-word">Relskills</span>',
+      '<span class="cap-tag">knowledge graph of skills</span></span></div>',
+    '<div class="cap-body"><div class="cap-in"><div class="cap-kicker"></div><div class="cap-title"></div>',
+      '<div class="cap-sub"></div></div></div>',
+    '<div class="cap-steps"><span data-n="1"><i></i>Browse</span><span data-n="2"><i></i>Search</span>',
+      '<span data-n="3"><i></i>Ask</span></div>'
+  ].join('');
+  document.body.appendChild(capEl);
+  if (cfg.layout === 'bar') {
+    capEl.style.left = cfg.padX + 'px';
+    capEl.style.top = (cardY + ch * scale + cfg.gap) + 'px';
+    capEl.style.width = (cfg.vw - 2 * cfg.padX) + 'px';
+    capEl.style.height = cfg.capH + 'px';
+  }
+  capKicker = capEl.querySelector('.cap-kicker');
+  capTitle = capEl.querySelector('.cap-title');
+  capSub = capEl.querySelector('.cap-sub');
+  capBody = capEl.querySelector('.cap-in');
+}
+
+const cap = (kicker, title, sub, step) => {
+  if (!capEl) return;
+  capKicker.textContent = kicker || '';
+  capKicker.classList.toggle('empty', !kicker);
+  capTitle.textContent = title || '';
+  capSub.textContent = sub || '';
+  capSub.style.display = sub ? '' : 'none';
+  capEl.querySelectorAll('.cap-steps span').forEach(el => {
+    el.classList.toggle('on', String(step) === el.dataset.n);
   });
+  if (capFirst) capFirst = false;   // the opening caption is on screen from frame one
+  else capBody.animate(
+    [{opacity: 0, transform: 'translateY(14px)'}, {opacity: 1, transform: 'translateY(0)'}],
+    {duration: 620, easing: 'cubic-bezier(.22,.68,.24,1)', fill: 'both'});
+};
 
-  /* --- opening: the whole graph, then a slow push-in ------------------ */
-  S.messages = []; renderChat();
-  toggleChat(false);
-  setStep(1);
-  clearFilters();
-  document.getElementById('q').value = '';
-  S.q = ''; S.focus = null; S.zoom = 1;
-  renderGraph(true);
-  S.view = {x: W / 2, y: H / 2, z: 0.88, cx: W / 2, cy: H / 2};
-  paint();
-  place(540, 980);
-  await sleep(900);
-  cur.style.opacity = '1';
-  await sleep(700);
-  await glide(0.88, 1.02, 6000);
-  await sleep(1400);
-
-  /* --- 01 · browse by skill ------------------------------------------ */
-  await clickEl($('#f-skill'), 0);
-  await sleep(300);
-  $('#f-skill').value = 'Python';
-  $('#f-skill').dispatchEvent(new Event('change', {bubbles: true}));
-  await sleep(900);
-  await clickEl($('#filters .btn-primary'));
-  await sleep(4200);
-  await clickNode('skill_1');
-  await sleep(3200);
-
-  /* --- 02 · search the graph ----------------------------------------- */
-  setStep(2);
-  document.getElementById('q').value = '';
-  S.q = ''; S.focus = null; S.zoom = 1;
-  renderGraph(true);
-  await sleep(900);
-  const search = document.getElementById('q');
-  await moveToEl(search, 0, 420);
+/* --- pointer -------------------------------------------------------- */
+const place = (x, y) => { cur.style.left = x + 'px'; cur.style.top = y + 'px'; };
+const moveToEl = async (el, dy = 0, ms = 400) => {
+  const b = el.getBoundingClientRect();
+  place(b.left + b.width / 2, b.top + b.height / 2 + dy);
+  await sleep(ms);
+};
+const moveToNode = async (id, ms = 400) => {
+  const p = POS.get(id);
+  const q = svg.createSVGPoint();
+  q.x = (p.x - S.view.cx) * S.view.z + S.view.x;
+  q.y = (p.y - S.view.cy) * S.view.z + S.view.y;
+  const sp = q.matrixTransform(svg.getScreenCTM());
+  place(sp.x, sp.y);
+  await sleep(ms);
+};
+const click = async () => {
+  cur.classList.add('press');
+  ring.style.left = cur.style.left;
+  ring.style.top = cur.style.top;
+  ring.classList.remove('go');
+  void ring.offsetWidth;
+  ring.classList.add('go');
+  await sleep(110);
+  cur.classList.remove('press');
+  await sleep(120);
+};
+const clickEl = async (el, dy = 0) => {
+  await moveToEl(el, dy);
   await click();
-  await typeInto(search, 'python', 115);
-  await sleep(3600);
-  search.value = '';
-  search.dispatchEvent(new Event('input', {bubbles: true}));
-  await sleep(1200);
-  await typeInto(search, 'kubernetes', 85);
-  await sleep(3400);
-  search.value = '';
-  search.dispatchEvent(new Event('input', {bubbles: true}));
-  await sleep(1400);
-
-  /* --- 03 · ask in plain English ------------------------------------- */
-  setStep(3);
-  S.messages = []; renderChat();
-  S.focus = null; renderGraph(true);
-  await sleep(1200);
-  const chatIn = document.getElementById('chatInput');
-  await moveToEl(chatIn, 0, 420);
+  el.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+  await sleep(150);
+};
+const clickNode = async id => {
+  await moveToNode(id);
   await click();
-  await typeInto(chatIn, 'Who knows Python?', 85);
-  await sleep(600);
-  await clickEl($('.chat-in button'));
-  await sleep(4000);
-  await moveToEl(chatIn, 0, 380);
-  await click();
-  await typeInto(chatIn, 'Who works in Engineering?', 55);
-  await sleep(500);
-  await clickEl($('.chat-in button'));
-  await sleep(4200);
-  await clickEl($('#m-cy'));
-  await sleep(700);
-  await typeInto(chatIn, 'MATCH (e:Employee)-[:PROFICIENT_IN]->(s:Skill {name: "Go"}) RETURN e.name', 26);
-  await sleep(500);
-  await clickEl($('.chat-in button'));
-  await sleep(3800);
-  await clickEl($('#langs button:nth-child(2)'));
-  await sleep(4600);
-  await clickEl($('#langs button:nth-child(4)'));
-  await sleep(3600);
+  pickNode(id);
+  await sleep(150);
+};
+const typeInto = async (el, text, ms = 95) => {
+  el.focus();
+  el.value = '';
+  el.dispatchEvent(new Event('input', {bubbles: true}));
+  for (const ch of text) {
+    el.value += ch;
+    el.dispatchEvent(new Event('input', {bubbles: true}));
+    await sleep(ms);
+  }
+};
+const clearField = el => {
+  el.value = '';
+  el.dispatchEvent(new Event('input', {bubbles: true}));
+};
+const glide = (z0, z1, ms) => new Promise(res => {
+  const t0 = performance.now();
+  const tick = now => {
+    const k = Math.min(1, (now - t0) / ms);
+    const e = 1 - Math.pow(1 - k, 2);
+    S.view = {x: W / 2, y: H / 2, z: z0 + (z1 - z0) * e, cx: W / 2, cy: H / 2};
+    paintView();
+    k < 1 ? requestAnimationFrame(tick) : res();
+  };
+  requestAnimationFrame(tick);
+});
 
-  /* --- outro ---------------------------------------------------------- */
-  await clickEl($('.chat-hd'));
-  await sleep(1200);
-  await clickEl($('.controls button:nth-child(1)'));
-  await sleep(1400);
-  await clickEl($('.controls button:nth-child(2)'));
-  await sleep(3000);
-  setStep(1);
+const resetDemo = step => {
+  setStep(step || 1);
+  S.messages = [];
+  renderChat();
   setLang('en');
   clearFilters();
-  document.getElementById('q').value = '';
-  S.q = ''; S.focus = null; S.zoom = 1;
+  const q = document.getElementById('q');
+  clearField(q);
+  S.q = '';
+  S.focus = null;
+  S.zoom = 1;
   renderGraph(true);
-  await sleep(800);
-  await moveToEl(card, 300, 600);
-  await glide(1.0, 0.9, 3400);
-  await sleep(900);
-  cur.style.opacity = '0';
-  await sleep(900);
+};
+
+/* The recorder starts the clock: it waits until the page is dressed, starts
+   the screencast, then sets __filmGo. Everything before is not recorded. */
+const waitFor = async (fn, ms = 20000) => {
+  const t0 = Date.now();
+  while (!fn()) {
+    if (Date.now() - t0 > ms) throw new Error('timed out waiting for the film start');
+    await sleep(50);
+  }
+};
+/* the page sits in its opening frame before the clock starts, so the first
+   captured frame is the opening shot no matter when it lands */
+resetDemo(1);
+S.view = {x: W / 2, y: H / 2, z: cfg.openZ, cx: W / 2, cy: H / 2};
+paint();
+window.__filmReady = true;
+await waitFor(() => window.__filmGo);
+requestAnimationFrame(() => requestAnimationFrame(() => {
+  window.__filmStarted = performance.timeOrigin / 1000 + performance.now() / 1000;
+}));
+`;
+
+/* ------------------------------------------------------------ long cut */
+const FULL = String.raw`
+/* 00 · the whole graph ------------------------------------------------ */
+place(cfg.vw - 8, cfg.vh - 8);
+cap(null, 'Every person, skill, team and project — in one graph.',
+  'Relskills turns your skill inventory into a graph you can ask questions of.', 0);
+await sleep(500);
+cur.style.opacity = '1';
+await sleep(1500);
+await glide(0.88, 1.02, 5600);
+await sleep(1400);
+
+/* 01 · browse by skill ------------------------------------------------ */
+cap('01 · Browse by skill', 'Pick a skill. See everyone who has it.',
+  'The Filters panel narrows 49 nodes down to the people behind Python.', 1);
+await clickEl($('#f-skill'));
+await sleep(320);
+$('#f-skill').value = 'Python';
+$('#f-skill').dispatchEvent(new Event('change', {bubbles: true}));
+await sleep(900);
+await clickEl($('#filters .btn-primary'));
+await sleep(4000);
+
+cap('01 · Browse by skill', 'Open any node.',
+  'Its people, teams and related skills stay lit — everything else dims.', 1);
+await clickNode('skill_1');
+await sleep(3200);
+
+/* 02 · search the graph ----------------------------------------------- */
+setStep(2);
+S.q = '';
+S.focus = null;
+S.zoom = 1;
+const q = document.getElementById('q');
+clearField(q);
+renderGraph(true);
+await sleep(900);
+cap('02 · Search the graph', 'Type a name or a skill.',
+  'Matches and their neighbours light up in the header search.', 2);
+await moveToEl(q, 0, 420);
+await click();
+await typeInto(q, 'python', 115);
+await sleep(3400);
+
+cap('02 · Search the graph', 'Any term works.',
+  'kubernetes → the platform team and everyone around it.', 2);
+clearField(q);
+await sleep(900);
+await typeInto(q, 'kubernetes', 85);
+await sleep(3300);
+clearField(q);
+await sleep(1200);
+
+/* 03 · ask in plain English ------------------------------------------- */
+setStep(3);
+S.messages = [];
+renderChat();
+S.focus = null;
+renderGraph(true);
+await sleep(1100);
+cap('03 · Ask in plain English', 'Ask the graph a question.',
+  'No Cypher needed — just type what you want to know.', 3);
+const chatIn = document.getElementById('chatInput');
+await moveToEl(chatIn, 0, 420);
+await click();
+await typeInto(chatIn, 'Who knows Python?', 85);
+await sleep(500);
+await clickEl($('.chat-in button'));
+await sleep(3800);
+
+cap('03 · Ask in plain English', 'Follow up.',
+  'People, skills, departments and projects — the chat finds them.', 3);
+await moveToEl(chatIn, 0, 380);
+await click();
+await typeInto(chatIn, 'Who works in Engineering?', 55);
+await sleep(400);
+await clickEl($('.chat-in button'));
+await sleep(4200);
+
+cap('03 · Cypher when you need it', 'Or write Cypher.',
+  'The same graph, with the full query language.', 3);
+await clickEl($('#m-cy'));
+await sleep(600);
+await typeInto(chatIn, 'MATCH (e:Employee)-[:PROFICIENT_IN]->(s:Skill {name: "Go"}) RETURN e.name', 26);
+await sleep(400);
+await clickEl($('.chat-in button'));
+await sleep(3600);
+
+cap('EN · FR · IT · DE', 'The whole workspace, localised.',
+  'Interface, answers and questions — in four languages.', 3);
+await clickEl($('#langs button:nth-child(2)'));
+await sleep(4400);
+await clickEl($('#langs button:nth-child(4)'));
+await sleep(3200);
+await clickEl($('#langs button:nth-child(1)'));
+await sleep(1800);
+
+/* outro --------------------------------------------------------------- */
+cap('Explore', 'Filter, search, ask — or pan freely.',
+  'Fit View and Redo Layout are one click away.', 0);
+await clickEl($('.chat-hd'));
+await sleep(1000);
+await clickEl($('#filters .btn-second'));
+await sleep(1400);
+await clickEl($('.controls button:nth-child(2)'));
+await sleep(1700);
+await clickEl($('.controls button:nth-child(1)'));
+await sleep(2400);
+
+cap(null, 'Relskills', 'A knowledge graph of skills, teams and projects.', 0);
+resetDemo(1);
+POS = layout(0);
+renderGraph(true);
+S.view = {x: W / 2, y: H / 2, z: 1.0, cx: W / 2, cy: H / 2};
+paint();
+cur.style.opacity = '0';
+await sleep(600);
+await glide(1.0, 0.9, 3200);
+await sleep(1300);
+`;
+
+/* ------------------------------------------------------------- 30 s cut */
+const SHORT = String.raw`
+/* opening ------------------------------------------------------------- */
+place(cfg.vw - 6, cfg.vh - 6);
+cap(null, 'Every skill in one graph.', 'And every person behind it.', 0);
+await sleep(500);
+cur.style.opacity = '1';
+await sleep(1200);
+await glide(0.9, 1.0, 2100);
+await sleep(500);
+
+/* 01 · browse by skill ------------------------------------------------ */
+cap('01 · Browse by skill', 'Pick Python.', 'Everyone who has the skill lights up.', 1);
+await clickEl($('#f-skill'));
+await sleep(260);
+$('#f-skill').value = 'Python';
+$('#f-skill').dispatchEvent(new Event('change', {bubbles: true}));
+await sleep(620);
+await clickEl($('#filters .btn-primary'));
+await sleep(2500);
+
+/* 02 · search the graph ----------------------------------------------- */
+setStep(2);
+S.q = '';
+S.focus = null;
+S.zoom = 1;
+const q = document.getElementById('q');
+clearField(q);
+renderGraph(true);
+await sleep(800);
+cap('02 · Search the graph', 'Search any name or skill.', 'Matches and their neighbours light up.', 2);
+await moveToEl(q, 0, 380);
+await click();
+await typeInto(q, 'python', 95);
+await sleep(1550);
+clearField(q);
+await sleep(320);
+await typeInto(q, 'kubernetes', 80);
+await sleep(1550);
+clearField(q);
+await sleep(420);
+
+/* 03 · ask in plain English ------------------------------------------- */
+setStep(3);
+S.messages = [];
+renderChat();
+S.focus = null;
+renderGraph(true);
+await sleep(800);
+cap('03 · Ask in plain English', 'Ask a question.', 'The answer is people, skills and teams.', 3);
+const chatIn = document.getElementById('chatInput');
+await moveToEl(chatIn, 0, 380);
+await click();
+await typeInto(chatIn, 'Who knows Python?', 78);
+await sleep(320);
+await clickEl($('.chat-in button'));
+await sleep(3000);
+
+cap('03 · Ask in plain English', 'Follow-ups work too.', 'Ask about a department, a project or a skill.', 3);
+await moveToEl(chatIn, 0, 340);
+await click();
+await typeInto(chatIn, 'Who works in Engineering?', 40);
+await sleep(280);
+await clickEl($('.chat-in button'));
+await sleep(2900);
+
+/* outro ---------------------------------------------------------------- */
+cap(null, 'Relskills', 'A knowledge graph of skills, teams and projects.', 0);
+resetDemo(1);
+S.view = {x: W / 2, y: H / 2, z: 1.0, cx: W / 2, cy: H / 2};
+paint();
+cur.style.opacity = '0';
+await sleep(500);
+await glide(1.0, 0.92, 1900);
+await sleep(900);
+`;
+
+/* -------------------------------------------------------------- preview */
+const PREVIEW = String.raw`
+place(cfg.vw * 0.5, cfg.vh * 0.6);
+cur.style.opacity = '1';
+cap('01 · Browse by skill', 'Pick a skill. See everyone who has it.',
+  'The Filters panel narrows 49 nodes down to the people behind Python.', 1);
+await sleep(4500);
+`;
+
+/* ------------------------------------------------------------------ main */
+const buildFilm = (cfg, body) => `
+window.__filmDone = false;
+window.__filmError = null;
+window.__filmCfg = ${JSON.stringify(cfg)};
+(async () => {
+${PRELUDE}
+${body}
   window.__filmDone = true;
 })().catch(e => { window.__filmError = String(e && e.stack || e); });
 `;
 
-/* ------------------------------------------------------------------ main */
 async function main() {
-  await fs.rm(WORK, {recursive: true, force: true});
-  await fs.mkdir(FRAMES, {recursive: true});
-  await fs.mkdir(path.dirname(OUT), {recursive: true});
-
-  const port = 9333 + Math.floor(Math.random() * 300);
-  const profile = path.join(WORK, 'profile');
-  const child = spawn(CHROME, [
-    '--headless=new',
-    `--remote-debugging-port=${port}`,
-    `--user-data-dir=${profile}`,
-    '--no-first-run',
-    '--no-default-browser-check',
-    '--disable-extensions',
-    '--disable-features=Translate,MediaRouter',
-    '--hide-scrollbars',
-    `--window-size=${W},${H}`,
-    '--allow-file-access-from-files',
-    'about:blank'
-  ], {stdio: ['ignore', 'ignore', 'pipe']});
-
-  let stderr = '';
-  child.stderr.on('data', d => { stderr += d.toString(); });
-
-  const bail = async code => {
-    child.kill('SIGKILL');
-    await fs.rm(WORK, {recursive: true, force: true}).catch(() => {});
-    process.exit(code);
-  };
-
-  try {
-    const info = await waitForHttp(`http://127.0.0.1:${port}/json/version`);
-    const cdp = await CDP.connect(info.webSocketDebuggerUrl);
-
-    const {targetId} = await cdp.send('Target.createTarget', {url: 'about:blank'});
-    const {sessionId} = await cdp.send('Target.attachToTarget', {targetId, flatten: true});
-
-    await cdp.send('Page.enable', {}, sessionId);
-    await cdp.send('Runtime.enable', {}, sessionId);
-    await cdp.send('Emulation.setDeviceMetricsOverride',
-      {width: W, height: H, deviceScaleFactor: 1, mobile: false}, sessionId);
-
-    const loaded = new Promise(res => cdp.on('Page.loadEventFired', res, sessionId));
-    await cdp.send('Page.navigate', {url: DEMO_URL}, sessionId);
-    await loaded;
-
-    // wait for the page module to expose its API
-    for (let i = 0; i < 100; i++) {
-      const r = await cdp.send('Runtime.evaluate',
-        {expression: 'typeof setStep === "function" && typeof paint === "function"', returnByValue: true}, sessionId);
-      if (r.result.value) break;
-      await sleep(100);
-    }
-
-    const frames = [];
-    await cdp.send('Page.startScreencast',
-      {format: 'jpeg', quality: 82, maxWidth: W, maxHeight: H, everyNthFrame: 1}, sessionId);
-
-    cdp.on('Page.screencastFrame', ({data, metadata, sessionId: frameSession}) => {
-      // ack first, so Chrome keeps the frames coming, then persist off the hot path
-      cdp.send('Page.screencastFrameAck', {sessionId: frameSession}, sessionId).catch(() => {});
-      const idx = frames.length + 1;
-      const file = path.join(FRAMES, `f${String(idx).padStart(6, '0')}.jpg`);
-      frames.push({file, t: metadata.timestamp});
-      fs.writeFile(file, Buffer.from(data, 'base64')).catch(() => {});
-    }, sessionId);
-
-    await cdp.send('Runtime.evaluate', {expression: FILM, awaitPromise: false}, sessionId);
-
-    const t0 = Date.now();
-    let done = false;
-    while (Date.now() - t0 < 180000) {
-      await sleep(500);
-      const r = await cdp.send('Runtime.evaluate', {
-        expression: 'JSON.stringify({d: !!window.__filmDone, e: window.__filmError || null})',
-        returnByValue: true
-      }, sessionId);
-      const s = JSON.parse(r.result.value || '{}');
-      if (s.e) throw new Error(`film failed: ${s.e}`);
-      if (s.d) { done = true; break; }
-      process.stdout.write(`\r  recording… ${((Date.now() - t0) / 1000).toFixed(1)}s  ${frames.length} frames`);
-    }
-    if (!done) throw new Error('film did not finish in time');
-
-    await sleep(800);
-    await cdp.send('Page.stopScreencast', {}, sessionId);
-    await sleep(1500);   // let pending frame writes land
-    console.log(`\n  captured ${frames.length} frames over ${((Date.now() - t0) / 1000).toFixed(1)}s`);
-    await cdp.send('Browser.close').catch(() => {});
-    cdp.close();
-
-    if (frames.length < 30) throw new Error('not enough frames captured');
-
-    /* --- assemble ---------------------------------------------------- */
-    const listPath = path.join(WORK, 'list.txt');
-    const lines = [];
-    for (let i = 0; i < frames.length; i++) {
-      const dur = Math.max(1 / 120, (frames[i + 1]?.t ?? frames[i].t + 0.6) - frames[i].t);
-      lines.push(`file '${frames[i].file}'`, `duration ${dur.toFixed(4)}`);
-    }
-    lines.push(`file '${frames[frames.length - 1].file}'`, 'duration 1.2');
-    await fs.writeFile(listPath, lines.join('\n') + '\n');
-
-    await new Promise((res, rej) => {
-      const ff = spawn('ffmpeg', [
-        '-y', '-hide_banner', '-loglevel', 'error',
-        '-f', 'concat', '-safe', '0', '-i', listPath,
-        '-vf', `fps=${FPS},scale=in_range=full:out_range=tv,format=yuv420p`,
-        '-pix_fmt', 'yuv420p', '-color_range', 'tv',
-        '-c:v', 'libx264', '-preset', 'slow', '-crf', '17',
-        '-profile:v', 'high', '-level', '4.2',
-        '-r', String(FPS), '-movflags', '+faststart',
-        OUT
-      ], {stdio: ['ignore', 'inherit', 'inherit']});
-      ff.on('exit', code => code === 0 ? res() : rej(new Error(`ffmpeg exited ${code}`)));
-    });
-
-    const stat = await fs.stat(OUT);
-    console.log(`  ▶ ${OUT}  (${(stat.size / 1048576).toFixed(1)} MB)`);
-    await fs.rm(WORK, {recursive: true, force: true});
-    process.exit(0);
-  } catch (err) {
-    console.error('\n' + (err.stack || err.message));
-    if (stderr.trim()) console.error(stderr.trim().split('\n').slice(-5).join('\n'));
-    await bail(1);
+  const args = process.argv.slice(2);
+  const preview = args.includes('--preview');
+  const outArg = args.find(a => a.startsWith('--out='));
+  const name = args.find(a => !a.startsWith('-')) || 'square';
+  const preset = FORMATS[name];
+  if (!preset) {
+    console.error(`unknown format "${name}" — use one of: ${Object.keys(FORMATS).join(', ')}`);
+    process.exit(2);
   }
+
+  const cfg = {...preset.cfg, vw: preset.width, vh: preset.height};
+  const body = preview ? PREVIEW : preset.film === 'short' ? SHORT : FULL;
+  const out = outArg
+    ? outArg.slice('--out='.length)
+    : preview ? `recordings/preview-${name}.mp4` : preset.out;
+
+  console.log(`  ${name} · ${preset.width}x${preset.height} → ${path.resolve(out)}`);
+  const r = await record({
+    width: preset.width,
+    height: preset.height,
+    url: DEMO_URL,
+    film: buildFilm(cfg, body),
+    out,
+    quality: preset.quality || 82,
+    crf: preset.crf || (name === 'wide' ? 18 : 17)
+  });
+  console.log(`  ▶ ${r.out}\n    ${r.seconds.toFixed(1)}s · ${r.frames} frames · ` +
+    `${(r.bytes / 1048576).toFixed(1)} MB`);
 }
 
-main();
+main().catch(err => {
+  console.error('\n' + (err.stack || err.message));
+  process.exit(1);
+});
