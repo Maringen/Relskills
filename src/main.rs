@@ -47,12 +47,27 @@ fn app_error(err: relate::Error) -> AppError {
     }
 }
 
-async fn serve_static() -> Result<Html<String>, AppError> {
+fn static_dir() -> String {
     // Default to the source-tree location so `cargo run` keeps working; a
     // container (or packaged install) points STATIC_DIR at the deployed assets.
-    let dir = std::env::var("STATIC_DIR")
-        .unwrap_or_else(|_| concat!(env!("CARGO_MANIFEST_DIR"), "/static").to_string());
-    let path = std::path::Path::new(&dir).join("graph-view-cytoscape.html");
+    std::env::var("STATIC_DIR")
+        .unwrap_or_else(|_| concat!(env!("CARGO_MANIFEST_DIR"), "/static").to_string())
+}
+
+async fn serve_static() -> Result<Html<String>, AppError> {
+    let path = std::path::Path::new(&static_dir()).join("graph-view-cytoscape.html");
+    let html = std::fs::read_to_string(&path).map_err(|e| AppError {
+        status: StatusCode::INTERNAL_SERVER_ERROR,
+        message: format!("failed to read {}: {}", path.display(), e),
+    })?;
+    Ok(Html(html))
+}
+
+/// Product demo generated with Demoday, served from the same static assets.
+async fn serve_demo() -> Result<Html<String>, AppError> {
+    let path = std::path::Path::new(&static_dir())
+        .join("demos")
+        .join("demoday.html");
     let html = std::fs::read_to_string(&path).map_err(|e| AppError {
         status: StatusCode::INTERNAL_SERVER_ERROR,
         message: format!("failed to read {}: {}", path.display(), e),
@@ -206,6 +221,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let app = Router::new()
         .route("/", get(serve_static))
+        .route("/demos/demoday.html", get(serve_demo))
         .route("/health", get(health))
         .route("/graph", get(get_graph))
         .route("/query", post(run_query))
