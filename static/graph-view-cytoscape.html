@@ -973,9 +973,15 @@
                 // Add assistant response
                 addChatMessage(data.result, false);
 
-                // Highlight the nodes this query matched in the graph view
-                if (Array.isArray(data.highlights) && data.highlights.length) {
-                    highlightNodesInGraph(data.highlights);
+                // Highlight the nodes this query matched in the graph view.
+                // Answers without highlights (help text, zero rows, raw Cypher
+                // mode) must clear the previous highlight instead of leaving
+                // the graph dimmed around a stale one.
+                const highlights = Array.isArray(data.highlights) ? data.highlights : [];
+                if (highlights.length) {
+                    highlightNodesInGraph(highlights);
+                } else {
+                    clearHighlight();
                 }
 
                 // Note: In the future, if the backend returns structured node lists,
@@ -1082,6 +1088,21 @@
             });
         }
 
+        // Undo highlightNodesInGraph: drop the dimming and the inline sizing so
+        // the stylesheet takes over again.
+        function clearHighlight() {
+            if (!cy) return;
+
+            cy.batch(() => {
+                cy.elements().removeClass('dimmed').removeClass('highlighted');
+                cy.nodes()
+                    .removeStyle('width')
+                    .removeStyle('height')
+                    .removeStyle('border-width')
+                    .removeStyle('border-color');
+            });
+        }
+
         // Highlight all nodes matched by a Query Chat answer, plus the edges
         // that connect them (e.g. employee -> matched skill), and fit the view.
         function highlightNodesInGraph(nodeIds) {
@@ -1089,7 +1110,12 @@
 
             const wanted = new Set(nodeIds.map(String));
             const nodes = cy.nodes().filter(n => wanted.has(String(n.id())));
-            if (nodes.length === 0) return;
+            if (nodes.length === 0) {
+                // The ids do not exist in this graph (stale store, filtered
+                // view): do not leave an old highlight dimmed forever.
+                clearHighlight();
+                return;
+            }
 
             const persons = nodes.filter(n => n.data('type') === 'Employee');
 

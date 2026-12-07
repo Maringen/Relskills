@@ -83,10 +83,13 @@ docker compose up --build
 
 # …or plain Docker
 docker build -t relskills .
-docker run --rm -p 5000:5000 -v relskills-data:/data relskills
+docker run --rm -p 127.0.0.1:5000:5000 -v relskills-data:/data relskills
 ```
 
-The dashboard is then available at <http://localhost:5000>.
+The dashboard is then available at <http://localhost:5000>. The container
+listens on `0.0.0.0` internally (port publishing requires it), but Compose and
+the `docker run` command above publish it on `127.0.0.1` only; see
+[Security](#security) before changing that.
 
 Container settings (all optional; defaults shown):
 
@@ -95,10 +98,30 @@ Container settings (all optional; defaults shown):
 | `BIND_ADDR` | `0.0.0.0:5000` (container) / `127.0.0.1:5000` (local) | Listen address |
 | `STATIC_DIR` | `/app/static` (container) / the repo's `static/` (local) | Where `graph-view-cytoscape.html` is read from |
 | `RELATE_DATABASE` | `/data/relskills.rl` (container) / `./relskills.rl` (local) | Relate store |
-| `RELSKILLS_SEED` | `1` | Seed the demo graph when the store is empty |
+| `RELSKILLS_SEED` | `1` | Seed the demo graph when the store is empty; `0` starts empty (the dashboard then renders an empty graph) |
 
 The `/data` volume keeps the demo graph across restarts; delete the volume to
-re-seed from scratch.
+re-seed from scratch. For `cargo run`, export the same variables in your shell
+(or `source` a file) — [`.env.example`](.env.example) lists them with defaults.
+
+### Security
+
+**This API is unauthenticated and write-capable.** It is built for a local
+demo, not for a shared network:
+
+- `POST /query` runs *arbitrary* Cypher from the request body, including
+  `MATCH (n) DETACH DELETE n`. There is no read-only mode.
+- `POST /relate` and the `POST /employees|skills|departments|positions|projects`
+  routes write to the graph; there is no auth, rate limit or CORS policy.
+- Everyone who can reach the port can read or delete the whole dataset.
+
+So the server binds `127.0.0.1:5000` by default, the image is published as
+`127.0.0.1:5000:5000` in `docker-compose.yml`, and the README's Docker command
+does the same. If you put it on a LAN, VPN or public host, put an authenticating
+proxy in front of it and restrict what `/query` may run — or say goodbye to the
+data. Labels and relationship types are validated as bare identifiers, so a
+`rel_type` cannot smuggle extra Cypher clauses, but that is input hygiene, not
+access control.
 
 ## API endpoints
 
@@ -108,16 +131,20 @@ re-seed from scratch.
 | GET | `/graph` | Returns `{nodes: [...], edges: [...]}` for the Cytoscape view |
 | POST | `/query` | Runs Cypher or natural-language queries (see below) |
 | POST | `/relate` | Creates (merges) a relationship between two nodes |
-| POST | `/employees` | Creates an `Employee` node |
-| POST | `/skills` | Creates a `Skill` node |
-| POST | `/departments` | Creates a `Department` node |
-| POST | `/positions` | Creates a `Position` node |
-| POST | `/projects` | Creates a `Project` node |
+| POST | `/employees` | Creates or updates an `Employee` (by `id`) |
+| POST | `/skills` | Creates or updates a `Skill` (by `id`) |
+| POST | `/departments` | Creates or updates a `Department` (by `id`) |
+| POST | `/positions` | Creates or updates a `Position` (by `id`) |
+| POST | `/projects` | Creates or updates a `Project` (by `id`) |
 | GET | `/health` | Health check |
 
 ### Query modes
 
 `POST /query` accepts `{"query": "...", "mode": "natural" | "cypher"}`.
+A Cypher statement that fails to parse or run is answered with **400** and the
+engine's message; the natural-language path returns a localized help message
+instead of an error when it cannot understand the question.
+
 `mode` is optional: when omitted, the query is treated as Cypher if it starts
 with a Cypher keyword (`MATCH`, `RETURN`, `CREATE`, …), otherwise as a natural
 question. In `natural` mode the server translates common questions in

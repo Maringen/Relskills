@@ -43,7 +43,7 @@ impl EntityIndex {
             }
             for name in names {
                 let needle = name.to_lowercase();
-                if needle.len() >= 2 && lower.contains(&needle) {
+                if needle.chars().count() >= 2 && contains_word(&lower, &needle) {
                     let better = match &best {
                         Some((_, current)) => name.len() > current.len(),
                         None => true,
@@ -137,6 +137,50 @@ pub fn help_text(lang: &str) -> &'static str {
     }
 }
 
+/// Count phrasings, in the four supported languages.
+const COUNT_WORDS: &[&str] = &[
+    "how many",
+    "combien",
+    "quanti",
+    "quante",
+    "wie viele",
+    "number of",
+    "nombre de",
+    "numero di",
+    "anzahl",
+];
+
+/// Nouns that ask for people, even when the sentence also names a category
+/// ("how many people work on the Cloud Migration project?").
+const EMPLOYEE_NOUNS: &[&str] = &[
+    "employee",
+    "employé",
+    "employe",
+    "dipendente",
+    "dipendenti",
+    "mitarbeiter",
+    "collaborateur",
+    "people",
+    "person",
+    "personne",
+    "staff",
+    "headcount",
+];
+
+/// Reporting phrasings ("who reports to X"), also used to scope counts.
+const REPORTING_WORDS: &[&str] = &[
+    "reports to",
+    "report to",
+    "rend compte",
+    "rapporte à",
+    "rapporte a",
+    "riporta a",
+    "berichtet an",
+    "chef de",
+    "capo di",
+    "vorgesetzte",
+];
+
 /// Translate `input` into a Cypher statement, or `None` if it is not understood.
 pub fn to_cypher(input: &str, entities: &EntityIndex) -> Option<String> {
     let text = clean(input);
@@ -145,22 +189,36 @@ pub fn to_cypher(input: &str, entities: &EntityIndex) -> Option<String> {
     }
     let lower = text.to_lowercase();
 
+    // ---- Counts first: "how many employees are in Engineering?" is a number
+    // question, even though the department/project/skill branches below would
+    // happily match it and return a list.
+    if has_any(&lower, COUNT_WORDS) {
+        // "How many people work on the X project?" contains the word
+        // "project"; the people noun wins, the entity only scopes the count.
+        let wanted = if has_any(&lower, EMPLOYEE_NOUNS) {
+            "Employee"
+        } else {
+            category_label(&lower).unwrap_or("Employee")
+        };
+        if wanted == "Employee" {
+            if let Some((kind, name)) = entities.find(&text, &[]) {
+                match kind {
+                    "Department" => return Some(count_employees_in_department(&name)),
+                    "Skill" => return Some(count_employees_with_skill(&name)),
+                    "Project" => return Some(count_employees_on_project(&name)),
+                    "Position" => return Some(count_employees_in_position(&name)),
+                    "Employee" if has_any(&lower, REPORTING_WORDS) => {
+                        return Some(count_reports_to(&name))
+                    }
+                    _ => {}
+                }
+            }
+        }
+        return Some(count_query(wanted));
+    }
+
     // ---- Reporting: "who reports to X" (the entity is the manager)
-    if has_any(
-        &lower,
-        &[
-            "reports to",
-            "report to",
-            "rend compte",
-            "rapporte à",
-            "rapporte a",
-            "riporta a",
-            "berichtet an",
-            "chef de",
-            "capo di",
-            "vorgesetzte",
-        ],
-    ) {
+    if has_any(&lower, REPORTING_WORDS) {
         if let Some(name) = resolve(
             &text,
             entities,
@@ -434,26 +492,6 @@ pub fn to_cypher(input: &str, entities: &EntityIndex) -> Option<String> {
         }
     }
 
-    // ---- Counts
-    if has_any(
-        &lower,
-        &[
-            "how many",
-            "combien",
-            "quanti",
-            "quante",
-            "wie viele",
-            "number of",
-            "nombre de",
-            "numero di",
-            "anzahl",
-        ],
-    ) {
-        if let Some(kind) = category_label(&lower) {
-            return Some(count_query(kind));
-        }
-    }
-
     // ---- Listings
     if is_listing(&lower) {
         if let Some(kind) = category_label(&lower) {
@@ -614,6 +652,60 @@ fn count_query(kind: &str) -> String {
     }
 }
 
+/// Scoped counts: the question names an entity, and we still answer with a
+/// number rather than the list the entity branches would emit.
+fn count_employees_in_department(name: &str) -> String {
+    let v = esc(name);
+    format!(
+        "MATCH (e:Employee)-[r]->(d:Department)\n\
+         WHERE toLower(coalesce(d.name, '')) = toLower('{v}') \
+         OR toLower(coalesce(d.id, '')) = toLower('{v}')\n\
+         RETURN count(DISTINCT e) AS employees"
+    )
+}
+
+fn count_employees_with_skill(name: &str) -> String {
+    let v = esc(name);
+    format!(
+        "MATCH (e:Employee)-[r]->(s:Skill)\n\
+         WHERE toLower(coalesce(s.name, '')) = toLower('{v}') \
+         OR toLower(coalesce(s.id, '')) = toLower('{v}')\n\
+         RETURN count(DISTINCT e) AS employees"
+    )
+}
+
+fn count_employees_on_project(name: &str) -> String {
+    let v = esc(name);
+    format!(
+        "MATCH (e:Employee)-[r]->(pr:Project)\n\
+         WHERE toLower(coalesce(pr.title, '')) = toLower('{v}') \
+         OR toLower(coalesce(pr.name, '')) = toLower('{v}') \
+         OR toLower(coalesce(pr.id, '')) = toLower('{v}')\n\
+         RETURN count(DISTINCT e) AS employees"
+    )
+}
+
+fn count_employees_in_position(name: &str) -> String {
+    let v = esc(name);
+    format!(
+        "MATCH (e:Employee)-[r]->(p:Position)\n\
+         WHERE toLower(coalesce(p.title, '')) = toLower('{v}') \
+         OR toLower(coalesce(p.name, '')) = toLower('{v}') \
+         OR toLower(coalesce(p.id, '')) = toLower('{v}')\n\
+         RETURN count(DISTINCT e) AS employees"
+    )
+}
+
+fn count_reports_to(name: &str) -> String {
+    let v = esc(name);
+    format!(
+        "MATCH (e:Employee)-[r]->(m:Employee)\n\
+         WHERE toLower(coalesce(m.name, '')) = toLower('{v}') \
+         OR toLower(coalesce(m.id, '')) = toLower('{v}')\n\
+         RETURN count(DISTINCT e) AS reports"
+    )
+}
+
 fn category_label(lower: &str) -> Option<&'static str> {
     if has_any(
         lower,
@@ -717,6 +809,33 @@ fn has_any(lower: &str, words: &[&str]) -> bool {
     words.iter().any(|w| lower.contains(*w))
 }
 
+/// True when `needle` occurs in `haystack` as a whole word: the characters on
+/// either side are not alphanumeric. Without this, a two-letter entity like
+/// "Go" resolves inside "going" or "good" and the answer is confidently wrong.
+fn contains_word(haystack: &str, needle: &str) -> bool {
+    if needle.is_empty() {
+        return false;
+    }
+    let mut from = 0;
+    while let Some(pos) = haystack[from..].find(needle) {
+        let start = from + pos;
+        let end = start + needle.len();
+        let before_ok = haystack[..start]
+            .chars()
+            .next_back()
+            .is_none_or(|c| !c.is_alphanumeric());
+        let after_ok = haystack[end..]
+            .chars()
+            .next()
+            .is_none_or(|c| !c.is_alphanumeric());
+        if before_ok && after_ok {
+            return true;
+        }
+        from = end;
+    }
+    false
+}
+
 /// Collapse whitespace and strip trailing sentence punctuation.
 fn clean(input: &str) -> String {
     input
@@ -729,10 +848,27 @@ fn clean(input: &str) -> String {
 }
 
 /// Return the text following the first matching trigger.
+///
+/// `to_lowercase()` can change a character's byte length (`ẞ` → `ß`), so an
+/// offset found in the lowered string is not a valid offset in the original.
+/// Build a lowering map instead of slicing the original with a lowered index.
 fn after<'a>(text: &'a str, needle: &str) -> Option<&'a str> {
-    let lower = text.to_lowercase();
-    let idx = lower.find(needle)?;
-    Some(&text[idx + needle.len()..])
+    let mut lower = String::with_capacity(text.len());
+    // lower byte offset -> byte offset in `text`
+    let mut origin: Vec<usize> = Vec::with_capacity(text.len() + 1);
+    for (idx, ch) in text.char_indices() {
+        for lc in ch.to_lowercase() {
+            lower.push(lc);
+        }
+        origin.resize(lower.len(), idx);
+    }
+    origin.push(text.len());
+
+    let needle = needle.to_lowercase();
+    let start = lower.find(&needle)?;
+    let end = start + needle.len();
+    let end = *origin.get(end).unwrap_or(&text.len());
+    text.get(end..)
 }
 
 /// Try each trigger in order, returning the cleaned remainder.
@@ -917,5 +1053,63 @@ mod tests {
         assert!(help_text("it").contains("Prova"));
         assert!(help_text("de").contains("Versuchen"));
         assert!(help_text("en").contains("Try"));
+    }
+
+    #[test]
+    fn count_question_with_department_returns_a_count() {
+        let cypher = to_cypher("How many employees are in Engineering?", &seeded()).unwrap();
+        assert!(cypher.contains("count(DISTINCT e)"), "{cypher}");
+        assert!(cypher.contains("Department"));
+        assert!(!cypher.contains("AS employee,"));
+    }
+
+    #[test]
+    fn count_question_with_project_returns_a_count() {
+        let cypher = to_cypher(
+            "How many people work on the Cloud Migration project?",
+            &seeded(),
+        )
+        .unwrap();
+        assert!(cypher.contains("count(DISTINCT e)"), "{cypher}");
+        assert!(cypher.contains("toLower('Cloud Migration')"));
+    }
+
+    #[test]
+    fn bare_count_question_counts_the_label() {
+        assert_eq!(
+            to_cypher("How many employees?", &seeded()).unwrap(),
+            "MATCH (e:Employee) RETURN count(e) AS employees"
+        );
+        assert!(to_cypher("How many skills?", &seeded())
+            .unwrap()
+            .contains("count(s)"));
+    }
+
+    #[test]
+    fn count_question_scopes_to_the_manager() {
+        let cypher = to_cypher("How many people report to John Smith?", &seeded()).unwrap();
+        assert!(cypher.contains("count(DISTINCT e) AS reports"), "{cypher}");
+        assert!(cypher.contains("toLower('John Smith')"));
+    }
+
+    #[test]
+    fn short_entity_names_need_word_boundaries() {
+        let mut index = EntityIndex::default();
+        index.skills.push("Go".into());
+
+        // "going" and "good" must not resolve to the Go skill.
+        let cypher = to_cypher("Who is our CEO going forward?", &index).unwrap();
+        assert!(!cypher.contains("toLower('Go')"), "{cypher}");
+
+        let cypher = to_cypher("who knows Go", &index).unwrap();
+        assert!(cypher.contains("toLower('Go')"), "{cypher}");
+    }
+
+    #[test]
+    fn trigger_offsets_survive_lowercase_length_changes() {
+        // 'ẞ' is 3 bytes and lowercases to 'ß' (2 bytes): an offset taken from
+        // the lowered string must not be used to slice the original.
+        let cypher = to_cypher("ẞ who knows Python", &empty()).unwrap();
+        assert!(cypher.contains("toLower('Python')"), "{cypher}");
     }
 }

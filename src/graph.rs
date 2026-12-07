@@ -196,10 +196,6 @@ impl RelskillsGraph {
             }));
         }
 
-        if nodes.is_empty() {
-            return Ok(sample_graph());
-        }
-
         Ok(json!({ "nodes": nodes, "edges": edges }))
     }
 
@@ -366,10 +362,11 @@ impl RelskillsGraph {
     }
 
     // ------------------------------------------------------------------
-    // Node creation
+    // Node upsert (match-or-create, idempotent per id)
     // ------------------------------------------------------------------
     pub fn add_employee(&mut self, employee: &JsonValue) -> Result<(), Error> {
-        let id = employee.get("id").and_then(|v| v.as_str()).unwrap_or("");
+        let id = employee.get("id").and_then(|v| v.as_str());
+        let id = id.map(str::trim).unwrap_or("");
         let name = employee.get("name").and_then(|v| v.as_str()).unwrap_or("");
         let email = employee.get("email").and_then(|v| v.as_str());
         let hire_date = employee.get("hire_date").and_then(|v| v.as_str());
@@ -382,26 +379,28 @@ impl RelskillsGraph {
         params.insert("hire_date".to_string(), opt_value(hire_date));
         params.insert("termination_date".to_string(), opt_value(termination_date));
 
-        let query = "CREATE (e:Employee {id: $id, name: $name, email: $email, hire_date: $hire_date, termination_date: $termination_date})";
+        let query = "MERGE (e:Employee {id: $id}) SET e.name = $name, e.email = $email, e.hire_date = $hire_date, e.termination_date = $termination_date";
         self.run(query, Some(params))?;
         Ok(())
     }
 
     pub fn add_skill(&mut self, skill: &JsonValue) -> Result<(), Error> {
-        let id = skill.get("id").and_then(|v| v.as_str()).unwrap_or("");
+        let id = skill.get("id").and_then(|v| v.as_str());
+        let id = id.map(str::trim).unwrap_or("");
         let name = skill.get("name").and_then(|v| v.as_str()).unwrap_or("");
         let description = skill.get("description").and_then(|v| v.as_str());
         let mut params = BTreeMap::new();
         params.insert("id".to_string(), Value::String(id.into()));
         params.insert("name".to_string(), Value::String(name.into()));
         params.insert("description".to_string(), opt_value(description));
-        let query = "CREATE (s:Skill {id: $id, name: $name, description: $description})";
+        let query = "MERGE (s:Skill {id: $id}) SET s.name = $name, s.description = $description";
         self.run(query, Some(params))?;
         Ok(())
     }
 
     pub fn add_department(&mut self, department: &JsonValue) -> Result<(), Error> {
-        let id = department.get("id").and_then(|v| v.as_str()).unwrap_or("");
+        let id = department.get("id").and_then(|v| v.as_str());
+        let id = id.map(str::trim).unwrap_or("");
         let name = department.get("name").and_then(|v| v.as_str()).unwrap_or("");
         let manager_id = department.get("manager_id").and_then(|v| v.as_str());
         let created_date = department.get("created_date").and_then(|v| v.as_str());
@@ -410,13 +409,14 @@ impl RelskillsGraph {
         params.insert("name".to_string(), Value::String(name.into()));
         params.insert("manager_id".to_string(), opt_value(manager_id));
         params.insert("created_date".to_string(), opt_value(created_date));
-        let query = "CREATE (d:Department {id: $id, name: $name, manager_id: $manager_id, created_date: $created_date})";
+        let query = "MERGE (d:Department {id: $id}) SET d.name = $name, d.manager_id = $manager_id, d.created_date = $created_date";
         self.run(query, Some(params))?;
         Ok(())
     }
 
     pub fn add_position(&mut self, position: &JsonValue) -> Result<(), Error> {
-        let id = position.get("id").and_then(|v| v.as_str()).unwrap_or("");
+        let id = position.get("id").and_then(|v| v.as_str());
+        let id = id.map(str::trim).unwrap_or("");
         let title = position.get("title").and_then(|v| v.as_str()).unwrap_or("");
         let department_id = position.get("department_id").and_then(|v| v.as_str());
         let level = position.get("level").and_then(|v| v.as_str());
@@ -429,20 +429,21 @@ impl RelskillsGraph {
         params.insert("level".to_string(), opt_value(level));
         params.insert("start_date".to_string(), opt_value(start_date));
         params.insert("end_date".to_string(), opt_value(end_date));
-        let query = "CREATE (p:Position {id: $id, title: $title, department_id: $department_id, level: $level, start_date: $start_date, end_date: $end_date})";
+        let query = "MERGE (p:Position {id: $id}) SET p.title = $title, p.department_id = $department_id, p.level = $level, p.start_date = $start_date, p.end_date = $end_date";
         self.run(query, Some(params))?;
         Ok(())
     }
 
     pub fn add_project(&mut self, project: &JsonValue) -> Result<(), Error> {
-        let id = project.get("id").and_then(|v| v.as_str()).unwrap_or("");
+        let id = project.get("id").and_then(|v| v.as_str());
+        let id = id.map(str::trim).unwrap_or("");
         let title = project.get("title").and_then(|v| v.as_str()).unwrap_or("");
         let status = project.get("status").and_then(|v| v.as_str());
         let mut params = BTreeMap::new();
         params.insert("id".to_string(), Value::String(id.into()));
         params.insert("title".to_string(), Value::String(title.into()));
         params.insert("status".to_string(), opt_value(status));
-        let query = "CREATE (pr:Project {id: $id, title: $title, status: $status})";
+        let query = "MERGE (pr:Project {id: $id}) SET pr.title = $title, pr.status = $status";
         self.run(query, Some(params))?;
         Ok(())
     }

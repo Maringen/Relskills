@@ -2,16 +2,18 @@ services:
   relskills:
     build: .
     image: relskills:latest
+    # The API has no authentication and can write to the graph: POST /query runs
+    # arbitrary Cypher, including MATCH (n) DETACH DELETE n. Publish on loopback
+    # only. Change the host address deliberately if you really want LAN access,
+    # and read the "Security" note in the README first.
     ports:
-      - "5000:5000"
-    environment:
-      BIND_ADDR: 0.0.0.0:5000
-      STATIC_DIR: /app/static
-      RELATE_DATABASE: /data/relskills.rl
-      RELSKILLS_SEED: "1"
+      - "127.0.0.1:5000:5000"
     volumes:
       - relskills-data:/data
     restart: unless-stopped
+    # BIND_ADDR, STATIC_DIR, RELATE_DATABASE and RELSKILLS_SEED keep the defaults
+    # baked into the image (see the Dockerfile), so they are not repeated here.
+    # Override them with an `environment:` block if you need to.
 
 volumes:
   relskills-data:
