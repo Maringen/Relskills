@@ -1,0 +1,490 @@
+{
+  "title": "Three files, one job each",
+  "type": "content",
+  "layout": "three_column_cards",
+  "background": "#FFFFFF",
+  "elements": [
+    {
+      "type": "text",
+      "x": 80,
+      "y": 62,
+      "w": 600,
+      "h": 24,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "CODE MAP",
+              "sizePt": 13,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 90,
+      "w": 900,
+      "h": 54,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Three files, one job each",
+              "sizePt": 40,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 80,
+      "y": 190,
+      "w": 352,
+      "h": 404,
+      "fill": "#F4F5FC"
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 222,
+      "w": 288,
+      "h": 30,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "01",
+              "sizePt": 15,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 256,
+      "w": 288,
+      "h": 32,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "main.rs",
+              "sizePt": 19,
+              "bold": true,
+              "color": "#14172B",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 292,
+      "w": 288,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "243 lines",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 334,
+      "w": 288,
+      "h": 32,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "The HTTP shell",
+              "sizePt": 22,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 376,
+      "w": 288,
+      "h": 130,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 128,
+          "runs": [
+            {
+              "text": "11 routes, one shared AppState, every error as JSON. Serves the dashboard HTML straight from static/.",
+              "sizePt": 15,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 530,
+      "w": 288,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "axum 0.8 · tokio 1.54",
+              "sizePt": 11,
+              "color": "#764BA2",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 464,
+      "y": 190,
+      "w": 352,
+      "h": 404,
+      "fill": "#F4F5FC"
+    },
+    {
+      "type": "text",
+      "x": 496,
+      "y": 222,
+      "w": 288,
+      "h": 30,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "02",
+              "sizePt": 15,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 496,
+      "y": 256,
+      "w": 288,
+      "h": 32,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "graph.rs",
+              "sizePt": 19,
+              "bold": true,
+              "color": "#14172B",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 496,
+      "y": 292,
+      "w": 288,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "778 lines",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 496,
+      "y": 334,
+      "w": 288,
+      "h": 32,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "The graph service",
+              "sizePt": 22,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 496,
+      "y": 376,
+      "w": 288,
+      "h": 130,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 128,
+          "runs": [
+            {
+              "text": "Opens the Relate store, seeds 49 nodes when the store is empty, runs Cypher, maps values to JSON.",
+              "sizePt": 15,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 496,
+      "y": 530,
+      "w": 288,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "relate 1.5.1",
+              "sizePt": 11,
+              "color": "#764BA2",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 848,
+      "y": 190,
+      "w": 352,
+      "h": 404,
+      "fill": "#F4F5FC"
+    },
+    {
+      "type": "text",
+      "x": 880,
+      "y": 222,
+      "w": 288,
+      "h": 30,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "03",
+              "sizePt": 15,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 880,
+      "y": 256,
+      "w": 288,
+      "h": 32,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "nl.rs",
+              "sizePt": 19,
+              "bold": true,
+              "color": "#14172B",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 880,
+      "y": 292,
+      "w": 288,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "921 lines",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 880,
+      "y": 334,
+      "w": 288,
+      "h": 32,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "The translator",
+              "sizePt": 22,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 880,
+      "y": 376,
+      "w": 288,
+      "h": 130,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 128,
+          "runs": [
+            {
+              "text": "English, French, Italian and German questions into Cypher — keyword rules, no model, no API call.",
+              "sizePt": 15,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 880,
+      "y": 530,
+      "w": 288,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "16 unit tests",
+              "sizePt": 11,
+              "color": "#764BA2",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 620,
+      "w": 900,
+      "h": 26,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "1,942 lines of Rust · 3 direct dependencies · no JavaScript on the server",
+              "sizePt": 15,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 1140,
+      "y": 676,
+      "w": 60,
+      "h": 20,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "align": "right",
+          "runs": [
+            {
+              "text": "02",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

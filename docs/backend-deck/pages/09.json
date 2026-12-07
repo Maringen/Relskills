@@ -1,0 +1,445 @@
+{
+  "title": "nl.rs: rules, not a model",
+  "type": "content",
+  "layout": "timeline_horizontal",
+  "background": "#FFFFFF",
+  "elements": [
+    {
+      "type": "text",
+      "x": 80,
+      "y": 62,
+      "w": 700,
+      "h": 24,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "nl.rs   ·   921 LINES",
+              "sizePt": 13,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 90,
+      "w": 900,
+      "h": 54,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "nl.rs: rules, not a model",
+              "sizePt": 40,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 152,
+      "w": 950,
+      "h": 26,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Five stages, no network call: a question becomes a Cypher string or nothing at all.",
+              "sizePt": 15,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 80,
+      "y": 200,
+      "w": 200,
+      "h": 62,
+      "fill": "#667EEA",
+      "valign": "middle",
+      "paragraphs": [
+        {
+          "align": "center",
+          "runs": [
+            {
+              "text": "clean()",
+              "sizePt": 15,
+              "bold": true,
+              "color": "#FFFFFF",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "rightArrow",
+      "x": 288,
+      "y": 223,
+      "w": 18,
+      "h": 16,
+      "fill": "#E2E4F1"
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 288,
+      "w": 194,
+      "h": 120,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 128,
+          "runs": [
+            {
+              "text": "Whitespace collapsed; trailing ? ! . ; , stripped.",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 310,
+      "y": 200,
+      "w": 200,
+      "h": 62,
+      "fill": "#667EEA",
+      "valign": "middle",
+      "paragraphs": [
+        {
+          "align": "center",
+          "runs": [
+            {
+              "text": "intent",
+              "sizePt": 15,
+              "bold": true,
+              "color": "#FFFFFF",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "rightArrow",
+      "x": 518,
+      "y": 223,
+      "w": 18,
+      "h": 16,
+      "fill": "#E2E4F1"
+    },
+    {
+      "type": "text",
+      "x": 298,
+      "y": 288,
+      "w": 194,
+      "h": 120,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 128,
+          "runs": [
+            {
+              "text": "Keyword lists in four languages pick one of nine shapes.",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 540,
+      "y": 200,
+      "w": 200,
+      "h": 62,
+      "fill": "#764BA2",
+      "valign": "middle",
+      "paragraphs": [
+        {
+          "align": "center",
+          "runs": [
+            {
+              "text": "resolve()",
+              "sizePt": 15,
+              "bold": true,
+              "color": "#FFFFFF",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "rightArrow",
+      "x": 748,
+      "y": 223,
+      "w": 18,
+      "h": 16,
+      "fill": "#E2E4F1"
+    },
+    {
+      "type": "text",
+      "x": 516,
+      "y": 288,
+      "w": 194,
+      "h": 120,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 128,
+          "runs": [
+            {
+              "text": "The longest known entity name found in the question, from the live index.",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 770,
+      "y": 200,
+      "w": 200,
+      "h": 62,
+      "fill": "#764BA2",
+      "valign": "middle",
+      "paragraphs": [
+        {
+          "align": "center",
+          "runs": [
+            {
+              "text": "build",
+              "sizePt": 15,
+              "bold": true,
+              "color": "#FFFFFF",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "rightArrow",
+      "x": 978,
+      "y": 223,
+      "w": 18,
+      "h": 16,
+      "fill": "#E2E4F1"
+    },
+    {
+      "type": "text",
+      "x": 734,
+      "y": 288,
+      "w": 194,
+      "h": 120,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 128,
+          "runs": [
+            {
+              "text": "The matching pattern — and element ids aliased as *_id.",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 1000,
+      "y": 200,
+      "w": 200,
+      "h": 62,
+      "fill": "#764BA2",
+      "valign": "middle",
+      "paragraphs": [
+        {
+          "align": "center",
+          "runs": [
+            {
+              "text": "esc()",
+              "sizePt": 15,
+              "bold": true,
+              "color": "#FFFFFF",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 952,
+      "y": 288,
+      "w": 194,
+      "h": 120,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 128,
+          "runs": [
+            {
+              "text": "Quotes and backslashes escaped, then the Cypher is returned — or None.",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 424,
+      "w": 1050,
+      "h": 26,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "The same question in four languages, one code path",
+              "sizePt": 15,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 80,
+      "y": 458,
+      "w": 1120,
+      "h": 168,
+      "fill": "#0F1424"
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 480,
+      "w": 1056,
+      "h": 90,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "spaceAfterPt": 8,
+          "runs": [
+            {
+              "text": "en   Who knows Python?",
+              "sizePt": 14,
+              "color": "#E7EAF6",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 8,
+          "runs": [
+            {
+              "text": "fr   Qui connaît Python ?",
+              "sizePt": 14,
+              "color": "#E7EAF6",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 8,
+          "runs": [
+            {
+              "text": "it   Chi conosce Python?      de   Wer kennt Python?",
+              "sizePt": 14,
+              "color": "#E7EAF6",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 592,
+      "w": 1056,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "all four resolve to the same MATCH on (s:Skill {name: 'Python'})",
+              "sizePt": 11,
+              "color": "#B9A6FF",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 1140,
+      "y": 676,
+      "w": 60,
+      "h": 20,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "align": "right",
+          "runs": [
+            {
+              "text": "09",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

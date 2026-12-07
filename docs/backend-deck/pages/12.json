@@ -1,0 +1,493 @@
+{
+  "title": "Writes: MERGE, not a RELATE clause",
+  "type": "content",
+  "layout": "two_column_comparison",
+  "background": "#FFFFFF",
+  "elements": [
+    {
+      "type": "text",
+      "x": 80,
+      "y": 62,
+      "w": 700,
+      "h": 24,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "WRITES",
+              "sizePt": 13,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 90,
+      "w": 1050,
+      "h": 54,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Writes: MERGE, not a RELATE clause",
+              "sizePt": 40,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 152,
+      "w": 660,
+      "h": 26,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Same match-or-create semantics as Neo4j's RELATE — spelled out in Cypher.",
+              "sizePt": 15,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 80,
+      "y": 190,
+      "w": 620,
+      "h": 404,
+      "fill": "#0F1424"
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 210,
+      "w": 560,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "POST /relate  →  graph.relate()",
+              "sizePt": 11,
+              "color": "#8B93B0",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 242,
+      "w": 560,
+      "h": 112,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "spaceAfterPt": 3,
+          "runs": [
+            {
+              "text": "MATCH (source:Employee {id: $source_id}),",
+              "sizePt": 11,
+              "color": "#E7EAF6",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 3,
+          "runs": [
+            {
+              "text": "      (target:Skill {id: $target_id})",
+              "sizePt": 11,
+              "color": "#E7EAF6",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 3,
+          "runs": [
+            {
+              "text": "MERGE (source)-[r:PROFICIENT_IN]->(target)",
+              "sizePt": 11,
+              "color": "#B9A6FF",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 3,
+          "runs": [
+            {
+              "text": "SET r += $props",
+              "sizePt": 11,
+              "color": "#E7EAF6",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 370,
+      "w": 560,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "the body",
+              "sizePt": 11,
+              "color": "#8B93B0",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 398,
+      "w": 560,
+      "h": 160,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "spaceAfterPt": 3,
+          "runs": [
+            {
+              "text": "{ \"source_label\": \"Employee\",",
+              "sizePt": 11,
+              "color": "#E7EAF6",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 3,
+          "runs": [
+            {
+              "text": "  \"source_id\": \"emp_1\",",
+              "sizePt": 11,
+              "color": "#E7EAF6",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 3,
+          "runs": [
+            {
+              "text": "  \"target_label\": \"Skill\", \"target_id\": \"skill_1\",",
+              "sizePt": 11,
+              "color": "#E7EAF6",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 3,
+          "runs": [
+            {
+              "text": "  \"rel_type\": \"PROFICIENT_IN\",",
+              "sizePt": 11,
+              "color": "#E7EAF6",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 3,
+          "runs": [
+            {
+              "text": "  \"properties\": {\"level\": \"Expert\"} }",
+              "sizePt": 11,
+              "color": "#E7EAF6",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 558,
+      "w": 560,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "properties → a BTreeMap → Value::Map, never into the query text",
+              "sizePt": 10,
+              "color": "#8B93B0",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 740,
+      "y": 190,
+      "w": 460,
+      "h": 24,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "the reply: Relate's own counters",
+              "sizePt": 12,
+              "bold": true,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 740,
+      "y": 226,
+      "w": 230,
+      "h": 200,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "spaceAfterPt": 16,
+          "runs": [
+            {
+              "text": "relationships_created",
+              "sizePt": 12,
+              "color": "#14172B",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 16,
+          "runs": [
+            {
+              "text": "properties_set",
+              "sizePt": 12,
+              "color": "#14172B",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 16,
+          "runs": [
+            {
+              "text": "nodes_created",
+              "sizePt": 12,
+              "color": "#14172B",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 16,
+          "runs": [
+            {
+              "text": "nodes_deleted",
+              "sizePt": 12,
+              "color": "#14172B",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 16,
+          "runs": [
+            {
+              "text": "relationships_deleted",
+              "sizePt": 12,
+              "color": "#14172B",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 980,
+      "y": 226,
+      "w": 220,
+      "h": 200,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "spaceAfterPt": 16,
+          "runs": [
+            {
+              "text": "1 when new, 0 when reused",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 16,
+          "runs": [
+            {
+              "text": "one per property written",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 16,
+          "runs": [
+            {
+              "text": "0 for an existing pair",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 16,
+          "runs": [
+            {
+              "text": "always 0 here",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 16,
+          "runs": [
+            {
+              "text": "always 0 here",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 740,
+      "y": 452,
+      "w": 460,
+      "h": 176,
+      "fill": "#F3EEFB"
+    },
+    {
+      "type": "text",
+      "x": 764,
+      "y": 468,
+      "w": 412,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "two caveats worth knowing",
+              "sizePt": 12,
+              "bold": true,
+              "color": "#764BA2",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 764,
+      "y": 496,
+      "w": 412,
+      "h": 116,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "spaceAfterPt": 10,
+          "lineSpacingPct": 126,
+          "runs": [
+            {
+              "text": "Labels and rel_type are pasted into the query text from the request body; only ids and properties are parameters.",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        },
+        {
+          "lineSpacingPct": 126,
+          "runs": [
+            {
+              "text": "The add_* routes use CREATE, so posting the same id twice makes two nodes.",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 1140,
+      "y": 676,
+      "w": 60,
+      "h": 20,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "align": "right",
+          "runs": [
+            {
+              "text": "12",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,594 @@
+{
+  "title": "The model is five nouns and five verbs",
+  "type": "content",
+  "layout": "two_column_comparison",
+  "background": "#FFFFFF",
+  "elements": [
+    {
+      "type": "text",
+      "x": 80,
+      "y": 62,
+      "w": 700,
+      "h": 24,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "DATA MODEL",
+              "sizePt": 13,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 90,
+      "w": 1050,
+      "h": 54,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "The model is five nouns and five verbs",
+              "sizePt": 40,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 80,
+      "y": 190,
+      "w": 620,
+      "h": 330,
+      "fill": "#F4F5FC"
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 214,
+      "w": 560,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "the five edges, as stored",
+              "sizePt": 12,
+              "bold": true,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 252,
+      "w": 560,
+      "h": 200,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "spaceAfterPt": 12,
+          "runs": [
+            {
+              "text": "Employee     ",
+              "sizePt": 14,
+              "color": "#42A5F5",
+              "font": "JetBrains Mono"
+            },
+            {
+              "text": "PROFICIENT_IN  ",
+              "sizePt": 14,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            },
+            {
+              "text": "Skill",
+              "sizePt": 14,
+              "color": "#F44336",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 12,
+          "runs": [
+            {
+              "text": "Employee     ",
+              "sizePt": 14,
+              "color": "#42A5F5",
+              "font": "JetBrains Mono"
+            },
+            {
+              "text": "WORKS_ON        ",
+              "sizePt": 14,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            },
+            {
+              "text": "Project",
+              "sizePt": 14,
+              "color": "#9C27B0",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 12,
+          "runs": [
+            {
+              "text": "Employee     ",
+              "sizePt": 14,
+              "color": "#42A5F5",
+              "font": "JetBrains Mono"
+            },
+            {
+              "text": "WORKS_IN        ",
+              "sizePt": 14,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            },
+            {
+              "text": "Department",
+              "sizePt": 14,
+              "color": "#4CAF50",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 12,
+          "runs": [
+            {
+              "text": "Employee     ",
+              "sizePt": 14,
+              "color": "#42A5F5",
+              "font": "JetBrains Mono"
+            },
+            {
+              "text": "HAS_POSITION    ",
+              "sizePt": 14,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            },
+            {
+              "text": "Position",
+              "sizePt": 14,
+              "color": "#FF9800",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 12,
+          "runs": [
+            {
+              "text": "Employee     ",
+              "sizePt": 14,
+              "color": "#42A5F5",
+              "font": "JetBrains Mono"
+            },
+            {
+              "text": "REPORTS_TO      ",
+              "sizePt": 14,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            },
+            {
+              "text": "Employee",
+              "sizePt": 14,
+              "color": "#42A5F5",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 466,
+      "w": 560,
+      "h": 38,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Direction matters: an Employee points at what they hold or belong to.",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 542,
+      "w": 620,
+      "h": 26,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "49 nodes  ·  64 relationships  ·  nothing else is in the store",
+              "sizePt": 15,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 720,
+      "y": 190,
+      "w": 480,
+      "h": 24,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "what is seeded",
+              "sizePt": 12,
+              "bold": true,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "ellipse",
+      "x": 720,
+      "y": 232,
+      "w": 14,
+      "h": 14,
+      "fill": "#F44336"
+    },
+    {
+      "type": "text",
+      "x": 748,
+      "y": 224,
+      "w": 300,
+      "h": 28,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Skills",
+              "sizePt": 15,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 1060,
+      "y": 224,
+      "w": 140,
+      "h": 28,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "align": "right",
+          "runs": [
+            {
+              "text": "15",
+              "sizePt": 15,
+              "bold": true,
+              "color": "#14172B",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "ellipse",
+      "x": 720,
+      "y": 274,
+      "w": 14,
+      "h": 14,
+      "fill": "#42A5F5"
+    },
+    {
+      "type": "text",
+      "x": 748,
+      "y": 266,
+      "w": 300,
+      "h": 28,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Employees",
+              "sizePt": 15,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 1060,
+      "y": 266,
+      "w": 140,
+      "h": 28,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "align": "right",
+          "runs": [
+            {
+              "text": "13",
+              "sizePt": 15,
+              "bold": true,
+              "color": "#14172B",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "ellipse",
+      "x": 720,
+      "y": 316,
+      "w": 14,
+      "h": 14,
+      "fill": "#FF9800"
+    },
+    {
+      "type": "text",
+      "x": 748,
+      "y": 308,
+      "w": 300,
+      "h": 28,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Positions",
+              "sizePt": 15,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 1060,
+      "y": 308,
+      "w": 140,
+      "h": 28,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "align": "right",
+          "runs": [
+            {
+              "text": "13",
+              "sizePt": 15,
+              "bold": true,
+              "color": "#14172B",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "ellipse",
+      "x": 720,
+      "y": 358,
+      "w": 14,
+      "h": 14,
+      "fill": "#4CAF50"
+    },
+    {
+      "type": "text",
+      "x": 748,
+      "y": 350,
+      "w": 300,
+      "h": 28,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Departments",
+              "sizePt": 15,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 1060,
+      "y": 350,
+      "w": 140,
+      "h": 28,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "align": "right",
+          "runs": [
+            {
+              "text": "5",
+              "sizePt": 15,
+              "bold": true,
+              "color": "#14172B",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "ellipse",
+      "x": 720,
+      "y": 400,
+      "w": 14,
+      "h": 14,
+      "fill": "#9C27B0"
+    },
+    {
+      "type": "text",
+      "x": 748,
+      "y": 392,
+      "w": 300,
+      "h": 28,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Projects",
+              "sizePt": 15,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 1060,
+      "y": 392,
+      "w": 140,
+      "h": 28,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "align": "right",
+          "runs": [
+            {
+              "text": "3",
+              "sizePt": 15,
+              "bold": true,
+              "color": "#14172B",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 720,
+      "y": 452,
+      "w": 480,
+      "h": 158,
+      "fill": "#F3EEFB"
+    },
+    {
+      "type": "text",
+      "x": 744,
+      "y": 470,
+      "w": 432,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "seed_if_empty()",
+              "sizePt": 12,
+              "bold": true,
+              "color": "#764BA2",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 744,
+      "y": 496,
+      "w": 432,
+      "h": 100,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 128,
+          "runs": [
+            {
+              "text": "Runs only when count(n) is 0: one MATCH, then a MERGE per node and per edge. Set RELSKILLS_SEED=0 to start with an empty store instead.",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 1140,
+      "y": 676,
+      "w": 60,
+      "h": 20,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "align": "right",
+          "runs": [
+            {
+              "text": "08",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

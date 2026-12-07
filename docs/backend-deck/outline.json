@@ -1,0 +1,111 @@
+{
+  "topic": "Relskills backend — the Rust graph API behind the demo",
+  "core_hook": "1,942 lines of Rust, three crates and no LLM: every question the Query Chat answers is a hand-written rule turned into Cypher.",
+  "pages": [
+    {
+      "title": "The Relskills backend",
+      "type": "cover",
+      "layout": "cover_dark_minimal",
+      "brief": "Title 'The Relskills backend'. Subtitle 'How 1,942 lines of Rust answer “Who knows Python?”'. Presenter line: 'Rust · Axum · Relate (Neo4j embedded)'. Visual anchor: a small node graph built from circles and labels on the right, in the dashboard's node colours, labelled Employee / Skill / Department / Position / Project.",
+      "image_queries": []
+    },
+    {
+      "title": "Three files, one job each",
+      "type": "content",
+      "layout": "three_column_cards",
+      "brief": "Three cards. main.rs — 243 lines, 'the HTTP shell': Axum router with 11 routes, shared state, JSON errors, serves the dashboard HTML. graph.rs — 778 lines, 'the graph service': opens the Relate store, seeds it when empty, runs Cypher, maps values to JSON. nl.rs — 921 lines, 'the translator': English, French, Italian and German questions turned into Cypher by rules, not a model. Footer line: '1,942 lines of Rust · 3 direct dependencies · no JavaScript on the server.'",
+      "image_queries": []
+    },
+    {
+      "title": "What the backend actually is",
+      "type": "data",
+      "layout": "kpi_cards_row",
+      "brief": "Five figures, all counts: 11 routes in the Axum router; 3 direct dependencies (axum 0.8.9, tokio 1.54.1, relate 1.5.1); 5 node labels; 49 nodes and 64 relationships seeded on first start; 16 unit tests, all in nl.rs. Source line: Cargo.toml, Cargo.lock, src/*.rs, the store manifest.",
+      "image_queries": []
+    },
+    {
+      "title": "One question, five steps",
+      "type": "content",
+      "layout": "timeline_horizontal",
+      "brief": "Timeline for POST /query with 'Who knows Python?'. 1 axum matches the route and deserialises QueryRequest — an empty query is 400. 2 the handler locks the graph mutex. 3 the mode is taken from the request, or guessed with looks_like_cypher(). 4 a natural question is translated by nl::to_cypher() against the live entity index; a Cypher statement runs as written. 5 Relate returns rows, the service formats lines and highlights, the handler answers JSON.",
+      "image_queries": []
+    },
+    {
+      "title": "The HTTP shell: main.rs",
+      "type": "content",
+      "layout": "two_column_comparison",
+      "brief": "Left: the route table, grouped — GET /, /demos/demoday.html, /health, /graph; POST /query, /relate; POST /employees, /skills, /departments, /positions, /projects. Right: the state and the error contract. Code: AppState holds Arc<tokio::sync::Mutex<RelskillsGraph>>. Every failure becomes JSON {error: …} with 400 for an empty query or relationship type, 500 for a Relate error. Config from RELATE_DATABASE, BIND_ADDR, STATIC_DIR.",
+      "image_queries": []
+    },
+    {
+      "title": "One lock guards the whole graph",
+      "type": "content",
+      "layout": "hero_big_number",
+      "brief": "Hero: '1×' with the label 'one open Database, one Mutex'. Body: the store is opened once in main(), moved into Arc<Mutex<RelskillsGraph>>, and every handler awaits the lock before touching it. Each graph.rs call then opens its own Connection, queries, and drops it. A tokio Mutex, not std — handlers are async and must not hold a blocking lock across an await. Writes are serialised by construction.",
+      "image_queries": []
+    },
+    {
+      "title": "graph.rs: eight public moves",
+      "type": "content",
+      "layout": "three_column_cards",
+      "brief": "Four quadrants. Read: health() and get_graph_data(). Query: run_query() for raw Cypher, run_natural_query() for questions. Write: relate() uses MERGE + SET r += $props; add_employee/skill/department/position/project create one node each. Plumbing: open() + seed_if_empty(), a private run(cypher, params), value_to_string / value_map / value_from_json bridges, and entity_index() for the language layer.",
+      "image_queries": []
+    },
+    {
+      "title": "The model is five nouns and five verbs",
+      "type": "content",
+      "layout": "two_column_comparison",
+      "brief": "Left: the relationship ledger, each row a coloured source dot, the relation name and a coloured target dot — Employee PROFICIENT_IN Skill, Employee WORKS_ON Project, Employee WORKS_IN Department, Employee HAS_POSITION Position, Employee REPORTS_TO Employee. Right: what the store holds — 13 Employee, 15 Skill, 13 Position, 5 Department, 3 Project (49 nodes) and 64 relationships. seed_if_empty() merges only when count(n) is 0; RELSKILLS_SEED=0 starts empty.",
+      "image_queries": []
+    },
+    {
+      "title": "nl.rs: rules, not a model",
+      "type": "content",
+      "layout": "timeline_horizontal",
+      "brief": "Five stages. 1 clean(): collapse spaces, strip trailing punctuation. 2 intent: keyword lists in four languages decide reporting, position, project, skill, department, count, listing or who-is. 3 resolve(): the longest known entity name contained in the question, from an index built from the live graph — so 'Qui connaît Python ?' works as long as 'Python' is stored. 4 build the matching pattern. 5 esc() the value and hand Cypher back; no rule matched returns None and the caller sends help.",
+      "image_queries": []
+    },
+    {
+      "title": "Four shapes the translator emits",
+      "type": "content",
+      "layout": "two_column_comparison",
+      "brief": "Skill: MATCH (e:Employee)-[r]->(s:Skill) WHERE toLower(s.name) = toLower('Python') RETURN elementId(e) AS employee_id, e.name AS employee. Department, Position, Project: the same pattern with the other label, matching name, title or id. Reporting: MATCH (e:Employee)-[r]->(m:Employee) filtered on the manager's name. Listing and counts: MATCH (s:Skill) RETURN … and MATCH (e:Employee) RETURN count(e). 'Who is X?' adds an OPTIONAL MATCH so the node and its people come back together.",
+      "image_queries": []
+    },
+    {
+      "title": "The underscore is the contract",
+      "type": "content",
+      "layout": "hero_big_number",
+      "brief": "Hero: '_id' with the line 'a column name, not a value'. Body: every generated query aliases its element ids as employee_id, skill_id, department_id, position_id, project_id, node_id. run_natural_query() strips those columns out of the text answer and collects the values into highlights[]. The Cytoscape view calls highlightNodesInGraph() with that array — no extra endpoint, no second query. The response is {result: '…', highlights: ['…']}.",
+      "image_queries": []
+    },
+    {
+      "title": "Writes: MERGE, not a RELATE clause",
+      "type": "content",
+      "layout": "two_column_comparison",
+      "brief": "Left code: MATCH (source:Employee {id: $source_id}), (target:Skill {id: $target_id}) MERGE (source)-[r:PROFICIENT_IN]->(target) SET r += $props. Right: parameters, never string concatenation, for ids and properties; labels and relation type are interpolated from the request, so they are not user-proof. The reply echoes the counters from the query stats — nodes_created, nodes_deleted, relationships_created, relationships_deleted, properties_set. The add_* routes use CREATE, so they do not check for duplicates.",
+      "image_queries": []
+    },
+    {
+      "title": "What the seed store holds",
+      "type": "data",
+      "layout": "chart_with_insight",
+      "brief": "Horizontal bars, one per label, dashboard colours: Skill 15, Employee 13, Position 13, Department 5, Project 3 (49 nodes). Insight: of the 64 relationships, 24 connect a person to a skill, 26 come from the two edges every employee gets (department and position), 8 are WORKS_ON and 6 are REPORTS_TO. Source: the store manifest on first start (49 node rows, 64 relationship rows).",
+      "image_queries": []
+    },
+    {
+      "title": "What this backend does not do",
+      "type": "content",
+      "layout": "three_column_cards",
+      "brief": "Four honest gaps. No auth, no rate limit, no CORS policy: every route is open, including a free-form Cypher endpoint. No pagination: GET /graph returns every node and every edge in one response. No pool and no cache: a Connection is opened per query and entity_index() is rebuilt for every natural question. No schema: indexes and constraints are empty, new nodes skip uniqueness checks, and coordinates are a hash (pseudo_random) — the real layout is done in the browser by fcose.",
+      "image_queries": []
+    },
+    {
+      "title": "Read it in this order",
+      "type": "closing",
+      "layout": "closing_cta",
+      "brief": "Three file chips with their line counts: main.rs 243 — requests in, JSON out; graph.rs 778 — Cypher and the store; nl.rs 921 — questions to Cypher, with the 16 tests. Commands: cargo run · cargo test · docker compose up --build. Closing line: 'The demo page is static; everything it answers comes through these three files.'",
+      "image_queries": []
+    }
+  ]
+}

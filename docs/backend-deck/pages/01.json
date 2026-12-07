@@ -1,0 +1,263 @@
+{
+  "title": "The Relskills backend",
+  "type": "cover",
+  "layout": "cover_dark_minimal",
+  "background": "#0E1226",
+  "elements": [
+    {
+      "type": "shape",
+      "shape": "ellipse",
+      "x": 700,
+      "y": 150,
+      "w": 480,
+      "h": 420,
+      "fill": "#171D33"
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 96,
+      "w": 560,
+      "h": 28,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "RELSKILLS  ·  BACKEND",
+              "sizePt": 13,
+              "bold": true,
+              "color": "#B9A6FF",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 138,
+      "w": 600,
+      "h": 260,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 104,
+          "runs": [
+            {
+              "text": "The Relskills\nbackend",
+              "sizePt": 76,
+              "bold": true,
+              "color": "#FFFFFF",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 430,
+      "w": 560,
+      "h": 96,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 118,
+          "runs": [
+            {
+              "text": "How 1,942 lines of Rust answer\n“Who knows Python?”",
+              "sizePt": 24,
+              "color": "#9AA2C4",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 560,
+      "w": 560,
+      "h": 28,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Rust  ·  Axum  ·  Relate (Neo4j embedded)",
+              "sizePt": 15,
+              "color": "#B9A6FF",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 760,
+      "y": 196,
+      "w": 390,
+      "h": 104,
+      "fill": "#0E1226",
+      "stroke": {
+        "color": "#667EEA",
+        "widthPt": 1
+      }
+    },
+    {
+      "type": "text",
+      "x": 784,
+      "y": 214,
+      "w": 340,
+      "h": 30,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "main.rs  ·  243",
+              "sizePt": 16,
+              "bold": true,
+              "color": "#FFFFFF",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 784,
+      "y": 250,
+      "w": 340,
+      "h": 24,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "requests in, JSON out",
+              "sizePt": 13,
+              "color": "#9AA2C4",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 760,
+      "y": 318,
+      "w": 390,
+      "h": 104,
+      "fill": "#0E1226",
+      "stroke": {
+        "color": "#667EEA",
+        "widthPt": 1
+      }
+    },
+    {
+      "type": "text",
+      "x": 784,
+      "y": 336,
+      "w": 340,
+      "h": 30,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "graph.rs  ·  778",
+              "sizePt": 16,
+              "bold": true,
+              "color": "#FFFFFF",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 784,
+      "y": 372,
+      "w": 340,
+      "h": 24,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Cypher and the store",
+              "sizePt": 13,
+              "color": "#9AA2C4",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 760,
+      "y": 440,
+      "w": 390,
+      "h": 104,
+      "fill": "#0E1226",
+      "stroke": {
+        "color": "#764BA2",
+        "widthPt": 1
+      }
+    },
+    {
+      "type": "text",
+      "x": 784,
+      "y": 458,
+      "w": 340,
+      "h": 30,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "nl.rs  ·  921",
+              "sizePt": 16,
+              "bold": true,
+              "color": "#FFFFFF",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 784,
+      "y": 494,
+      "w": 340,
+      "h": 24,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "questions to Cypher",
+              "sizePt": 13,
+              "color": "#9AA2C4",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

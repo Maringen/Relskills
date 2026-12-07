@@ -1,0 +1,337 @@
+{
+  "title": "The underscore is the contract",
+  "type": "content",
+  "layout": "hero_big_number",
+  "background": "#FFFFFF",
+  "elements": [
+    {
+      "type": "text",
+      "x": 80,
+      "y": 62,
+      "w": 700,
+      "h": 24,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "RESPONSE SHAPE",
+              "sizePt": 13,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 90,
+      "w": 1000,
+      "h": 54,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "The underscore is the contract",
+              "sizePt": 40,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 80,
+      "y": 190,
+      "w": 400,
+      "h": 310,
+      "fill": "#F4F5FC"
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 214,
+      "w": 340,
+      "h": 160,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "_id",
+              "sizePt": 100,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 392,
+      "w": 340,
+      "h": 30,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "a column name, not a value",
+              "sizePt": 17,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 434,
+      "w": 340,
+      "h": 44,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 128,
+          "runs": [
+            {
+              "text": "Every alias ends in _id: employee_id, skill_id, node_id.",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 560,
+      "y": 190,
+      "w": 640,
+      "h": 30,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "One response, two kinds of columns",
+              "sizePt": 20,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 560,
+      "y": 228,
+      "w": 620,
+      "h": 52,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 126,
+          "runs": [
+            {
+              "text": "run_natural_query() splits every row: *_id columns are pulled out of the text, everything else is printed as “col = value”.",
+              "sizePt": 14,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 560,
+      "y": 312,
+      "w": 640,
+      "h": 196,
+      "fill": "#0F1424"
+    },
+    {
+      "type": "text",
+      "x": 588,
+      "y": 332,
+      "w": 584,
+      "h": 26,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "RETURN elementId(e) AS employee_id, e.name AS employee",
+              "sizePt": 11,
+              "color": "#8B93B0",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 588,
+      "y": 372,
+      "w": 584,
+      "h": 26,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "→ result      ",
+              "sizePt": 12,
+              "color": "#8B93B0",
+              "font": "JetBrains Mono"
+            },
+            {
+              "text": "\"employee = John Smith | …\"",
+              "sizePt": 12,
+              "color": "#E7EAF6",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 588,
+      "y": 404,
+      "w": 584,
+      "h": 26,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "  highlights  ",
+              "sizePt": 12,
+              "color": "#8B93B0",
+              "font": "JetBrains Mono"
+            },
+            {
+              "text": "[\"4:5f2a…\", \"6:0a91…\"]",
+              "sizePt": 12,
+              "color": "#B9A6FF",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 588,
+      "y": 448,
+      "w": 584,
+      "h": 40,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 126,
+          "runs": [
+            {
+              "text": "The same trick works for all nine intents — the alias, not the query, decides what the UI can light up.",
+              "sizePt": 11,
+              "color": "#8B93B0",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 560,
+      "y": 540,
+      "w": 640,
+      "h": 86,
+      "fill": "#EDEFFD"
+    },
+    {
+      "type": "text",
+      "x": 584,
+      "y": 556,
+      "w": 592,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "on the client",
+              "sizePt": 12,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 584,
+      "y": 580,
+      "w": 592,
+      "h": 26,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "highlightNodesInGraph(data.highlights) — one request, the graph pulses.",
+              "sizePt": 13,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 1140,
+      "y": 676,
+      "w": 60,
+      "h": 20,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "align": "right",
+          "runs": [
+            {
+              "text": "11",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

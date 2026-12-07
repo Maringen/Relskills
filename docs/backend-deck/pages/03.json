@@ -1,0 +1,472 @@
+{
+  "title": "What the backend actually is",
+  "type": "data",
+  "layout": "kpi_cards_row",
+  "background": "#FFFFFF",
+  "elements": [
+    {
+      "type": "text",
+      "x": 80,
+      "y": 62,
+      "w": 600,
+      "h": 24,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "SCALE",
+              "sizePt": 13,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 90,
+      "w": 900,
+      "h": 54,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "What the backend actually is",
+              "sizePt": 40,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 152,
+      "w": 900,
+      "h": 26,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Counted in the repository — not estimated for a slide.",
+              "sizePt": 15,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 80,
+      "y": 226,
+      "w": 208,
+      "h": 286,
+      "fill": "#F4F5FC"
+    },
+    {
+      "type": "text",
+      "x": 104,
+      "y": 258,
+      "w": 170,
+      "h": 84,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "11",
+              "sizePt": 60,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 104,
+      "y": 356,
+      "w": 170,
+      "h": 26,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "routes",
+              "sizePt": 17,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 104,
+      "y": 392,
+      "w": 170,
+      "h": 96,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 130,
+          "runs": [
+            {
+              "text": "4 GET, 7 POST, all on one Router",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 308,
+      "y": 226,
+      "w": 208,
+      "h": 286,
+      "fill": "#F4F5FC"
+    },
+    {
+      "type": "text",
+      "x": 332,
+      "y": 258,
+      "w": 170,
+      "h": 84,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "3",
+              "sizePt": 60,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 332,
+      "y": 356,
+      "w": 170,
+      "h": 26,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "direct deps",
+              "sizePt": 17,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 332,
+      "y": 392,
+      "w": 170,
+      "h": 96,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 130,
+          "runs": [
+            {
+              "text": "axum 0.8.9, tokio 1.54.1, relate 1.5.1",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 536,
+      "y": 226,
+      "w": 208,
+      "h": 286,
+      "fill": "#F4F5FC"
+    },
+    {
+      "type": "text",
+      "x": 560,
+      "y": 258,
+      "w": 170,
+      "h": 84,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "5",
+              "sizePt": 60,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 560,
+      "y": 356,
+      "w": 170,
+      "h": 26,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "node labels",
+              "sizePt": 17,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 560,
+      "y": 392,
+      "w": 170,
+      "h": 96,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 130,
+          "runs": [
+            {
+              "text": "Employee, Skill, Position, Department, Project",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 764,
+      "y": 226,
+      "w": 208,
+      "h": 286,
+      "fill": "#F4F5FC"
+    },
+    {
+      "type": "text",
+      "x": 788,
+      "y": 258,
+      "w": 170,
+      "h": 84,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "64",
+              "sizePt": 60,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 788,
+      "y": 356,
+      "w": 170,
+      "h": 26,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "relationships",
+              "sizePt": 17,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 788,
+      "y": 392,
+      "w": 170,
+      "h": 96,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 130,
+          "runs": [
+            {
+              "text": "seeded over 49 nodes on first start",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 992,
+      "y": 226,
+      "w": 208,
+      "h": 286,
+      "fill": "#F4F5FC"
+    },
+    {
+      "type": "text",
+      "x": 1016,
+      "y": 258,
+      "w": 170,
+      "h": 84,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "16",
+              "sizePt": 60,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 1016,
+      "y": 356,
+      "w": 170,
+      "h": 26,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "unit tests",
+              "sizePt": 17,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 1016,
+      "y": 392,
+      "w": 170,
+      "h": 96,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 130,
+          "runs": [
+            {
+              "text": "all in nl.rs, one per language and intent",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 560,
+      "w": 1000,
+      "h": 44,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 130,
+          "runs": [
+            {
+              "text": "Sources: Cargo.lock, the Router in main.rs, seed_if_empty() in graph.rs, and the store manifest written on first start.",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 1140,
+      "y": 676,
+      "w": 60,
+      "h": 20,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "align": "right",
+          "runs": [
+            {
+              "text": "03",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

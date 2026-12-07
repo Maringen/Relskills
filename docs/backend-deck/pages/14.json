@@ -1,0 +1,424 @@
+{
+  "title": "What this backend does not do",
+  "type": "content",
+  "layout": "three_column_cards",
+  "background": "#FFFFFF",
+  "elements": [
+    {
+      "type": "text",
+      "x": 80,
+      "y": 62,
+      "w": 700,
+      "h": 24,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "LIMITS",
+              "sizePt": 13,
+              "bold": true,
+              "color": "#764BA2",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 90,
+      "w": 1050,
+      "h": 54,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "What this backend does not do",
+              "sizePt": 40,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 152,
+      "w": 900,
+      "h": 26,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Read these before pointing it at anything real.",
+              "sizePt": 15,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 80,
+      "y": 190,
+      "w": 352,
+      "h": 340,
+      "fill": "#F4F5FC"
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 112,
+      "y": 214,
+      "w": 64,
+      "h": 26,
+      "fill": "#764BA2"
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 218,
+      "w": 64,
+      "h": 20,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "align": "center",
+          "runs": [
+            {
+              "text": "01",
+              "sizePt": 11,
+              "bold": true,
+              "color": "#FFFFFF",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 258,
+      "w": 288,
+      "h": 34,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Open by default",
+              "sizePt": 21,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 304,
+      "w": 288,
+      "h": 112,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 128,
+          "runs": [
+            {
+              "text": "No auth, no rate limit, no CORS policy. POST /query runs whatever Cypher it is handed.",
+              "sizePt": 14,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 428,
+      "w": 288,
+      "h": 52,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 126,
+          "runs": [
+            {
+              "text": "Fine on 127.0.0.1. Not fine on a public port.",
+              "sizePt": 13,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 464,
+      "y": 190,
+      "w": 352,
+      "h": 340,
+      "fill": "#F4F5FC"
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 496,
+      "y": 214,
+      "w": 64,
+      "h": 26,
+      "fill": "#764BA2"
+    },
+    {
+      "type": "text",
+      "x": 496,
+      "y": 218,
+      "w": 64,
+      "h": 20,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "align": "center",
+          "runs": [
+            {
+              "text": "02",
+              "sizePt": 11,
+              "bold": true,
+              "color": "#FFFFFF",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 496,
+      "y": 258,
+      "w": 288,
+      "h": 34,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Everything, every time",
+              "sizePt": 21,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 496,
+      "y": 304,
+      "w": 288,
+      "h": 112,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 128,
+          "runs": [
+            {
+              "text": "GET /graph returns every node and edge. One Connection is opened per query; entity_index() is rebuilt per question.",
+              "sizePt": 14,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 496,
+      "y": 428,
+      "w": 288,
+      "h": 52,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 126,
+          "runs": [
+            {
+              "text": "No pagination, no cache, no pool.",
+              "sizePt": 13,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 848,
+      "y": 190,
+      "w": 352,
+      "h": 340,
+      "fill": "#F4F5FC"
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 880,
+      "y": 214,
+      "w": 64,
+      "h": 26,
+      "fill": "#764BA2"
+    },
+    {
+      "type": "text",
+      "x": 880,
+      "y": 218,
+      "w": 64,
+      "h": 20,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "align": "center",
+          "runs": [
+            {
+              "text": "03",
+              "sizePt": 11,
+              "bold": true,
+              "color": "#FFFFFF",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 880,
+      "y": 258,
+      "w": 288,
+      "h": 34,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Unchecked writes",
+              "sizePt": 21,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 880,
+      "y": 304,
+      "w": 288,
+      "h": 112,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 128,
+          "runs": [
+            {
+              "text": "Indexes and constraints are empty. The add_* routes CREATE blindly, so one id can exist twice.",
+              "sizePt": 14,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 880,
+      "y": 428,
+      "w": 288,
+      "h": 52,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 126,
+          "runs": [
+            {
+              "text": "Coordinates are a hash; fcose does the real layout in the browser.",
+              "sizePt": 13,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 556,
+      "w": 1050,
+      "h": 44,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 128,
+          "runs": [
+            {
+              "text": "The DemoDay page is static: it never calls /relate or the add_* routes — those exist for the API story, not for the film.",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 1140,
+      "y": 676,
+      "w": 60,
+      "h": 20,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "align": "right",
+          "runs": [
+            {
+              "text": "14",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

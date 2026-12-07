@@ -1,0 +1,440 @@
+{
+  "title": "graph.rs: eight public moves",
+  "type": "content",
+  "layout": "three_column_cards",
+  "background": "#FFFFFF",
+  "elements": [
+    {
+      "type": "text",
+      "x": 80,
+      "y": 62,
+      "w": 700,
+      "h": 24,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "graph.rs   ·   778 LINES",
+              "sizePt": 13,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 90,
+      "w": 1000,
+      "h": 54,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "graph.rs: eight public moves",
+              "sizePt": 40,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 152,
+      "w": 900,
+      "h": 26,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "The only file that writes Cypher. Everything above it speaks JSON.",
+              "sizePt": 15,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 80,
+      "y": 190,
+      "w": 352,
+      "h": 310,
+      "fill": "#F4F5FC"
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 216,
+      "w": 288,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "READ",
+              "sizePt": 12,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 246,
+      "w": 288,
+      "h": 30,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "The graph as JSON",
+              "sizePt": 21,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 286,
+      "w": 288,
+      "h": 52,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "spaceAfterPt": 2,
+          "runs": [
+            {
+              "text": "health()\nget_graph_data()",
+              "sizePt": 12,
+              "color": "#764BA2",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 348,
+      "w": 288,
+      "h": 120,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 128,
+          "runs": [
+            {
+              "text": "Two MATCH queries for nodes and edges: elementId, labels, properties. Coordinates come from a hash of the id.",
+              "sizePt": 14,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 464,
+      "y": 190,
+      "w": 352,
+      "h": 310,
+      "fill": "#F4F5FC"
+    },
+    {
+      "type": "text",
+      "x": 496,
+      "y": 216,
+      "w": 288,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "QUERY",
+              "sizePt": 12,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 496,
+      "y": 246,
+      "w": 288,
+      "h": 30,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Cypher, or a question",
+              "sizePt": 21,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 496,
+      "y": 286,
+      "w": 288,
+      "h": 52,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "spaceAfterPt": 2,
+          "runs": [
+            {
+              "text": "run_query()\nrun_natural_query()",
+              "sizePt": 12,
+              "color": "#764BA2",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 496,
+      "y": 348,
+      "w": 288,
+      "h": 120,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 128,
+          "runs": [
+            {
+              "text": "Rows become “col = value” lines. The natural path also splits _id columns out into highlights[].",
+              "sizePt": 14,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 848,
+      "y": 190,
+      "w": 352,
+      "h": 310,
+      "fill": "#F4F5FC"
+    },
+    {
+      "type": "text",
+      "x": 880,
+      "y": 216,
+      "w": 288,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "WRITE",
+              "sizePt": 12,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 880,
+      "y": 246,
+      "w": 288,
+      "h": 30,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "MERGE and CREATE",
+              "sizePt": 21,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 880,
+      "y": 286,
+      "w": 288,
+      "h": 52,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "spaceAfterPt": 2,
+          "runs": [
+            {
+              "text": "relate()\nadd_employee() … add_project()",
+              "sizePt": 12,
+              "color": "#764BA2",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 880,
+      "y": 348,
+      "w": 288,
+      "h": 120,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 128,
+          "runs": [
+            {
+              "text": "Edges are merged with SET r += $props; nodes are created blindly — no duplicate check.",
+              "sizePt": 14,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 80,
+      "y": 524,
+      "w": 1120,
+      "h": 118,
+      "fill": "#EDEFFD"
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 542,
+      "w": 1056,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "SHARED PLUMBING",
+              "sizePt": 12,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 572,
+      "w": 1056,
+      "h": 26,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "open() + seed_if_empty()    run(cypher, params)    value_to_string · value_map · value_from_json    entity_index()",
+              "sizePt": 13,
+              "color": "#14172B",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 604,
+      "w": 1056,
+      "h": 24,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "The last one builds the name index that nl.rs resolves questions against, fresh on every request.",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 1140,
+      "y": 676,
+      "w": 60,
+      "h": 20,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "align": "right",
+          "runs": [
+            {
+              "text": "07",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

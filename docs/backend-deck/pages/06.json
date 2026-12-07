@@ -1,0 +1,318 @@
+{
+  "title": "One lock guards the whole graph",
+  "type": "content",
+  "layout": "hero_big_number",
+  "background": "#FFFFFF",
+  "elements": [
+    {
+      "type": "text",
+      "x": 80,
+      "y": 62,
+      "w": 700,
+      "h": 24,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "STATE",
+              "sizePt": 13,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 90,
+      "w": 900,
+      "h": 54,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "One lock guards the whole graph",
+              "sizePt": 40,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 80,
+      "y": 190,
+      "w": 400,
+      "h": 310,
+      "fill": "#F4F5FC"
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 206,
+      "w": 336,
+      "h": 190,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "1×",
+              "sizePt": 96,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 400,
+      "w": 336,
+      "h": 34,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "one Database, one Mutex",
+              "sizePt": 18,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 446,
+      "w": 336,
+      "h": 24,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Arc<Mutex<RelskillsGraph>>",
+              "sizePt": 11,
+              "color": "#764BA2",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 560,
+      "y": 196,
+      "w": 640,
+      "h": 30,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Opened once, before the server binds",
+              "sizePt": 18,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 560,
+      "y": 232,
+      "w": 600,
+      "h": 58,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 126,
+          "runs": [
+            {
+              "text": "main() opens the store from RELATE_DATABASE, seeds it when empty, and moves the handle into AppState.",
+              "sizePt": 14,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 560,
+      "y": 306,
+      "w": 640,
+      "h": 30,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "A tokio Mutex, because handlers are async",
+              "sizePt": 18,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 560,
+      "y": 342,
+      "w": 600,
+      "h": 58,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 126,
+          "runs": [
+            {
+              "text": "Handlers await this guard and may hold it across awaits — the reason it is not a std::sync::Mutex.",
+              "sizePt": 14,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 560,
+      "y": 416,
+      "w": 640,
+      "h": 30,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Every write waits its turn",
+              "sizePt": 18,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 560,
+      "y": 452,
+      "w": 600,
+      "h": 58,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 126,
+          "runs": [
+            {
+              "text": "Each call opens its own Connection, runs, and drops it. The Mutex is the only shared mutable state.",
+              "sizePt": 14,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 560,
+      "y": 540,
+      "w": 600,
+      "h": 82,
+      "fill": "#F3EEFB"
+    },
+    {
+      "type": "text",
+      "x": 584,
+      "y": 556,
+      "w": 552,
+      "h": 20,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "the trade-off",
+              "sizePt": 12,
+              "bold": true,
+              "color": "#764BA2",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 584,
+      "y": 580,
+      "w": 552,
+      "h": 28,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "One question at a time: free at demo scale, the first thing to change at team scale.",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 1140,
+      "y": 676,
+      "w": 60,
+      "h": 20,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "align": "right",
+          "runs": [
+            {
+              "text": "06",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

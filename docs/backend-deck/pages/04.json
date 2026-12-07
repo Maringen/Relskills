@@ -1,0 +1,534 @@
+{
+  "title": "One question, five steps",
+  "type": "content",
+  "layout": "timeline_horizontal",
+  "background": "#FFFFFF",
+  "elements": [
+    {
+      "type": "text",
+      "x": 80,
+      "y": 62,
+      "w": 600,
+      "h": 24,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "REQUEST PATH",
+              "sizePt": 13,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 90,
+      "w": 900,
+      "h": 54,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "One question, five steps",
+              "sizePt": 40,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 152,
+      "w": 900,
+      "h": 26,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "POST /query with “Who knows Python?” — from the socket to the answer.",
+              "sizePt": 15,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "rect",
+      "x": 80,
+      "y": 236,
+      "w": 1120,
+      "h": 2,
+      "fill": "#E2E4F1"
+    },
+    {
+      "type": "shape",
+      "shape": "ellipse",
+      "x": 80,
+      "y": 214,
+      "w": 46,
+      "h": 46,
+      "fill": "#667EEA"
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 226,
+      "w": 46,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "align": "center",
+          "runs": [
+            {
+              "text": "1",
+              "sizePt": 15,
+              "bold": true,
+              "color": "#FFFFFF",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 284,
+      "w": 194,
+      "h": 28,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Route",
+              "sizePt": 18,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 320,
+      "w": 194,
+      "h": 130,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 128,
+          "runs": [
+            {
+              "text": "axum matches POST /query and deserialises QueryRequest. An empty query is a 400.",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "ellipse",
+      "x": 310,
+      "y": 214,
+      "w": 46,
+      "h": 46,
+      "fill": "#667EEA"
+    },
+    {
+      "type": "text",
+      "x": 310,
+      "y": 226,
+      "w": 46,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "align": "center",
+          "runs": [
+            {
+              "text": "2",
+              "sizePt": 15,
+              "bold": true,
+              "color": "#FFFFFF",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 310,
+      "y": 284,
+      "w": 194,
+      "h": 28,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Lock",
+              "sizePt": 18,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 310,
+      "y": 320,
+      "w": 194,
+      "h": 130,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 128,
+          "runs": [
+            {
+              "text": "The handler awaits the graph mutex: one store, one writer at a time.",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "ellipse",
+      "x": 540,
+      "y": 214,
+      "w": 46,
+      "h": 46,
+      "fill": "#667EEA"
+    },
+    {
+      "type": "text",
+      "x": 540,
+      "y": 226,
+      "w": 46,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "align": "center",
+          "runs": [
+            {
+              "text": "3",
+              "sizePt": 15,
+              "bold": true,
+              "color": "#FFFFFF",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 540,
+      "y": 284,
+      "w": 194,
+      "h": 28,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Mode",
+              "sizePt": 18,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 540,
+      "y": 320,
+      "w": 194,
+      "h": 130,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 128,
+          "runs": [
+            {
+              "text": "“natural” or “cypher” from the body; when omitted, looks_like_cypher() decides.",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "ellipse",
+      "x": 770,
+      "y": 214,
+      "w": 46,
+      "h": 46,
+      "fill": "#764BA2"
+    },
+    {
+      "type": "text",
+      "x": 770,
+      "y": 226,
+      "w": 46,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "align": "center",
+          "runs": [
+            {
+              "text": "4",
+              "sizePt": 15,
+              "bold": true,
+              "color": "#FFFFFF",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 770,
+      "y": 284,
+      "w": 194,
+      "h": 28,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Translate",
+              "sizePt": 18,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 770,
+      "y": 320,
+      "w": 194,
+      "h": 130,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 128,
+          "runs": [
+            {
+              "text": "nl::to_cypher() reads a live entity index and returns a statement — or nothing.",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "ellipse",
+      "x": 1000,
+      "y": 214,
+      "w": 46,
+      "h": 46,
+      "fill": "#764BA2"
+    },
+    {
+      "type": "text",
+      "x": 1000,
+      "y": 226,
+      "w": 46,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "align": "center",
+          "runs": [
+            {
+              "text": "5",
+              "sizePt": 15,
+              "bold": true,
+              "color": "#FFFFFF",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 1000,
+      "y": 284,
+      "w": 200,
+      "h": 28,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Run",
+              "sizePt": 18,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 1000,
+      "y": 320,
+      "w": 200,
+      "h": 130,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 128,
+          "runs": [
+            {
+              "text": "Relate returns rows; ids become highlights[], the rest becomes text lines and JSON.",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 80,
+      "y": 486,
+      "w": 1120,
+      "h": 126,
+      "fill": "#0F1424"
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 506,
+      "w": 1060,
+      "h": 24,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "the round trip",
+              "sizePt": 11,
+              "color": "#8B93B0",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 536,
+      "w": 1060,
+      "h": 30,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "POST /query   {\"query\": \"Who knows Python?\", \"lang\": \"en\"}",
+              "sizePt": 14,
+              "color": "#E7EAF6",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 570,
+      "w": 1060,
+      "h": 30,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "200 OK       {\"result\": \"employee = John Smith | …\", \"highlights\": [\"4:…\", \"6:…\"]}",
+              "sizePt": 14,
+              "color": "#B9A6FF",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 1140,
+      "y": 676,
+      "w": 60,
+      "h": 20,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "align": "right",
+          "runs": [
+            {
+              "text": "04",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
