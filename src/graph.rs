@@ -234,14 +234,37 @@ impl RelskillsGraph {
     // ------------------------------------------------------------------
     pub fn run_natural_query(&mut self, input: &str, lang: &str) -> Result<JsonValue, Error> {
         let entities = self.entity_index()?;
-        let Some(cypher) = crate::nl::to_cypher(input, &entities) else {
-            return Ok(json!({
-                "result": crate::nl::help_text(lang),
-                "highlights": [],
-            }));
+        let (cypher, params) = match crate::nl::translate(input, &entities) {
+            crate::nl::Translation::Query(query) => (query.cypher, query.params),
+            crate::nl::Translation::Clarify(clarification) => {
+                return Ok(json!({
+                    "result": crate::nl::clarification_text(&clarification, lang),
+                    "highlights": [],
+                }));
+            }
+            crate::nl::Translation::Help => {
+                return Ok(json!({
+                    "result": crate::nl::help_text(lang),
+                    "highlights": [],
+                }));
+            }
+        };
+        if std::env::var("RELSKILLS_DEBUG_NL").is_ok() {
+            eprintln!("nl: {input:?} -> {cypher} params={params:?}");
+        }
+
+        let params = if params.is_empty() {
+            None
+        } else {
+            Some(
+                params
+                    .into_iter()
+                    .map(|(key, value)| (key, Value::String(value.into())))
+                    .collect(),
+            )
         };
 
-        let result = self.run(&cypher, None)?;
+        let result = self.run(&cypher, params)?;
         let columns = &result.header.columns;
 
         let mut lines: Vec<String> = Vec::new();

@@ -63,7 +63,9 @@ environment variable (default: `./relskills.rl`).
 
 When the store is empty, the demo graph shown by the dashboard is merged into
 it on startup so the Query Chat has data to answer questions about. Set
-`RELSKILLS_SEED=0` to start with an empty store instead.
+`RELSKILLS_SEED=0` to start with an empty store instead. Set
+`RELSKILLS_DEBUG_NL=1` to log the Cypher statement and bound parameters each
+natural-language question compiles to — handy when an answer looks wrong.
 
 The API / dashboard is served at <http://127.0.0.1:5000>.
 
@@ -147,13 +149,34 @@ instead of an error when it cannot understand the question.
 
 `mode` is optional: when omitted, the query is treated as Cypher if it starts
 with a Cypher keyword (`MATCH`, `RETURN`, `CREATE`, …), otherwise as a natural
-question. In `natural` mode the server translates common questions in
-**English, French, Italian and German** — such as *"who knows Python?"*,
-*"Qui connaît Python ?"*, *"Chi conosce Python?"* or *"Wer kennt Python?"* —
-into Cypher, resolving skill/department/position/project/employee names from
-the live graph. Unrecognized questions return a localized help message rather
-than an error. The dashboard's **NL / Cypher** toggle sends the matching mode
-and the selected UI language.
+question. In `natural` mode the server parses the question into an intent plus
+resolved entity slots and renders it as a parameterised Cypher query. It
+understands **English, French, Italian and German**, for example:
+
+| Question | Answer |
+| --- | --- |
+| *"Who knows Python?"* / *"Qui connaît Python ?"* | employees with that skill |
+| *"How many employees in Engineering?"* | count scoped to the department |
+| *"What skills does John Smith have?"* | that employee's skills |
+| *"Which department does John Smith work in?"* | that employee's department |
+| *"Who is John Smith's manager?"* | the manager |
+| *"Who reports to John Smith?"* | direct reports |
+| *"Who works as CTO?"* | employees in a position |
+| *"How many engineers are there?"* | count by role synonym |
+
+Skills, departments, positions, projects and employees are resolved against
+the live graph with accent folding, initials (`HR` → `Human Resources`) and a
+one-edit typo fallback. Values are bound as query parameters, never spliced
+into the Cypher text.
+
+Two guardrails keep the chat from answering a different question than the one
+asked. A filter the graph cannot express (hired in 2024, salary, office,
+degree) returns a localized "I can't filter by … yet" message instead of a
+confident total. A question naming several entities where one is required asks
+the user to pick one instead of silently answering about the first. Anything
+else that cannot be parsed returns a localized help message rather than an
+error. The dashboard's **NL / Cypher** toggle sends the matching mode and the
+selected UI language.
 
 ### Example: relate an employee to a skill
 
