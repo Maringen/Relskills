@@ -3,8 +3,8 @@ mod nl;
 
 use axum::{
     body::Body,
-    extract::{Json, State},
-    http::StatusCode,
+    extract::{Json, Path as AxumPath, State},
+    http::{header, StatusCode},
     response::{Html, IntoResponse, Response},
     routing::{get, post},
     Router,
@@ -133,9 +133,52 @@ async fn serve_org() -> Result<Html<String>, AppError> {
     read_static("graph-view-org.html").await
 }
 
+/// vis-network view with search, filters, node details and the query chat.
+async fn serve_network() -> Result<Html<String>, AppError> {
+    read_static("graph-view-network.html").await
+}
+
 /// Product demo generated with Demoday, served from the same static assets.
 async fn serve_demo() -> Result<Html<String>, AppError> {
     read_static("demos/demoday.html").await
+}
+
+/// Vendored browser libraries (cytoscape, vis-network, …) from `static/vendor`,
+/// so the dashboard has no CDN dependency.
+async fn serve_vendor(AxumPath(relative): AxumPath<String>) -> Result<Response, AppError> {
+    let not_found = || AppError {
+        status: StatusCode::NOT_FOUND,
+        message: "asset not found".to_string(),
+    };
+
+    // Only plain file names below static/vendor are allowed: no "..", no
+    // absolute paths, no nested directories.
+    let requested = std::path::Path::new(&relative);
+    let safe = requested
+        .components()
+        .all(|component| matches!(component, std::path::Component::Normal(_)))
+        && requested
+            .extension()
+            .and_then(|extension| extension.to_str())
+            == Some("js");
+    if !safe {
+        return Err(not_found());
+    }
+
+    let path = std::path::Path::new(&static_dir())
+        .join("vendor")
+        .join(requested);
+    let body = tokio::fs::read_to_string(&path)
+        .await
+        .map_err(|_| not_found())?;
+    Ok((
+        [(
+            header::CONTENT_TYPE,
+            "application/javascript; charset=utf-8",
+        )],
+        body,
+    )
+        .into_response())
 }
 
 async fn health(State(state): State<AppState>) -> Result<Json<JsonValue>, AppError> {
@@ -327,7 +370,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let app = Router::new()
         .route("/", get(serve_static))
         .route("/org", get(serve_org))
+        .route("/network", get(serve_network))
         .route("/demos/demoday.html", get(serve_demo))
+        .route("/vendor/{*path}", get(serve_vendor))
         .route("/health", get(health))
         .route("/graph", get(get_graph))
         .route("/query", post(run_query))

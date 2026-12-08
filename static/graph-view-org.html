@@ -227,6 +227,7 @@
                 <button data-lang="de">DE</button>
             </div>
             <a href="/" class="nav-link" data-i18n="graphView">Graph view</a>
+            <a href="/network" class="nav-link" data-i18n="networkView">Network view</a>
         </div>
     </div>
 
@@ -265,6 +266,7 @@
             en: {
                 title: 'Org Chart', search: '🔍 Search people, positions or skills...',
                 graphView: 'Graph view', loading: 'Loading org chart…',
+                networkView: 'Network view',
                 all: 'All', employees: 'Employees', departments: 'Departments',
                 managers: 'Managers', skills: 'Skills', projects: 'Projects',
                 reportingLines: 'Reporting lines', teamMembers: 'Team members',
@@ -278,6 +280,7 @@
             fr: {
                 title: 'Organigramme', search: '🔍 Rechercher une personne, un poste ou une compétence...',
                 graphView: 'Vue graphe', loading: 'Chargement de l\'organigramme…',
+                networkView: 'Vue réseau',
                 all: 'Tous', employees: 'Employés', departments: 'Départements',
                 managers: 'Managers', skills: 'Compétences', projects: 'Projets',
                 reportingLines: 'Lignes hiérarchiques', teamMembers: 'Membres de l\'équipe',
@@ -291,6 +294,7 @@
             it: {
                 title: 'Organigramma', search: '🔍 Cerca persona, posizione o competenza...',
                 graphView: 'Vista grafo', loading: 'Caricamento organigramma…',
+                networkView: 'Vista rete',
                 all: 'Tutti', employees: 'Dipendenti', departments: 'Dipartimenti',
                 managers: 'Manager', skills: 'Competenze', projects: 'Progetti',
                 reportingLines: 'Linee gerarchiche', teamMembers: 'Membri del team',
@@ -304,6 +308,7 @@
             de: {
                 title: 'Organigramm', search: '🔍 Person, Position oder Fähigkeit suchen...',
                 graphView: 'Graphansicht', loading: 'Organigramm wird geladen…',
+                networkView: 'Netzwerkansicht',
                 all: 'Alle', employees: 'Mitarbeiter', departments: 'Abteilungen',
                 managers: 'Führungskräfte', skills: 'Fähigkeiten', projects: 'Projekte',
                 reportingLines: 'Berichtslinien', teamMembers: 'Teammitglieder',
@@ -315,7 +320,13 @@
                 noDepartment: 'Ohne Abteilung'
             }
         };
-        let lang = 'en';
+        const LANGUAGES = ['en', 'fr', 'it', 'de'];
+        // All views share one language choice.
+        function storedLang() {
+            const saved = localStorage.getItem('language');
+            return LANGUAGES.includes(saved) ? saved : 'en';
+        }
+        let lang = storedLang();
         const t = key => (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
 
         function applyI18n() {
@@ -326,6 +337,9 @@
                 node.placeholder = t(node.dataset.i18nPlaceholder);
             });
             document.documentElement.lang = lang;
+            document.querySelectorAll('#lang-selector button').forEach(button => {
+                button.classList.toggle('active', button.dataset.lang === lang);
+            });
         }
 
         // ------------------------------------------------------------------
@@ -738,6 +752,7 @@
         document.querySelectorAll('#lang-selector button').forEach(button => {
             button.onclick = () => {
                 lang = button.dataset.lang;
+                localStorage.setItem('language', lang);
                 document.querySelectorAll('#lang-selector button').forEach(other => {
                     other.classList.toggle('active', other === button);
                 });

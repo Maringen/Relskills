@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relskills - Network View</title>
+    <script src="/vendor/vis-network.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #fafafa; color: #333;
+            height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+        }
+
+        /* ---------- header ---------- */
+        #header {
+            background: white; padding: 12px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 20px; z-index: 30;
+        }
+        #header h1 { font-size: 22px; white-space: nowrap; }
+        #header-search { flex: 1; display: flex; justify-content: center; align-items: center; gap: 10px; }
+        #search {
+            width: min(340px, 100%); padding: 8px 12px; border: 1px solid #ddd;
+            border-radius: 4px; font-size: 14px; outline: none; transition: border-color .2s;
+        }
+        #search:focus { border-color: #667eea; }
+        #search-count { color: #888; font-size: 13px; white-space: nowrap; min-width: 70px; }
+        .header-right { display: flex; align-items: center; gap: 16px; }
+        #lang-selector { display: flex; gap: 4px; background: #f0f0f0; border-radius: 6px; padding: 3px; }
+        #lang-selector button {
+            border: none; background: transparent; padding: 4px 8px; border-radius: 4px;
+            cursor: pointer; font-size: 12px; color: #666;
+        }
+        #lang-selector button.active { background: white; color: #667eea; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+        .nav-link { color: #667eea; text-decoration: none; font-size: 14px; margin-left: 14px; }
+        .nav-link:hover { text-decoration: underline; }
+
+        /* ---------- network canvas ---------- */
+        #network { flex: 1; position: relative; min-height: 0; background: #fafafa; }
+        #network-error {
+            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+            color: #c62828; font-size: 14px; text-align: center; padding: 20px;
+        }
+
+        /* ---------- floating panels ---------- */
+        .panel {
+            position: fixed; background: white; border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15); z-index: 20; overflow: hidden;
+        }
+        .panel-head {
+            display: flex; align-items: center; gap: 8px;
+            padding: 10px 14px; cursor: pointer; user-select: none;
+        }
+        .panel-head h3 { font-size: 13px; font-weight: 600; }
+        .panel-head .chevron { margin-left: auto; color: #bbb; transition: transform .2s; font-size: 11px; }
+        .panel.collapsed .panel-body { display: none; }
+        .panel.collapsed .chevron { transform: rotate(-90deg); }
+
+        /* toolbar */
+        #toolbar {
+            left: 20px; top: 76px; display: flex; gap: 6px; padding: 8px;
+            flex-wrap: wrap; max-width: calc(100vw - 40px);
+        }
+        #toolbar button {
+            border: 1px solid #e0e0ea; background: white; color: #555;
+            padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer;
+            transition: all .15s; white-space: nowrap;
+        }
+        #toolbar button:hover { border-color: #667eea; color: #667eea; }
+        #toolbar button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: transparent; color: white;
+        }
+
+        /* filters */
+        #filter-panel { left: 20px; top: 132px; width: 250px; max-height: calc(100vh - 172px); overflow-y: auto; }
+        #filter-body { padding: 0 14px 14px; }
+        .type-filter {
+            display: flex; align-items: center; gap: 8px; padding: 5px 0;
+            font-size: 13px; cursor: pointer;
+        }
+        .type-filter input { accent-color: #667eea; cursor: pointer; }
+        .swatch { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 10px; }
+        .type-filter .count { margin-left: auto; color: #aaa; font-size: 11px; }
+        .jump-label { display: block; margin: 14px 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #999; }
+        #jump-select {
+            width: 100%; padding: 6px 8px; border: 1px solid #ddd; border-radius: 6px;
+            font-size: 12px; background: white; color: #333; outline: none;
+        }
+        .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #555; margin-top: 12px; cursor: pointer; }
+        .checkbox-row input { accent-color: #667eea; }
+        .small-btn {
+            margin-top: 12px; width: 100%; padding: 6px 10px; border: 1px solid #ddd;
+            background: white; border-radius: 6px; font-size: 12px; color: #555; cursor: pointer;
+        }
+        .small-btn:hover { border-color: #667eea; color: #667eea; }
+
+        /* legend */
+        #legend { left: 20px; bottom: 20px; padding: 10px 14px; }
+        #legend h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #999; margin-bottom: 8px; }
+        .legend-row { display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 2px 0; }
+        .legend-row .count { margin-left: auto; color: #aaa; font-size: 11px; }
+
+        /* details */
+        #detail-panel { right: 20px; top: 90px; width: 300px; max-height: calc(100vh - 540px); min-height: 120px; display: flex; flex-direction: column; }
+        #detail-panel.hidden { display: none; }
+        #detail-close { margin-left: auto; border: none; background: #f0f0f0; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; color: #666; }
+        #detail-body { padding: 0 14px 14px; overflow-y: auto; font-size: 13px; }
+        .detail-name { font-weight: 600; font-size: 15px; margin-bottom: 2px; }
+        .detail-type { font-size: 11px; color: #999; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
+        .rel-group { margin-top: 10px; }
+        .rel-group h4 { font-size: 10px; color: #999; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+        .rel-chip {
+            display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px;
+            background: #f0f0f8; color: #555; margin: 0 4px 4px 0; cursor: pointer;
+        }
+        .rel-chip:hover { background: #e2e2f5; color: #667eea; }
+        .muted { color: #aaa; font-size: 12px; }
+
+        /* chat */
+        #chat-panel { right: 20px; bottom: 20px; width: 330px; height: 420px; display: flex; flex-direction: column; }
+        #chat-panel.collapsed { height: 44px; }
+        #chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;
+            padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
+            border-radius: 12px 12px 0 0; cursor: pointer; user-select: none;
+        }
+        #chat-header h3 { font-size: 13px; font-weight: 600; }
+        #chat-controls { display: flex; gap: 8px; align-items: center; }
+        #chat-mode-toggle { display: flex; gap: 2px; background: rgba(255,255,255,.12); border-radius: 4px; padding: 2px; }
+        #chat-mode-toggle button {
+            border: none; background: transparent; color: rgba(255,255,255,.7);
+            padding: 2px 8px; border-radius: 3px; font-size: 10px; font-weight: 600; cursor: pointer;
+        }
+        #chat-mode-toggle button.active { background: rgba(255,255,255,.3); color: white; }
+        #chat-toggle { background: none; border: none; color: white; font-size: 15px; cursor: pointer; padding: 2px 6px; }
+        #chat-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        #chat-panel.collapsed #chat-content { display: none; }
+        #chat-history { flex: 1; padding: 12px; overflow-y: auto; font-size: 12px; line-height: 1.4; }
+        #chat-history .empty-state { color: #aaa; font-style: italic; }
+        .chat-message { margin-bottom: 10px; padding: 7px 11px; border-radius: 8px; max-width: 92%; white-space: pre-wrap; }
+        .chat-user { background: #667eea; color: white; margin-left: auto; }
+        .chat-assistant { background: #f0f0f0; color: #333; }
+        .chat-assistant.error { background: #fdecea; color: #c62828; }
+        .query-mode { font-size: 9px; opacity: .7; margin-bottom: 3px; font-weight: 600; text-transform: uppercase; }
+        .chat-loading { display: none; text-align: center; color: #667eea; font-style: italic; padding: 6px; font-size: 11px; }
+        .chat-loading.active { display: block; }
+        #chat-input-container { padding: 10px; border-top: 1px solid #eee; display: flex; gap: 8px; align-items: flex-end; }
+        #chat-input {
+            flex: 1; padding: 7px 10px; border: 2px solid #ddd; border-radius: 6px;
+            font-size: 12px; resize: none; min-height: 38px; max-height: 90px; font-family: inherit; outline: none;
+        }
+        #chat-input:focus { border-color: #667eea; }
+        #chat-send {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;
+            padding: 7px 14px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;
+        }
+        #chat-send:disabled { opacity: .5; cursor: not-allowed; }
+
+        @media (max-width: 760px) {
+            #header { flex-wrap: wrap; padding: 10px 16px; }
+            #header h1 { font-size: 17px; }
+            #filter-panel { display: none; }
+            #legend { display: none; }
+            #detail-panel { display: none; }
+            #chat-panel { left: 12px; right: 12px; width: auto; }
+        }
+    </style>
+</head>
+<body>
+    <div id="header">
+        <h1><span data-i18n="title">Network View</span></h1>
+        <div id="header-search">
+            <input type="text" id="search" data-i18n-placeholder="search" placeholder="🔍 Search nodes...">
+            <span id="search-count"></span>
+        </div>
+        <div class="header-right">
+            <div id="lang-selector">
+                <button data-lang="en" class="active">EN</button>
+                <button data-lang="fr">FR</button>
+                <button data-lang="it">IT</button>
+                <button data-lang="de">DE</button>
+            </div>
+            <nav>
+                <a href="/" class="nav-link" data-i18n="graphView">Graph view</a>
+                <a href="/org" class="nav-link" data-i18n="orgChart">Org chart</a>
+            </nav>
+        </div>
+    </div>
+
+    <div id="network"></div>
+
+    <div id="toolbar" class="panel">
+        <button id="btn-fit" data-i18n="fitView">Fit view</button>
+        <button id="btn-physics" data-i18n="physics">Physics</button>
+        <button id="btn-zoom-in" data-i18n="zoomIn">Zoom +</button>
+        <button id="btn-zoom-out" data-i18n="zoomOut">Zoom −</button>
+        <button id="btn-labels" data-i18n="labels">Labels</button>
+    </div>
+
+    <aside id="filter-panel" class="panel">
+        <div class="panel-head" onclick="togglePanel('filter-panel')">
+            <h3 data-i18n="filters">Filters</h3><span class="chevron">▾</span>
+        </div>
+        <div id="filter-body" class="panel-body">
+            <div id="type-filters"></div>
+            <label class="jump-label" for="jump-select" data-i18n="jumpTo">Jump to</label>
+            <select id="jump-select"></select>
+            <label class="checkbox-row"><input type="checkbox" id="edge-labels"> <span data-i18n="edgeLabels">Show relationship labels</span></label>
+            <button id="reset-filters" class="small-btn" data-i18n="reset">Reset filters</button>
+        </div>
+    </aside>
+
+    <div id="legend" class="panel">
+        <h3 data-i18n="legend">Legend</h3>
+        <div id="legend-rows"></div>
+    </div>
+
+    <aside id="detail-panel" class="panel hidden">
+        <div class="panel-head">
+            <h3 data-i18n="details">Details</h3>
+            <button id="detail-close" aria-label="Close">✕</button>
+        </div>
+        <div id="detail-body"></div>
+    </aside>
+
+    <aside id="chat-panel" class="panel">
+        <div id="chat-header" onclick="toggleChat()">
+            <h3 data-i18n="queryChat">Query Chat</h3>
+            <div id="chat-controls" onclick="event.stopPropagation()">
+                <div id="chat-mode-toggle">
+                    <button id="mode-natural" class="active" data-mode="natural">NL</button>
+                    <button id="mode-cypher" data-mode="cypher">Cypher</button>
+                </div>
+                <button id="chat-toggle" aria-label="Toggle">−</button>
+            </div>
+        </div>
+        <div id="chat-content">
+            <div id="chat-history">
+                <div class="empty-state" data-i18n="chatEmpty">Ask about employees, skills, departments…</div>
+            </div>
+            <div class="chat-loading" id="chat-loading" data-i18n="thinking">Thinking…</div>
+            <div id="chat-input-container">
+                <textarea id="chat-input" rows="2" data-i18n-placeholder="chatPlaceholder" placeholder="Type your query here…"></textarea>
+                <button id="chat-send" data-i18n="send">Send</button>
+            </div>
+        </div>
+    </aside>
+
+    <script>
+        // ------------------------------------------------------------------
+        // i18n
+        // ------------------------------------------------------------------
+        const I18N = {
+            en: {
+                fitView: 'Fit view', physics: 'Physics', zoomIn: 'Zoom +', zoomOut: 'Zoom −', labels: 'Labels',
+                title: 'Network View', search: '🔍 Search nodes...', graphView: 'Graph view',
+                orgChart: 'Org chart', filters: 'Filters', jumpTo: 'Jump to',
+                edgeLabels: 'Show relationship labels', reset: 'Reset filters', legend: 'Legend',
+                details: 'Details', queryChat: 'Query Chat',
+                chatEmpty: 'Ask about employees, skills, departments…',
+                chatPlaceholder: 'Type your query here…', thinking: 'Thinking…', send: 'Send',
+                employees: 'Employees', departments: 'Departments', positions: 'Positions',
+                projects: 'Projects', skills: 'Skills', nodes: 'Nodes', matches: 'matches',
+                noMatches: 'no matches', noRelationships: 'No relationships',
+                loadError: 'Could not load the graph', libError: 'The graph library could not be loaded (vis-network).'
+            },
+            fr: {
+                fitView: 'Ajuster vue', physics: 'Physique', zoomIn: 'Zoom +', zoomOut: 'Zoom −', labels: 'Libellés',
+                title: 'Vue réseau', search: '🔍 Rechercher des nœuds...', graphView: 'Vue graphe',
+                orgChart: 'Organigramme', filters: 'Filtres', jumpTo: 'Aller à',
+                edgeLabels: 'Afficher les libellés des relations', reset: 'Réinitialiser', legend: 'Légende',
+                details: 'Détails', queryChat: 'Requête Chat',
+                chatEmpty: 'Posez une question sur les employés, compétences, départements…',
+                chatPlaceholder: 'Saisissez votre requête…', thinking: 'Réflexion…', send: 'Envoyer',
+                employees: 'Employés', departments: 'Départements', positions: 'Postes',
+                projects: 'Projets', skills: 'Compétences', nodes: 'Nœuds', matches: 'résultats',
+                noMatches: 'aucun résultat', noRelationships: 'Aucune relation',
+                loadError: 'Impossible de charger le graphe', libError: 'La bibliothèque de graphe (vis-network) n\'a pas pu être chargée.'
+            },
+            it: {
+                fitView: 'Adatta vista', physics: 'Fisica', zoomIn: 'Zoom +', zoomOut: 'Zoom −', labels: 'Etichette',
+                title: 'Vista rete', search: '🔍 Cerca nodi...', graphView: 'Vista grafo',
+                orgChart: 'Organigramma', filters: 'Filtri', jumpTo: 'Vai a',
+                edgeLabels: 'Mostra le etichette delle relazioni', reset: 'Ripristina', legend: 'Legenda',
+                details: 'Dettagli', queryChat: 'Query Chat',
+                chatEmpty: 'Chiedi di dipendenti, competenze, dipartimenti…',
+                chatPlaceholder: 'Scrivi la tua query…', thinking: 'Elaborazione…', send: 'Invia',
+                employees: 'Dipendenti', departments: 'Dipartimenti', positions: 'Posizioni',
+                projects: 'Progetti', skills: 'Competenze', nodes: 'Nodi', matches: 'risultati',
+                noMatches: 'nessun risultato', noRelationships: 'Nessuna relazione',
+                loadError: 'Impossibile caricare il grafo', libError: 'Impossibile caricare la libreria del grafo (vis-network).'
+            },
+            de: {
+                fitView: 'Ansicht anpassen', physics: 'Physik', zoomIn: 'Zoom +', zoomOut: 'Zoom −', labels: 'Labels',
+                title: 'Netzwerkansicht', search: '🔍 Knoten suchen...', graphView: 'Graphansicht',
+                orgChart: 'Organigramm', filters: 'Filter', jumpTo: 'Springe zu',
+                edgeLabels: 'Beziehungslabels anzeigen', reset: 'Filter zurücksetzen', legend: 'Legende',
+                details: 'Details', queryChat: 'Query Chat',
+                chatEmpty: 'Fragen Sie nach Mitarbeitern, Fähigkeiten, Abteilungen…',
+                chatPlaceholder: 'Abfrage eingeben…', thinking: 'Denke nach…', send: 'Senden',
+                employees: 'Mitarbeiter', departments: 'Abteilungen', positions: 'Positionen',
+                projects: 'Projekte', skills: 'Fähigkeiten', nodes: 'Knoten', matches: 'Treffer',
+                noMatches: 'keine Treffer', noRelationships: 'Keine Beziehungen',
+                loadError: 'Der Graph konnte nicht geladen werden', libError: 'Die Graph-Bibliothek (vis-network) konnte nicht geladen werden.'
+            }
+        };
+        const LANGUAGES = ['en', 'fr', 'it', 'de'];
+        // All views share one language choice.
+        function storedLang() {
+            const saved = localStorage.getItem('language');
+            return LANGUAGES.includes(saved) ? saved : 'en';
+        }
+        const t = key => (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+
+        // ------------------------------------------------------------------
+        // State and helpers
+        // ------------------------------------------------------------------
+        const COLORS = {
+            Employee: '#42a5f5', Department: '#4caf50', Position: '#ff9800',
+            Project: '#9c27b0', Skill: '#f44336'
+        };
+        const SHAPES = {
+            Employee: 'dot', Department: 'hexagon', Position: 'box',
+            Project: 'triangle', Skill: 'square'
+        };
+        const ORDER = ['Employee', 'Department', 'Position', 'Project', 'Skill'];
+        const FALLBACK_COLOR = '#9e9e9e';
+
+        const state = {
+            nodes: [], edges: [], byId: new Map(), counts: {},
+            lang: storedLang(), search: '', showEdgeLabels: false,
+            hiddenTypes: new Set(), selected: null
+        };
+        let nodesDS = null;
+        let edgesDS = null;
+        let network = null;
+        let chatMode = 'natural';
+        let physicsEnabled = false;
+        let physicsTouched = false;
+
+        const typeOf = node => (node.labels && node.labels[0]) || 'Node';
+        const colorOf = type => COLORS[type] || FALLBACK_COLOR;
+        function fold(text) {
+            return (text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        }
+        function el(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined && text !== null) node.textContent = text;
+            return node;
+        }
+
+        // ------------------------------------------------------------------
+        // Load and build the vis network
+        // ------------------------------------------------------------------
+        async function load() {
+            try {
+                const response = await fetch('/graph');
+                if (!response.ok) throw new Error(`/graph returned ${response.status}`);
+                const data = await response.json();
+                state.nodes = data.nodes || [];
+                state.edges = data.edges || [];
+                state.byId = new Map(state.nodes.map(node => [node.id, node]));
+                state.counts = {};
+                for (const node of state.nodes) {
+                    const type = typeOf(node);
+                    state.counts[type] = (state.counts[type] || 0) + 1;
+                }
+                if (typeof vis === 'undefined') {
+                    showNetworkError(t('libError'));
+                    return;
+                }
+                initNetwork();
+                renderTypeFilters();
+                renderLegend();
+                renderJumpOptions();
+                applyI18n();
+            } catch (error) {
+                showNetworkError(`${t('loadError')}: ${error.message}`);
+            }
+        }
+
+        function showNetworkError(message) {
+            const container = document.getElementById('network');
+            container.innerHTML = '';
+            const box = el('div', null, message);
+            box.id = 'network-error';
+            container.appendChild(box);
+        }
+
+        function visNode(node) {
+            const type = typeOf(node);
+            const background = colorOf(type);
+            return {
+                id: node.id,
+                label: node.label,
+                group: type,
+                shape: SHAPES[type] || 'dot',
+                size: type === 'Employee' ? 14 : 18,
+                color: {
+                    background, border: '#ffffff',
+                    highlight: { background: '#ffd54f', border: '#333333' },
+                    hover: { background: '#ffd54f', border: '#333333' }
+                },
+                font: { color: '#333333', size: 12 },
+                title: `${node.label} (${type})`
+            };
+        }
+
+        // vis-network ignores a falsy `label` update (the text stays on the
+        // canvas), so labels are hidden through the font instead.
+        function edgeLabelFont(visible) {
+            return {
+                size: visible ? 9 : 0,
+                color: visible ? '#999999' : 'transparent',
+                strokeWidth: 0,
+                align: 'middle'
+            };
+        }
+
+        function updateEdgeLabels() {
+            edgesDS.update(state.edges.map(edge => ({
+                id: edge.id, font: edgeLabelFont(state.showEdgeLabels)
+            })));
+            document.getElementById('btn-labels').classList.toggle('active', state.showEdgeLabels);
+        }
+
+        function visEdge(edge) {
+            return {
+                id: edge.id,
+                from: edge.source,
+                to: edge.target,
+                label: edge.label,
+                arrows: { to: { enabled: true, scaleFactor: 0.5 } },
+                color: { color: '#d8d8ea', highlight: '#667eea', hover: '#667eea' },
+                font: edgeLabelFont(state.showEdgeLabels),
+                width: 1,
+                title: edge.label
+            };
+        }
+
+        function initNetwork() {
+            nodesDS = new vis.DataSet(state.nodes.map(visNode));
+            edgesDS = new vis.DataSet(state.edges.map(visEdge));
+
+            const options = {
+                nodes: { borderWidth: 2 },
+                edges: { smooth: { type: 'continuous' }, selectionWidth: 1.5 },
+                physics: {
+                    stabilization: { iterations: 250, fit: true },
+                    barnesHut: {
+                        gravitationalConstant: -9000, centralGravity: 0.25,
+                        springLength: 130, springConstant: 0.035, damping: 0.45,
+                        avoidOverlap: 0.15
+                    }
+                },
+                interaction: { hover: true, tooltipDelay: 250, multiselect: true, navigationButtons: false }
+            };
+
+            network = new vis.Network(
+                document.getElementById('network'),
+                { nodes: nodesDS, edges: edgesDS },
+                options
+            );
+            // Freeze the layout once it settles so filtering and selecting never
+            // makes the whole graph jump around.
+            network.once('stabilizationIterationsDone', () => {
+                // Freeze the settled layout, unless the user already chose.
+                if (physicsTouched) return;
+                network.setOptions({ physics: false });
+                physicsEnabled = false;
+                document.getElementById('btn-physics').classList.remove('active');
+            });
+            network.on('click', params => {
+                if (params.nodes.length) showDetails(params.nodes[0]);
+                else hideDetails();
+            });
+        }
+
+        // ------------------------------------------------------------------
+        // Panels: filters, legend, jump list
+        // ------------------------------------------------------------------
+        function togglePanel(id) {
+            document.getElementById(id).classList.toggle('collapsed');
+        }
+        function toggleChat() {
+            const panel = document.getElementById('chat-panel');
+            panel.classList.toggle('collapsed');
+            document.getElementById('chat-toggle').textContent =
+                panel.classList.contains('collapsed') ? '+' : '−';
+        }
+
+        const TYPE_KEYS = {
+            Employee: 'employees', Department: 'departments', Position: 'positions',
+            Project: 'projects', Skill: 'skills'
+        };
+        function typeLabel(type) {
+            return TYPE_KEYS[type] ? t(TYPE_KEYS[type]) : type;
+        }
+
+        function renderTypeFilters() {
+            const container = document.getElementById('type-filters');
+            container.innerHTML = '';
+            for (const type of ORDER) {
+                if (!state.counts[type]) continue;
+                const row = el('label', 'type-filter');
+                const box = el('input');
+                box.type = 'checkbox';
+                box.checked = !state.hiddenTypes.has(type);
+                box.onchange = () => {
+                    if (box.checked) state.hiddenTypes.delete(type);
+                    else state.hiddenTypes.add(type);
+                    nodesDS.update(state.nodes.filter(n => typeOf(n) === type)
+                        .map(n => ({ id: n.id, hidden: !box.checked })));
+                };
+                const swatch = el('span', 'swatch');
+                swatch.style.background = colorOf(type);
+                row.append(box, swatch, el('span', null, typeLabel(type)),
+                    el('span', 'count', String(state.counts[type])));
+                container.appendChild(row);
+            }
+        }
+
+        function renderLegend() {
+            const rows = document.getElementById('legend-rows');
+            rows.innerHTML = '';
+            for (const type of ORDER) {
+                if (!state.counts[type]) continue;
+                const row = el('div', 'legend-row');
+                const swatch = el('span', 'swatch');
+                swatch.style.background = colorOf(type);
+                row.append(swatch, el('span', null, typeLabel(type)),
+                    el('span', 'count', String(state.counts[type])));
+                rows.appendChild(row);
+            }
+        }
+
+        function renderJumpOptions() {
+            const select = document.getElementById('jump-select');
+            const previous = select.value;
+            select.innerHTML = '';
+            select.appendChild(el('option', null, '…'));
+            select.options[0].value = '';
+            for (const type of ORDER) {
+                const group = document.createElement('optgroup');
+                group.label = typeLabel(type);
+                const members = state.nodes.filter(n => typeOf(n) === type)
+                    .sort((a, b) => a.label.localeCompare(b.label));
+                for (const node of members) {
+                    const option = el('option', null, node.label);
+                    option.value = node.id;
+                    group.appendChild(option);
+                }
+                select.appendChild(group);
+            }
+            select.value = previous;
+            select.onchange = () => {
+                if (select.value) focusNode(select.value);
+            };
+        }
+
+        // ------------------------------------------------------------------
+        // Search and highlighting
+        // ------------------------------------------------------------------
+        function applySearch() {
+            const needle = fold(state.search.trim());
+            const matches = needle
+                ? state.nodes.filter(node => fold(node.label).includes(needle)).map(node => node.id)
+                : null;
+            paintNodes(matches);
+
+            const counter = document.getElementById('search-count');
+            if (!needle) counter.textContent = '';
+            else if (matches.length) {
+                counter.textContent = matches.length === 1 && state.lang === 'en'
+                    ? '1 match'
+                    : `${matches.length} ${t('matches')}`;
+            }
+            else counter.textContent = t('noMatches');
+            return matches;
+        }
+
+        function paintNodes(matches) {
+            const ids = matches ? new Set(matches) : null;
+            const updates = state.nodes.map(node => {
+                const base = colorOf(typeOf(node));
+                if (!ids) {
+                    return {
+                        id: node.id,
+                        color: { background: base, border: '#ffffff',
+                                 highlight: { background: '#ffd54f', border: '#333333' },
+                                 hover: { background: '#ffd54f', border: '#333333' } },
+                        font: { color: '#333333', size: 12 }
+                    };
+                }
+                if (ids.has(node.id)) {
+                    return {
+                        id: node.id,
+                        color: { background: '#ffd54f', border: '#333333',
+                                 highlight: { background: '#ffd54f', border: '#333333' },
+                                 hover: { background: '#ffd54f', border: '#333333' } },
+                        font: { color: '#222222', size: 13 }
+                    };
+                }
+                return {
+                    id: node.id,
+                    color: { background: '#ececf2', border: '#ececf2',
+                             highlight: { background: '#ececf2', border: '#ececf2' },
+                             hover: { background: '#ececf2', border: '#ececf2' } },
+                    font: { color: '#c8c8d0', size: 11 }
+                };
+            });
+            nodesDS.update(updates);
+        }
+
+        // ------------------------------------------------------------------
+        // Node details
+        // ------------------------------------------------------------------
+        function showDetails(id) {
+            const node = state.byId.get(id);
+            if (!node) return;
+            state.selected = id;
+            document.getElementById('detail-panel').classList.remove('hidden');
+
+            const body = document.getElementById('detail-body');
+            body.innerHTML = '';
+            body.append(el('div', 'detail-name', node.label), el('div', 'detail-type', typeOf(node)));
+
+            const groups = new Map();
+            for (const edge of state.edges) {
+                let otherId = null;
+                let direction = null;
+                if (edge.source === id) { otherId = edge.target; direction = 'out'; }
+                else if (edge.target === id) { otherId = edge.source; direction = 'in'; }
+                if (!otherId) continue;
+                const other = state.byId.get(otherId);
+                if (!other) continue;
+                const key = `${direction}:${edge.label}`;
+                if (!groups.has(key)) groups.set(key, { direction, label: edge.label, members: [] });
+                groups.get(key).members.push(other);
+            }
+
+            if (!groups.size) body.appendChild(el('div', 'muted', t('noRelationships')));
+            for (const { direction, label, members } of groups.values()) {
+                const group = el('div', 'rel-group');
+                group.appendChild(el('h4', null, direction === 'out' ? `${label} →` : `← ${label}`));
+                for (const member of members) {
+                    const chip = el('span', 'rel-chip', member.label);
+                    chip.onclick = () => focusNode(member.id);
+                    group.appendChild(chip);
+                }
+                body.appendChild(group);
+            }
+        }
+
+        function hideDetails() {
+            state.selected = null;
+            document.getElementById('detail-panel').classList.add('hidden');
+        }
+
+        function focusNode(id) {
+            if (!network) return;
+            network.selectNodes([id]);
+            network.focus(id, {
+                scale: 1.1,
+                animation: { duration: 400, easingFunction: 'easeInOutQuad' }
+            });
+            showDetails(id);
+        }
+
+        // ------------------------------------------------------------------
+        // Chat: natural language and Cypher, answered by the backend
+        // ------------------------------------------------------------------
+        function addChatMessage(message, isUser, mode, isError) {
+            const history = document.getElementById('chat-history');
+            const empty = history.querySelector('.empty-state');
+            if (empty) empty.remove();
+
+            const bubble = el('div', `chat-message ${isUser ? 'chat-user' : 'chat-assistant'}${isError ? ' error' : ''}`);
+            if (isUser && mode) bubble.appendChild(el('div', 'query-mode', mode));
+            bubble.appendChild(document.createTextNode(message));
+            history.appendChild(bubble);
+            history.scrollTop = history.scrollHeight;
+        }
+
+        function showLoading(active) {
+            document.getElementById('chat-loading').classList.toggle('active', active);
+        }
+
+        async function sendChat() {
+            const input = document.getElementById('chat-input');
+            const query = input.value.trim();
+            if (!query) return;
+
+            addChatMessage(query, true, chatMode === 'natural' ? 'NL' : 'Cypher');
+            input.value = '';
+            input.style.height = 'auto';
+            showLoading(true);
+            document.getElementById('chat-send').disabled = true;
+
+            try {
+                const response = await fetch('/query', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query, mode: chatMode, lang: state.lang })
+                });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    addChatMessage(data.error || `HTTP ${response.status}`, false, null, true);
+                    return;
+                }
+                addChatMessage(data.result, false);
+                if (data.highlights && data.highlights.length) {
+                    network.selectNodes(data.highlights);
+                    network.fit({ nodes: data.highlights, animation: true });
+                }
+            } catch (error) {
+                addChatMessage(error.message, false, null, true);
+            } finally {
+                showLoading(false);
+                document.getElementById('chat-send').disabled = false;
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Wiring
+        // ------------------------------------------------------------------
+        function applyI18n() {
+            document.documentElement.lang = state.lang;
+            document.querySelectorAll('[data-i18n]').forEach(node => {
+                node.textContent = t(node.dataset.i18n);
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(node => {
+                node.placeholder = t(node.dataset.i18nPlaceholder);
+            });
+            document.querySelectorAll('#lang-selector button').forEach(button => {
+                button.classList.toggle('active', button.dataset.lang === state.lang);
+            });
+            document.getElementById('chat-input').placeholder =
+                chatMode === 'natural' ? t('chatPlaceholder') : 'MATCH (e:Employee) RETURN e.name LIMIT 10';
+            if (nodesDS) {
+                renderTypeFilters();
+                renderLegend();
+                renderJumpOptions();
+                if (state.search.trim()) applySearch();
+            }
+        }
+
+        document.getElementById('search').addEventListener('input', event => {
+            state.search = event.target.value;
+            applySearch();
+        });
+        document.getElementById('search').addEventListener('keydown', event => {
+            if (event.key === 'Enter') {
+                const matches = applySearch();
+                if (matches && matches.length) network.fit({ nodes: matches, animation: true });
+            }
+        });
+
+        document.getElementById('edge-labels').onchange = event => {
+            state.showEdgeLabels = event.target.checked;
+            updateEdgeLabels();
+        };
+
+        function setPhysics(enabled) {
+            physicsTouched = true;
+            physicsEnabled = enabled;
+            network.setOptions({ physics: { enabled } });
+            document.getElementById('btn-physics').classList.toggle('active', enabled);
+        }
+
+        document.getElementById('btn-fit').onclick = () => network.fit({ animation: true });
+        document.getElementById('btn-physics').onclick = () => setPhysics(!physicsEnabled);
+        document.getElementById('btn-zoom-in').onclick = () =>
+            network.moveTo({ scale: network.getScale() * 1.2 });
+        document.getElementById('btn-zoom-out').onclick = () =>
+            network.moveTo({ scale: network.getScale() / 1.2 });
+        document.getElementById('btn-labels').onclick = () => {
+            const box = document.getElementById('edge-labels');
+            box.checked = !box.checked;
+            box.dispatchEvent(new Event('change'));
+        };
+
+        document.getElementById('reset-filters').onclick = () => {
+            state.hiddenTypes.clear();
+            state.showEdgeLabels = false;
+            state.search = '';
+            document.getElementById('edge-labels').checked = false;
+            document.getElementById('search').value = '';
+            document.getElementById('search-count').textContent = '';
+            document.getElementById('jump-select').value = '';
+            renderTypeFilters();
+            paintNodes(null);
+            updateEdgeLabels();
+            network.fit({ animation: true });
+            network.unselectAll();
+            hideDetails();
+        };
+
+        document.querySelectorAll('#chat-mode-toggle button').forEach(button => {
+            button.onclick = () => {
+                chatMode = button.dataset.mode;
+                document.querySelectorAll('#chat-mode-toggle button').forEach(other => {
+                    other.classList.toggle('active', other === button);
+                });
+                document.getElementById('chat-input').placeholder =
+                    chatMode === 'natural' ? t('chatPlaceholder') : 'MATCH (e:Employee) RETURN e.name LIMIT 10';
+            };
+        });
+
+        document.getElementById('chat-send').onclick = sendChat;
+        document.getElementById('chat-input').addEventListener('keydown', event => {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendChat();
+            }
+        });
+        document.getElementById('chat-toggle').onclick = toggleChat;
+        document.getElementById('detail-close').onclick = hideDetails;
+
+        document.querySelectorAll('#lang-selector button').forEach(button => {
+            button.onclick = () => {
+                state.lang = button.dataset.lang;
+                localStorage.setItem('language', state.lang);
+                applyI18n();
+            };
+        });
+
+        load();
+    </script>
+</body>
+</html>

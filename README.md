@@ -187,6 +187,7 @@ access control.
 | --- | --- | --- |
 | GET | `/` | Serves the Cytoscape graph view |
 | GET | `/org` | Serves the org chart view (employees by department and reporting line) |
+| GET | `/network` | Serves the vis-network view (search, filters, node details, query chat) |
 | GET | `/graph` | Returns `{nodes: [...], edges: [...]}` for the Cytoscape view |
 | POST | `/query` | Runs Cypher or natural-language queries (see below) |
 | POST | `/relate` | Creates (merges) a relationship between two nodes |
@@ -268,6 +269,7 @@ and adapted for Relskills:
 - Filter panel (node types, skills, departments, employees, positions, projects)
 - Search, legend, zoom / fit controls, chat query panel (NL + Cypher mode)
 - Org chart view at `/org`: departments, reporting trees and team members, with search, per-department filters, EN/FR/IT/DE labels and a detail panel
+- Network view at `/network`: vis-network graph with search highlighting, type filters, entity jump list, node details and the query chat (NL + Cypher) wired to the backend
 - NL query answers highlight the matched nodes (and the edges connecting them)
   in the graph view; the API returns their element ids in `highlights`
 - Draggable filter / legend / chat panels, tooltips, neighborhood highlighting
