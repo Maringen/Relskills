@@ -179,7 +179,8 @@ if (cfg.captions) {
     '<div class="cap-body"><div class="cap-in"><div class="cap-kicker"></div><div class="cap-title"></div>',
       '<div class="cap-sub"></div></div></div>',
     '<div class="cap-steps"><span data-n="1"><i></i>Browse</span><span data-n="2"><i></i>Search</span>',
-      '<span data-n="3"><i></i>Ask</span></div>'
+      '<span data-n="3"><i></i>Ask</span><span data-n="4"><i></i>Org</span>',
+      '<span data-n="5"><i></i>Network</span></div>'
   ].join('');
   document.body.appendChild(capEl);
   if (cfg.layout === 'bar') {
@@ -398,6 +399,23 @@ await sleep(400);
 await clickEl($('.chat-in button'));
 await sleep(3600);
 
+/* 04 · the org chart -------------------------------------------------- */
+setStep(4);
+await sleep(1100);
+cap('04 · See the org chart', 'Every team, its people and its reporting lines.',
+  'One click from the graph: departments, reporting trees and team members.', 4);
+await sleep(4800);
+
+/* 05 · the network view ----------------------------------------------- */
+setStep(5);
+await sleep(1200);
+cap('05 · Explore the network view', 'The same graph, with a toolbar.',
+  'Fit, physics, zoom and relationship labels — all one click away.', 5);
+await clickEl($('#btnLabels'));
+await sleep(1900);
+await clickEl($('#btnPhysics'));
+await sleep(3000);
+
 cap('EN · FR · IT · DE', 'The whole workspace, localised.',
   'Interface, answers and questions — in four languages.', 3);
 await clickEl($('#langs button:nth-child(2)'));
@@ -410,6 +428,9 @@ await sleep(1800);
 /* outro --------------------------------------------------------------- */
 cap('Explore', 'Filter, search, ask — or pan freely.',
   'Fit View and Redo Layout are one click away.', 0);
+setMode('natural');
+setStep(3);
+await sleep(900);
 await clickEl($('.chat-hd'));
 await sleep(1000);
 await clickEl($('#filters .btn-second'));
@@ -496,6 +517,17 @@ await typeInto(chatIn, 'Who works in Engineering?', 40);
 await sleep(280);
 await clickEl($('.chat-in button'));
 await sleep(2900);
+
+/* 04 · org chart + network view ---------------------------------------- */
+setStep(4);
+await sleep(700);
+cap('04 · Org chart', 'Teams, people, reporting lines.', '', 4);
+await sleep(1900);
+setStep(5);
+await sleep(700);
+cap('05 · Network view', 'Filters, toolbar, query chat.', '', 5);
+await clickEl($('#btnLabels'));
+await sleep(1400);
 
 /* outro ---------------------------------------------------------------- */
 cap(null, 'Relskills', 'A knowledge graph of skills, teams and projects.', 0);

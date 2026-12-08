@@ -190,6 +190,42 @@ select:focus{border-color:var(--brand)}
   color:#fff;border:0;border-radius:5px;padding:0 7px;font-size:9px;
   font-weight:600;cursor:pointer;font-family:inherit}
 
+
+/* ---- view switcher: org chart / network ---- */
+.nav-link.nav-on{font-weight:700;text-decoration:underline}
+.view{position:absolute;inset:0;display:none;overflow-y:auto;padding:8px 10px 10px;
+  background:var(--bg);z-index:4}
+.view.on{display:block}
+.org-stats{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+.org-stat{background:#fff;border-radius:5px;padding:2px 7px;
+  box-shadow:0 1px 3px rgba(0,0,0,.08);font-size:7px;color:#999}
+.org-stat b{color:var(--brand);font-size:9px;margin-right:3px}
+.org-dept{background:#fff;border-radius:7px;box-shadow:0 1px 4px rgba(0,0,0,.07);
+  margin-bottom:5px;overflow:hidden}
+.org-dept-hd{display:flex;align-items:center;gap:5px;padding:4px 8px;
+  border-bottom:1px solid #f2f2f6;font-size:8.5px;font-weight:600;color:var(--ink)}
+.org-dot{width:6px;height:6px;border-radius:2px;background:#4caf50}
+.org-dept-hd .n{color:#aaa;font-weight:400;font-size:7.5px}
+.org-dept-bd{padding:5px 8px 6px}
+.org-row{display:flex;flex-wrap:wrap;gap:4px}
+.org-tree{margin:3px 0 3px 10px;padding-left:9px;border-left:1.5px solid #e8e8f5;
+  display:flex;flex-wrap:wrap;gap:4px}
+.org-card{display:flex;align-items:center;gap:4px;border:1px solid #ececf5;
+  border-radius:5px;padding:2px 5px 2px 2px;background:#fff}
+.org-card .av{width:13px;height:13px;border-radius:50%;color:#fff;font-size:5px;
+  font-weight:600;display:flex;align-items:center;justify-content:center;flex:0 0 13px}
+.org-card .nm{font-size:6.8px;font-weight:600;color:var(--ink);line-height:1.15;
+  white-space:nowrap}
+.org-card .ps{font-size:5.8px;color:#999;line-height:1.15;white-space:nowrap}
+.org-card.mgr{border-left:2px solid var(--brand)}
+.net-toolbar{position:absolute;left:10px;top:10px;display:none;gap:4px;z-index:6;
+  flex-wrap:wrap}
+.net-toolbar.on{display:flex}
+.net-toolbar button{background:#fff;border:1px solid #e0e0ea;border-radius:5px;
+  padding:3px 7px;font-size:8px;color:#555;cursor:pointer;font-family:inherit}
+.net-toolbar button:hover{border-color:var(--brand);color:var(--brand)}
+.net-toolbar button.on{background:linear-gradient(135deg,var(--brand),var(--brand2));
+  border-color:transparent;color:#fff}
 .demoday-tag{position:absolute;right:14px;bottom:4px;font-size:7.5px;
   letter-spacing:.12em;text-transform:uppercase;color:#d1d5db;
   font-family:var(--font);pointer-events:none;z-index:5}
@@ -207,7 +243,12 @@ select:focus{border-color:var(--brand)}
               autocomplete="off" spellcheck="false"></label>
           </div>
           <div class="langs" id="langs"></div>
-          <a class="nav-link" href="#" onclick="return false">Dashboard</a>
+          <a class="nav-link nav-on" href="#" data-nav="1"
+            onclick="return gotoView(1)" data-t="graphView">Graph</a>
+          <a class="nav-link" href="#" data-nav="4"
+            onclick="return gotoView(4)" data-t="orgChart">Org</a>
+          <a class="nav-link" href="#" data-nav="5"
+            onclick="return gotoView(5)" data-t="networkView">Network</a>
         </div>
 
         <div class="stage">
@@ -295,6 +336,16 @@ select:focus{border-color:var(--brand)}
             </div>
           </div>
         </div>
+
+          <div class="view" id="orgView"></div>
+
+          <div class="net-toolbar" id="netToolbar">
+            <button onclick="fit()" data-t="fitView">Fit view</button>
+            <button id="btnPhysics" onclick="togglePhysics()" data-t="physics">Physics</button>
+            <button onclick="zoom(1.15)">Zoom +</button>
+            <button onclick="zoom(0.87)">Zoom −</button>
+            <button id="btnLabels" onclick="toggleLabels()" data-t="edgeLabelsBtn">Labels</button>
+          </div>
       </div>
     </div>
 
@@ -425,6 +476,7 @@ const esc = s => String(s).replace(/[&<>"]/g,
    --------------------------------------------------------------- */
 const TPL = {
   en:{
+    graphView:"Graph", orgChart:"Org", networkView:"Network", physics:"Physics", edgeLabelsBtn:"Labels",
     filters:"Filters", nodeTypes:"Node Types", skills:"Skills", departments:"Departments",
     employeeName:"Employee Name", positions:"Positions", projects:"Projects",
     apply:"Apply", clear:"Clear", employee:"Employee", department:"Department",
@@ -445,6 +497,7 @@ const TPL = {
     executedOne:"Cypher query executed. Found 1 result:"
   },
   fr:{
+    graphView:"Graphe", orgChart:"Org", networkView:"Réseau", physics:"Physique", edgeLabelsBtn:"Libellés",
     filters:"Filtres", nodeTypes:"Types de nœuds", skills:"Compétences",
     departments:"Départements", employeeName:"Nom de l'employé", positions:"Postes",
     projects:"Projets", apply:"Appliquer", clear:"Effacer", employee:"Employé",
@@ -466,6 +519,7 @@ const TPL = {
     executedOne:"Requête Cypher exécutée. Trouvé 1 résultat :"
   },
   it:{
+    graphView:"Grafo", orgChart:"Org", networkView:"Rete", physics:"Fisica", edgeLabelsBtn:"Etichette",
     filters:"Filtri", nodeTypes:"Tipi di nodo", skills:"Competenze",
     departments:"Dipartimenti", employeeName:"Nome dipendente", positions:"Posizioni",
     projects:"Progetti", apply:"Applica", clear:"Pulisci", employee:"Dipendente",
@@ -487,6 +541,7 @@ const TPL = {
     executedOne:"Query Cypher eseguita. Trovato 1 risultato:"
   },
   de:{
+    graphView:"Graph", orgChart:"Org", networkView:"Netzwerk", physics:"Physik", edgeLabelsBtn:"Labels",
     filters:"Filter", nodeTypes:"Knotentypen", skills:"Fähigkeiten",
     departments:"Abteilungen", employeeName:"Mitarbeitername", positions:"Positionen",
     projects:"Projekte", apply:"Anwenden", clear:"Löschen", employee:"Mitarbeiter",
@@ -516,7 +571,7 @@ const t = k => TPL[S.lang][k] || TPL.en[k] || k;
 const S = {
   step:1, q:"", focus:null, types:{Employee:true,Department:true,Position:true,
   Project:true,Skill:true}, lang:"en", mode:"natural", chatOpen:false,
-  messages:[], zoom:1, view:{x:320,y:217,z:1,cx:320,cy:217}
+  messages:[], zoom:1, edgeLabels:false, view:{x:320,y:217,z:1,cx:320,cy:217}
 };
 
 /* ---------------------------------------------------------------
@@ -659,6 +714,15 @@ function graphSVG(){
       marker-end="url(#arw-${rel})"/>`;
   }).join("");
 
+  const ex = S.edgeLabels ? edges.map(({s,t,rel})=>{
+    if (f && f.ids && !(f.ids.has(s) && f.ids.has(t))) return "";
+    const a = POS.get(s), b = POS.get(t);
+    return `<text x="${((a.x+b.x)/2).toFixed(1)}" y="${((a.y+b.y)/2).toFixed(1)}"
+      text-anchor="middle" font-size="5.8" font-family="var(--font)"
+      fill="${REL_COLOR[rel]||"#888"}"
+      style="paint-order:stroke;stroke:#fafafa;stroke-width:2;stroke-linejoin:round;pointer-events:none">${rel}</text>`;
+  }).join("") : "";
+
   // Greedy label placement: below, above, right, left — first free slot wins.
   const placed = [];
   const free = r => !placed.some(q =>
@@ -707,7 +771,7 @@ function graphSVG(){
 
   return `<defs>${markers}</defs>
     <g id="scene" transform="${viewTransform()}">
-      ${gx}${nx}
+      ${gx}${ex}${nx}
     </g>`;
 }
 
@@ -1031,6 +1095,17 @@ function redoLayout(){
   renderGraph();
 }
 
+function togglePhysics(){
+  const btn = document.getElementById("btnPhysics");
+  if (btn.classList.toggle("on")) redoLayout();
+}
+
+function toggleLabels(){
+  S.edgeLabels = !S.edgeLabels;
+  document.getElementById("btnLabels").classList.toggle("on", S.edgeLabels);
+  renderGraph();
+}
+
 /* ---------------------------------------------------------------
    Language
    --------------------------------------------------------------- */
@@ -1049,6 +1124,7 @@ function applyLang(){
     if (sel.options.length) sel.options[0].textContent = t(sel.dataset.allKey || "allSkills");
   });
   renderChat();
+  if (S.step === 4) renderOrg();
   renderStepCopy();
 }
 
@@ -1104,7 +1180,11 @@ const STEPS = {
     {n:"02", title:"Search the graph",
      desc:"Type “python” in the header search — the skill lights up together with everyone connected to it."},
     {n:"03", title:"Ask in plain English",
-     desc:"Query Chat answers “who knows Python?” in EN, FR, IT or DE — and highlights the people."}
+     desc:"Query Chat answers “who knows Python?” in EN, FR, IT or DE — and highlights the people."},
+    {n:"04", title:"See the org chart",
+     desc:"Open the Org chart: departments, reporting trees and team members, with search, filters and a detail panel."},
+    {n:"05", title:"Explore the network view",
+     desc:"The Network view draws the same graph with vis-network and adds fit, physics, zoom and relationship-label buttons."}
   ],
   fr:[
     {n:"01", title:"Parcourir par compétence",
@@ -1112,7 +1192,11 @@ const STEPS = {
     {n:"02", title:"Rechercher dans le graphe",
      desc:"Tapez « python » dans la recherche — la compétence s'allume avec toutes les personnes qui y sont reliées."},
     {n:"03", title:"Demander en langage naturel",
-     desc:"Le Chat de requête répond à « qui connaît Python ? » en EN, FR, IT ou DE — et met les personnes en évidence."}
+     desc:"Le Chat de requête répond à « qui connaît Python ? » en EN, FR, IT ou DE — et met les personnes en évidence."},
+    {n:"04", title:"Voir l'organigramme",
+     desc:"Ouvrez l'Organigramme : départements, arbres hiérarchiques et membres d'équipe, avec recherche, filtres et panneau de détails."},
+    {n:"05", title:"Explorer la vue réseau",
+     desc:"La Vue réseau dessine le même graphe avec vis-network et ajoute les boutons ajuster, physique, zoom et libellés des relations."}
   ],
   it:[
     {n:"01", title:"Sfoglia per competenza",
@@ -1120,7 +1204,11 @@ const STEPS = {
     {n:"02", title:"Cerca nel grafo",
      desc:"Scrivi « python » nella ricerca — la competenza si illumina insieme a tutte le persone collegate."},
     {n:"03", title:"Chiedi in linguaggio naturale",
-     desc:"La Chat Query risponde a « chi conosce Python? » in EN, FR, IT o DE — ed evidenzia le persone."}
+     desc:"La Chat Query risponde a « chi conosce Python? » in EN, FR, IT o DE — ed evidenzia le persone."},
+    {n:"04", title:"Vedi l'organigramma",
+     desc:"Apri l'Organigramma: dipartimenti, alberi gerarchici e membri del team, con ricerca, filtri e pannello dei dettagli."},
+    {n:"05", title:"Esplora la vista rete",
+     desc:"La Vista rete disegna lo stesso grafo con vis-network e aggiunge i pulsanti adatta, fisica, zoom ed etichette delle relazioni."}
   ],
   de:[
     {n:"01", title:"Nach Fähigkeit stöbern",
@@ -1128,10 +1216,65 @@ const STEPS = {
     {n:"02", title:"Im Graphen suchen",
      desc:"„python“ in die Suche tippen — die Fähigkeit leuchtet zusammen mit allen verbundenen Personen auf."},
     {n:"03", title:"In Alltagssprache fragen",
-     desc:"Der Abfrage-Chat beantwortet „wer kennt Python?“ in EN, FR, IT oder DE — und hebt die Personen hervor."}
+     desc:"Der Abfrage-Chat beantwortet „wer kennt Python?“ in EN, FR, IT oder DE — und hebt die Personen hervor."},
+    {n:"04", title:"Das Organigramm ansehen",
+     desc:"Öffnen Sie das Organigramm: Abteilungen, Berichtslinien und Teammitglieder, mit Suche, Filtern und Detailpanel."},
+    {n:"05", title:"Die Netzwerkansicht erkunden",
+     desc:"Die Netzwerkansicht zeichnet denselben Graphen mit vis-network und ergänzt Anpassen, Physik, Zoom und Beziehungslabels."}
   ]
 };
 const steps = () => STEPS[S.lang] || STEPS.en;
+
+function renderOrg(){
+  const host = document.getElementById("orgView");
+  const stat = (n, label) =>
+    `<div class="org-stat"><b>${n}</b>${label}</div>`;
+  let html = `<div class="org-stats">
+    ${stat(RAW.emp.length, t("employees"))}
+    ${stat(RAW.dep.length, t("departments"))}
+    ${stat(RAW.skill.length, t("skills"))}
+    ${stat(RAW.proj.length, t("projects"))}
+  </div>`;
+
+  const card = (id, mgr) => {
+    const e = empById.get(id);
+    if (!e) return "";
+    const ini = e.name.split(/\s+/).map(w=>w[0]).slice(0,2).join("");
+    return `<div class="org-card${mgr ? " mgr" : ""}">
+      <div class="av" style="background:#42a5f5">${ini}</div>
+      <div><div class="nm">${esc(e.name)}</div>
+      <div class="ps">${esc(posById.get(e.pid).name)}</div></div></div>`;
+  };
+
+  RAW.dep.forEach(([did, dname])=>{
+    const members = membersOf(did);
+    const inDept = new Set(members.map(m=>m.id));
+    const bossOf = id => (RAW.reports.find(([e])=>e===id) || [])[1];
+    const roots = members.filter(m=>!bossOf(m.id) || !inDept.has(bossOf(m.id)));
+    const trees = roots.filter(r=>RAW.reports.some(([e,m])=>m===r.id && inDept.has(e)));
+    const done = new Set();
+    let body = "";
+    trees.forEach(root=>{
+      const reports = RAW.reports.filter(([e,m])=>m===root.id && inDept.has(e)).map(([e])=>e);
+      done.add(root.id);
+      reports.forEach(r=>done.add(r));
+      body += `<div class="org-row">${card(root.id, true)}</div>`;
+      body += `<div class="org-tree">${reports.map(r=>card(r)).join("")}</div>`;
+    });
+    const rest = members.filter(m=>!done.has(m.id));
+    if (rest.length) body += `<div class="org-row">${rest.map(m=>card(m.id)).join("")}</div>`;
+    html += `<div class="org-dept">
+      <div class="org-dept-hd"><span class="org-dot"></span>${esc(dname)}
+        <span class="n">(${members.length})</span></div>
+      <div class="org-dept-bd">${body}</div></div>`;
+  });
+  host.innerHTML = html;
+}
+
+function gotoView(n){
+  setStep(n);
+  return false;
+}
 
 function applyStep(n){
   S.step = n;
@@ -1141,7 +1284,15 @@ function applyStep(n){
   S.q = "";
   S.zoom = 1;
   clearFilters();
-  toggleChat(n === 3);
+
+  const org = n === 4, net = n === 5;
+  document.getElementById("orgView").classList.toggle("on", org);
+  document.getElementById("graph").style.display = org ? "none" : "";
+  document.getElementById("netToolbar").classList.toggle("on", net);
+  document.getElementById("filters").style.display = org || net ? "none" : "";
+  document.querySelector(".legend").style.display = org ? "none" : "";
+  document.querySelector(".controls").style.display = org || net ? "none" : "";
+  toggleChat(n === 3 || net);
 
   if (n === 1){
     document.getElementById("f-skill").value = "Python";
@@ -1151,14 +1302,30 @@ function applyStep(n){
     document.getElementById("q").value = "python";
     updateSearchResults();
     renderGraph();
-  } else {
+  } else if (n === 3){
     const m = answer("Who knows Python?");
     S.messages.push(m);
     S.focus = {ids:new Set(m.ids), direct:new Set(m.ids),
-      persons:new Set(m.people.map(p=>p.id)), kind:"chat"};
+      persons:new Set((m.people||[]).map(p=>p.id)), kind:"chat"};
+    renderChat();
+    renderGraph();
+  } else if (org){
+    renderOrg();
+  } else {
+    const m = answer("What skills does Sarah Johnson have?");
+    S.messages.push(m);
+    S.focus = {ids:new Set(m.ids), direct:new Set(m.ids),
+      persons:new Set((m.people||[]).map(p=>p.id)), kind:"chat"};
     renderChat();
     renderGraph();
   }
+
+  document.querySelector(".hdr h1").innerHTML = org
+    ? `Relskills Org Chart <span>(/org)</span>`
+    : net ? `Relskills Network View <span>(/network)</span>`
+    : `Relskills Knowledge Graph <span>(Cytoscape)</span>`;
+  document.querySelectorAll("[data-nav]").forEach(link=>
+    link.classList.toggle("nav-on", Number(link.dataset.nav) === (org ? 4 : net ? 5 : 1)));
 
   renderStepCopy();
   document.querySelectorAll(".step-dots .dot").forEach((d,i)=>
@@ -1180,7 +1347,8 @@ function renderStepCopy(){
 }
 
 function setStep(n){
-  n = ((n-1)%3+3)%3 + 1;
+  const total = steps().length;
+  n = ((n-1)%total+total)%total + 1;
   applyStep(n);
 }
 
@@ -1233,7 +1401,7 @@ function boot(){
 
   const params = new URLSearchParams(location.search);
   const st = parseInt(params.get("step") || "1", 10);
-  applyStep(st >= 1 && st <= 3 ? st : 1);
+  applyStep(st >= 1 && st <= steps().length ? st : 1);
 }
 
 window.setStep = setStep; window.setLang = setLang; window.setMode = setMode;
@@ -1241,6 +1409,8 @@ window.toggleChat = toggleChat; window.toggleFilters = toggleFilters;
 window.applyFilters = applyFilters; window.clearFilters = clearFilters;
 window.onFilterChange = onFilterChange; window.pickNode = pickNode;
 window.zoom = zoom; window.fit = fit; window.redoLayout = redoLayout;
+window.gotoView = gotoView; window.togglePhysics = togglePhysics;
+window.toggleLabels = toggleLabels;
 window.send = send;
 
 boot();

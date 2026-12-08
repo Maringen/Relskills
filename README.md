@@ -280,8 +280,9 @@ and adapted for Relskills:
 walkthrough of the dashboard, served at <http://127.0.0.1:5000/demos/demoday.html>
 and linked from the dashboard header. It mirrors the real Cytoscape chrome — the
 header search, the gradient Filters panel, the legend, the view controls and the
-collapsible Query Chat — over the same seeded graph, in three guided steps
-(browse by skill → search the graph → ask in plain English, EN/FR/IT/DE).
+collapsible Query Chat — over the same seeded graph, in five guided steps
+(browse by skill → search the graph → ask in plain English → org chart →
+network view, EN/FR/IT/DE).
 
 Keyboard `←` / `→` change steps, `?step=N` deep-links one, and a host page can
 drive it with `postMessage({type: "setStep", step: N})`.
@@ -304,14 +305,16 @@ Three cuts, all 30 fps H.264 in `yuv420p`:
 
 | format | output | size | length | captions |
 | --- | --- | --- | --- | --- |
-| `square` | `recordings/demo.mp4` | 1080×1080 | ~82 s | none — the app carries itself |
-| `wide` | `recordings/demo-16x9.mp4` | 1920×1080 | ~82 s | step captions in a dark side panel |
-| `short` | `recordings/demo-30s.mp4` | 1080×1080 | ~32 s | step captions under the app |
+| `square` | `recordings/demo.mp4` | 1080×1080 | ~97 s | none — the app carries itself |
+| `wide` | `recordings/demo-16x9.mp4` | 1920×1080 | ~97 s | step captions in a dark side panel |
+| `short` | `recordings/demo-30s.mp4` | 1080×1080 | ~37 s | step captions under the app |
 
 The full walkthrough shows the whole graph, filtering to Python, opening a skill
 node, searching for `python` and `kubernetes`, three Query Chat answers (NL, NL,
-Cypher), a language switch (EN → FR → IT → EN) and a re-layout. The short cut
-keeps one answer and one follow-up and drops the language switch.
+Cypher), the org chart, the network view with its toolbar (relationship labels,
+physics), a language switch (EN → FR → IT → EN) and a re-layout. The short cut
+keeps one answer and one follow-up, flashes both new views and drops the
+language switch.
 
 Options: `--out=path` writes somewhere else, `--preview` renders a short test
 clip (no choreography) so the dressing, panel geometry and caption layout can be
