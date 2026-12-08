@@ -496,7 +496,6 @@ enum Aspect {
     Position,
     Skills,
     Projects,
-    Manager,
 }
 
 fn count_intent(lower: &str, found: &[EntityRef]) -> Translation {
@@ -1448,15 +1447,11 @@ fn manager_of(employee: &str) -> NaturalQuery {
 }
 
 fn profile_query(employee: &str, aspect: Aspect) -> NaturalQuery {
-    if aspect == Aspect::Manager {
-        return manager_of(employee);
-    }
     let kind = match aspect {
         Aspect::Department => "Department",
         Aspect::Position => "Position",
         Aspect::Skills => "Skill",
         Aspect::Projects => "Project",
-        Aspect::Manager => unreachable!(),
     };
     let (label, alias, column) = label_parts(kind);
     NaturalQuery::new(format!(

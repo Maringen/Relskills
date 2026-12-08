@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relskills - Org Chart</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #fafafa;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* ---------- header ---------- */
+        #header {
+            background: white;
+            padding: 15px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+        #header h1 { color: #333; font-size: 24px; white-space: nowrap; }
+        #header-search { flex: 1; display: flex; justify-content: center; }
+        #search-input {
+            width: min(360px, 100%);
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color .2s;
+        }
+        #search-input:focus { border-color: #667eea; }
+        .header-right { display: flex; align-items: center; gap: 16px; }
+        #lang-selector { display: flex; gap: 4px; background: #f0f0f0; border-radius: 6px; padding: 3px; }
+        #lang-selector button {
+            border: none; background: transparent; padding: 4px 8px;
+            border-radius: 4px; cursor: pointer; font-size: 12px; color: #666;
+        }
+        #lang-selector button.active { background: white; color: #667eea; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+        .nav-link { color: #667eea; text-decoration: none; font-size: 14px; }
+        .nav-link:hover { text-decoration: underline; }
+
+        /* ---------- stats + toolbar ---------- */
+        #stats {
+            display: flex; flex-wrap: wrap; gap: 10px;
+            padding: 18px 30px 0;
+            max-width: 1280px; margin: 0 auto;
+        }
+        .stat {
+            background: white; border-radius: 10px; padding: 8px 14px;
+            box-shadow: 0 1px 4px rgba(0,0,0,.08);
+            display: flex; align-items: baseline; gap: 8px;
+        }
+        .stat b { font-size: 18px; color: #667eea; }
+        .stat span { font-size: 12px; color: #888; }
+
+        #toolbar {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 12px;
+            padding: 16px 30px;
+            max-width: 1280px; margin: 0 auto;
+        }
+        #dept-filter { display: flex; flex-wrap: wrap; gap: 8px; }
+        .chip {
+            border: 1px solid #ddd; background: white; color: #555;
+            padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: 13px;
+            transition: all .15s;
+        }
+        .chip:hover { border-color: #667eea; color: #667eea; }
+        .chip.active { background: linear-gradient(135deg,#667eea,#764ba2); border-color: transparent; color: white; }
+        .toolbar-actions { display: flex; gap: 8px; }
+        .toolbar-actions button {
+            background: white; color: #555; border: 1px solid #ddd;
+            padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer;
+        }
+        .toolbar-actions button:hover { border-color: #667eea; color: #667eea; }
+
+        /* ---------- org content ---------- */
+        #org-root { max-width: 1280px; margin: 0 auto; padding: 0 30px 60px; }
+        #loading { text-align: center; color: #888; padding: 60px 0; font-style: italic; }
+
+        .dept-section {
+            background: white; border-radius: 14px; margin-top: 18px;
+            box-shadow: 0 2px 12px rgba(0,0,0,.07);
+            overflow: hidden;
+        }
+        .dept-header {
+            display: flex; align-items: center; gap: 10px;
+            padding: 14px 20px; border-bottom: 1px solid #f0f0f0;
+            cursor: pointer; user-select: none;
+        }
+        .dept-header:hover { background: #fcfcfc; }
+        .dept-dot { width: 12px; height: 12px; border-radius: 3px; background: #4caf50; }
+        .dept-header h2 { font-size: 17px; font-weight: 600; }
+        .dept-count { color: #999; font-size: 13px; }
+        .dept-chevron { margin-left: auto; color: #bbb; transition: transform .2s; }
+        .dept-section.collapsed .dept-body { display: none; }
+        .dept-section.collapsed .dept-chevron { transform: rotate(-90deg); }
+        .dept-body { padding: 18px 20px 22px; }
+
+        .group-label {
+            font-size: 11px; text-transform: uppercase; letter-spacing: .08em;
+            color: #999; margin: 4px 0 12px;
+        }
+        .group-label:not(:first-child) { margin-top: 24px; }
+
+        /* reporting tree */
+        .tree { display: flex; flex-direction: column; gap: 10px; }
+        .branch { position: relative; }
+        .reports { margin-left: 30px; padding-left: 20px; border-left: 2px solid #e8e8f5; }
+        .reports > .branch { margin: 10px 0; }
+        .reports > .branch::before {
+            content: ''; position: absolute; left: -22px; top: 28px;
+            width: 20px; height: 2px; background: #e8e8f5;
+        }
+        .branch.collapsed > .reports { display: none; }
+
+        /* cards */
+        .card {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: #fff; border: 1px solid #ececf5; border-radius: 10px;
+            padding: 8px 12px 8px 8px; min-width: 240px; max-width: 340px;
+            cursor: pointer; transition: box-shadow .15s, border-color .15s, transform .15s;
+        }
+        .card:hover { border-color: #c9c9ef; box-shadow: 0 3px 10px rgba(102,126,234,.18); transform: translateY(-1px); }
+        .card.manager { border-left: 4px solid #667eea; }
+        .card.dim { opacity: .25; }
+        .avatar {
+            width: 38px; height: 38px; border-radius: 50%; flex: 0 0 38px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: 600; font-size: 13px; letter-spacing: .02em;
+        }
+        .card-main { min-width: 0; }
+        .card-name { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .card-pos { font-size: 12px; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .card-badges { display: flex; gap: 4px; margin-left: 4px; }
+        .badge {
+            font-size: 10px; border-radius: 999px; padding: 2px 7px;
+            background: #f0f0f8; color: #667eea; white-space: nowrap;
+        }
+        .badge.reports { background: #e8f5e9; color: #2e7d32; }
+        .toggle {
+            border: none; background: #f0f0f8; color: #667eea; width: 22px; height: 22px;
+            border-radius: 50%; cursor: pointer; font-size: 12px; line-height: 1;
+            display: flex; align-items: center; justify-content: center; flex: 0 0 22px;
+        }
+        .toggle:hover { background: #e2e2f5; }
+
+        /* members grid */
+        .members { display: flex; flex-wrap: wrap; gap: 10px; }
+        .members .card { min-width: 210px; }
+
+        .empty { color: #999; font-style: italic; padding: 20px 0; }
+
+        /* ---------- detail panel ---------- */
+        #backdrop {
+            position: fixed; inset: 0; background: rgba(20,20,40,.28);
+            opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 40;
+        }
+        #backdrop.open { opacity: 1; pointer-events: auto; }
+        #detail-panel {
+            position: fixed; top: 0; right: 0; height: 100vh; width: min(400px, 92vw);
+            background: white; box-shadow: -6px 0 30px rgba(0,0,0,.18);
+            transform: translateX(105%); transition: transform .25s ease;
+            z-index: 50; display: flex; flex-direction: column;
+        }
+        #detail-panel.open { transform: translateX(0); }
+        .detail-head {
+            padding: 18px 20px; border-bottom: 1px solid #f0f0f0;
+            display: flex; align-items: center; gap: 12px;
+        }
+        .detail-head .avatar { width: 48px; height: 48px; flex-basis: 48px; font-size: 16px; }
+        .detail-head h3 { font-size: 17px; }
+        .detail-head p { font-size: 12px; color: #888; }
+        #detail-close {
+            margin-left: auto; border: none; background: #f0f0f0; color: #666;
+            width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 14px;
+        }
+        #detail-close:hover { background: #e4e4e4; }
+        .detail-body { padding: 18px 20px; overflow-y: auto; }
+        .detail-row { margin-bottom: 18px; }
+        .detail-row h4 {
+            font-size: 11px; text-transform: uppercase; letter-spacing: .08em;
+            color: #999; margin-bottom: 8px; font-weight: 600;
+        }
+        .tag {
+            display: inline-block; font-size: 12px; padding: 3px 10px; border-radius: 999px;
+            margin: 0 6px 6px 0; background: #f0f0f8; color: #555;
+        }
+        .tag.skill { background: #fdecea; color: #c62828; }
+        .tag.project { background: #f3e5f5; color: #7b1fa2; }
+        .tag.person { background: #e3f2fd; color: #1565c0; cursor: pointer; }
+        .tag.person:hover { background: #bbdefb; }
+        .tag.dept { background: #e8f5e9; color: #2e7d32; }
+        .tag.pos { background: #fff3e0; color: #e65100; }
+        .muted { color: #aaa; font-size: 13px; }
+        .hidden { display: none !important; }
+
+        @media (max-width: 720px) {
+            #header { flex-wrap: wrap; padding: 12px 16px; }
+            #header h1 { font-size: 18px; }
+            #stats, #toolbar, #org-root { padding-left: 16px; padding-right: 16px; }
+            .card { min-width: 0; width: 100%; }
+            .members .card { min-width: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div id="header">
+        <h1><span data-i18n="title">Org Chart</span></h1>
+        <div id="header-search">
+            <input type="text" id="search-input" data-i18n-placeholder="search" placeholder="🔍 Search people, positions or skills...">
+        </div>
+        <div class="header-right">
+            <div id="lang-selector">
+                <button data-lang="en" class="active">EN</button>
+                <button data-lang="fr">FR</button>
+                <button data-lang="it">IT</button>
+                <button data-lang="de">DE</button>
+            </div>
+            <a href="/" class="nav-link" data-i18n="graphView">Graph view</a>
+        </div>
+    </div>
+
+    <div id="stats"></div>
+
+    <div id="toolbar">
+        <div id="dept-filter"></div>
+        <div class="toolbar-actions">
+            <button id="expand-all" data-i18n="expandAll">Expand all</button>
+            <button id="collapse-all" data-i18n="collapseAll">Collapse all</button>
+        </div>
+    </div>
+
+    <main id="org-root">
+        <div id="loading" data-i18n="loading">Loading org chart…</div>
+    </main>
+
+    <div id="backdrop"></div>
+    <aside id="detail-panel" aria-label="Details">
+        <div class="detail-head">
+            <div class="avatar" id="detail-avatar"></div>
+            <div>
+                <h3 id="detail-name"></h3>
+                <p id="detail-pos"></p>
+            </div>
+            <button id="detail-close" aria-label="Close">✕</button>
+        </div>
+        <div class="detail-body" id="detail-body"></div>
+    </aside>
+
+    <script>
+        // ------------------------------------------------------------------
+        // i18n
+        // ------------------------------------------------------------------
+        const I18N = {
+            en: {
+                title: 'Org Chart', search: '🔍 Search people, positions or skills...',
+                graphView: 'Graph view', loading: 'Loading org chart…',
+                all: 'All', employees: 'Employees', departments: 'Departments',
+                managers: 'Managers', skills: 'Skills', projects: 'Projects',
+                reportingLines: 'Reporting lines', teamMembers: 'Team members',
+                reports: 'reports', manager: 'Manager', department: 'Department',
+                position: 'Position', directReports: 'Direct reports',
+                noManager: 'No manager', noPosition: 'No position',
+                noMatches: 'No matches', noData: 'No graph data yet.',
+                matches: 'matches', expandAll: 'Expand all', collapseAll: 'Collapse all',
+                noDepartment: 'No department'
+            },
+            fr: {
+                title: 'Organigramme', search: '🔍 Rechercher une personne, un poste ou une compétence...',
+                graphView: 'Vue graphe', loading: 'Chargement de l\'organigramme…',
+                all: 'Tous', employees: 'Employés', departments: 'Départements',
+                managers: 'Managers', skills: 'Compétences', projects: 'Projets',
+                reportingLines: 'Lignes hiérarchiques', teamMembers: 'Membres de l\'équipe',
+                reports: 'subordonnés', manager: 'Manager', department: 'Département',
+                position: 'Poste', directReports: 'Subordonnés directs',
+                noManager: 'Sans manager', noPosition: 'Sans poste',
+                noMatches: 'Aucun résultat', noData: 'Pas encore de données.',
+                matches: 'résultats', expandAll: 'Tout déplier', collapseAll: 'Tout replier',
+                noDepartment: 'Sans département'
+            },
+            it: {
+                title: 'Organigramma', search: '🔍 Cerca persona, posizione o competenza...',
+                graphView: 'Vista grafo', loading: 'Caricamento organigramma…',
+                all: 'Tutti', employees: 'Dipendenti', departments: 'Dipartimenti',
+                managers: 'Manager', skills: 'Competenze', projects: 'Progetti',
+                reportingLines: 'Linee gerarchiche', teamMembers: 'Membri del team',
+                reports: 'sottoposti', manager: 'Manager', department: 'Dipartimento',
+                position: 'Posizione', directReports: 'Sottoposti diretti',
+                noManager: 'Senza manager', noPosition: 'Senza posizione',
+                noMatches: 'Nessun risultato', noData: 'Nessun dato disponibile.',
+                matches: 'risultati', expandAll: 'Espandi tutto', collapseAll: 'Comprimi tutto',
+                noDepartment: 'Senza dipartimento'
+            },
+            de: {
+                title: 'Organigramm', search: '🔍 Person, Position oder Fähigkeit suchen...',
+                graphView: 'Graphansicht', loading: 'Organigramm wird geladen…',
+                all: 'Alle', employees: 'Mitarbeiter', departments: 'Abteilungen',
+                managers: 'Führungskräfte', skills: 'Fähigkeiten', projects: 'Projekte',
+                reportingLines: 'Berichtslinien', teamMembers: 'Teammitglieder',
+                reports: 'Unterstellte', manager: 'Vorgesetzter', department: 'Abteilung',
+                position: 'Position', directReports: 'Direkte Unterstellte',
+                noManager: 'Kein Vorgesetzter', noPosition: 'Keine Position',
+                noMatches: 'Keine Treffer', noData: 'Noch keine Daten.',
+                matches: 'Treffer', expandAll: 'Alles öffnen', collapseAll: 'Alles schließen',
+                noDepartment: 'Ohne Abteilung'
+            }
+        };
+        let lang = 'en';
+        const t = key => (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+
+        function applyI18n() {
+            document.querySelectorAll('[data-i18n]').forEach(node => {
+                node.textContent = t(node.dataset.i18n);
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(node => {
+                node.placeholder = t(node.dataset.i18nPlaceholder);
+            });
+            document.documentElement.lang = lang;
+        }
+
+        // ------------------------------------------------------------------
+        // State, indexing and models
+        // ------------------------------------------------------------------
+        const state = {
+            nodes: [], edges: [], byId: new Map(), models: new Map(),
+            employees: [], departments: [],
+            filter: null, search: ''
+        };
+
+        const typeOf = node => (node.labels && node.labels[0]) || 'Node';
+        const byType = type => state.nodes.filter(node => typeOf(node) === type);
+
+        // Direction-agnostic lookup: the seed and the ingestion API do not
+        // always agree on which side of an edge is the source.
+        function linked(id, rel, type) {
+            const found = [];
+            for (const edge of state.edges) {
+                if (edge.label !== rel) continue;
+                let other = null;
+                if (edge.source === id) other = state.byId.get(edge.target);
+                else if (edge.target === id) other = state.byId.get(edge.source);
+                if (other && typeOf(other) === type) found.push(other);
+            }
+            return found;
+        }
+
+        // REPORTS_TO is directional: (employee)-[:REPORTS_TO]->(manager).
+        function managerOf(id) {
+            const edge = state.edges.find(e => e.label === 'REPORTS_TO' && e.source === id);
+            return edge ? edge.target : null;
+        }
+        function reportsOf(id) {
+            return state.edges.filter(e => e.label === 'REPORTS_TO' && e.target === id).map(e => e.source);
+        }
+
+        function buildModels() {
+            state.models = new Map();
+            for (const node of state.employees) {
+                state.models.set(node.id, {
+                    id: node.id, name: node.label, node,
+                    dept: linked(node.id, 'WORKS_IN', 'Department')[0] || null,
+                    pos: linked(node.id, 'HAS_POSITION', 'Position')[0] || null,
+                    skills: linked(node.id, 'PROFICIENT_IN', 'Skill'),
+                    projects: linked(node.id, 'WORKS_ON', 'Project'),
+                    managerId: managerOf(node.id),
+                    reportIds: reportsOf(node.id)
+                });
+            }
+        }
+
+        function positionRank(title) {
+            const text = (title || '').toLowerCase();
+            if (/(cto|ceo|cfo|coo|cio|cmo|chro|cpo|ciso|chief|president)/.test(text)) return 0;
+            if (/(director|vp\b|vice president|head|chef)/.test(text)) return 1;
+            if (/(manager|lead)/.test(text)) return 2;
+            if (/(senior|sr\.?\b|principal|staff)/.test(text)) return 3;
+            if (/(junior|jr\.?\b|intern|assistant|trainee)/.test(text)) return 5;
+            return 4;
+        }
+        const compareMembers = (a, b) =>
+            positionRank(a.pos && a.pos.label) - positionRank(b.pos && b.pos.label) ||
+            a.name.localeCompare(b.name);
+
+        // ------------------------------------------------------------------
+        // Small DOM helpers
+        // ------------------------------------------------------------------
+        function el(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined && text !== null) node.textContent = text;
+            return node;
+        }
+        function initials(name) {
+            return name.split(/\s+/).filter(Boolean).slice(0, 2)
+                .map(word => word[0].toUpperCase()).join('');
+        }
+        function avatarColor(name) {
+            let hash = 0;
+            for (const ch of name) hash = (hash * 31 + ch.codePointAt(0)) % 360;
+            return `hsl(${hash}, 62%, 52%)`;
+        }
+        function avatarEl(name, className = 'avatar') {
+            const avatar = el('div', className, initials(name));
+            avatar.style.background = avatarColor(name);
+            return avatar;
+        }
+        function fold(text) {
+            return (text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        }
+
+        // ------------------------------------------------------------------
+        // Loading
+        // ------------------------------------------------------------------
+        async function load() {
+            try {
+                const response = await fetch('/graph');
+                if (!response.ok) throw new Error(`/graph returned ${response.status}`);
+                const data = await response.json();
+                state.nodes = data.nodes || [];
+                state.edges = data.edges || [];
+                state.byId = new Map(state.nodes.map(node => [node.id, node]));
+                state.employees = byType('Employee');
+                state.departments = byType('Department')
+                    .sort((a, b) => a.label.localeCompare(b.label));
+                buildModels();
+                render();
+            } catch (error) {
+                const root = document.getElementById('org-root');
+                root.innerHTML = '';
+                root.appendChild(el('div', 'empty', `Could not load the graph: ${error.message}`));
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Rendering
+        // ------------------------------------------------------------------
+        function render() {
+            applyI18n();
+            renderStats();
+            renderDeptFilter();
+
+            const root = document.getElementById('org-root');
+            root.innerHTML = '';
+            if (!state.employees.length) {
+                root.appendChild(el('div', 'empty', t('noData')));
+                return;
+            }
+
+            const seenDept = new Set();
+            for (const dept of state.departments) {
+                seenDept.add(dept.id);
+                if (state.filter !== null && dept.id !== state.filter) continue;
+                root.appendChild(renderDepartment(dept));
+            }
+            const orphans = [...state.models.values()].filter(m => !m.dept);
+            if (orphans.length && state.filter === null) {
+                root.appendChild(renderDepartment({ id: 'none', label: t('noDepartment') }, orphans));
+            }
+            applySearch();
+        }
+
+        function renderStats() {
+            const stats = document.getElementById('stats');
+            stats.innerHTML = '';
+            const managers = [...state.models.values()].filter(m => m.reportIds.length).length;
+            const entries = [
+                [state.employees.length, t('employees')],
+                [state.departments.length, t('departments')],
+                [managers, t('managers')],
+                [byType('Skill').length, t('skills')],
+                [byType('Project').length, t('projects')]
+            ];
+            for (const [count, label] of entries) {
+                const stat = el('div', 'stat');
+                stat.append(el('b', null, String(count)), el('span', null, label));
+                stats.appendChild(stat);
+            }
+        }
+
+        function renderDeptFilter() {
+            const container = document.getElementById('dept-filter');
+            container.innerHTML = '';
+            const makeChip = (label, id) => {
+                const chip = el('button', 'chip' + (state.filter === id ? ' active' : ''), label);
+                chip.onclick = () => { state.filter = id; render(); };
+                container.appendChild(chip);
+            };
+            makeChip(t('all'), null);
+            for (const dept of state.departments) {
+                const count = [...state.models.values()].filter(m => m.dept && m.dept.id === dept.id).length;
+                makeChip(`${dept.label} (${count})`, dept.id);
+            }
+        }
+
+        function renderDepartment(dept, providedMembers) {
+            const members = (providedMembers ||
+                [...state.models.values()].filter(m => (m.dept && m.dept.id === dept.id)))
+                .sort(compareMembers);
+            const inDept = new Set(members.map(m => m.id));
+
+            const section = el('section', 'dept-section');
+            const header = el('div', 'dept-header');
+            header.append(
+                el('div', 'dept-dot'),
+                el('h2', null, dept.label),
+                el('span', 'dept-count', `(${members.length})`),
+                el('span', 'dept-chevron', '▾')
+            );
+            header.onclick = () => section.classList.toggle('collapsed');
+
+            const body = el('div', 'dept-body');
+            const rendered = new Set();
+
+            const roots = members.filter(m => !m.managerId || !inDept.has(m.managerId));
+            const treeRoots = roots.filter(m => m.reportIds.some(id => inDept.has(id)));
+            if (treeRoots.length) {
+                body.appendChild(el('div', 'group-label', t('reportingLines')));
+                const tree = el('div', 'tree');
+                for (const root of treeRoots) {
+                    if (rendered.has(root.id)) continue;
+                    tree.appendChild(renderBranch(root, inDept, rendered, new Set()));
+                }
+                body.appendChild(tree);
+            }
+
+            if (!members.length) body.appendChild(el('div', 'empty', t('noData')));
+
+            const loose = members.filter(m => !rendered.has(m.id));
+            if (loose.length) {
+                body.appendChild(el('div', 'group-label', `${t('teamMembers')} (${loose.length})`));
+                const grid = el('div', 'members');
+                for (const member of loose) grid.appendChild(renderCard(member, {}));
+                body.appendChild(grid);
+            }
+
+            section.append(header, body);
+            return section;
+        }
+
+        function renderBranch(member, inDept, rendered, stack) {
+            rendered.add(member.id);
+            const branch = el('div', 'branch');
+            const kids = member.reportIds
+                .filter(id => inDept.has(id) && !rendered.has(id))
+                .map(id => state.models.get(id))
+                .filter(Boolean)
+                .sort(compareMembers);
+
+            const card = renderCard(member, { manager: kids.length > 0, hasKids: kids.length > 0 });
+            branch.appendChild(card);
+
+            if (kids.length && !stack.has(member.id)) {
+                const nextStack = new Set(stack).add(member.id);
+                const reports = el('div', 'reports');
+                for (const kid of kids) {
+                    if (rendered.has(kid.id)) continue;
+                    reports.appendChild(renderBranch(kid, inDept, rendered, nextStack));
+                }
+                branch.appendChild(reports);
+
+                const toggle = card.querySelector('.toggle');
+                if (toggle) {
+                    toggle.onclick = event => {
+                        event.stopPropagation();
+                        branch.classList.toggle('collapsed');
+                        toggle.textContent = branch.classList.contains('collapsed') ? '+' : '−';
+                    };
+                }
+            }
+            return branch;
+        }
+
+        function renderCard(member, options = {}) {
+            const card = el('div', 'card' + (options.manager ? ' manager' : ''));
+            card.dataset.empId = member.id;
+            card.tabIndex = 0;
+            card.setAttribute('role', 'button');
+            card.setAttribute('aria-label', member.name);
+
+            const main = el('div', 'card-main');
+            main.append(
+                el('div', 'card-name', member.name),
+                el('div', 'card-pos', member.pos ? member.pos.label : t('noPosition'))
+            );
+            card.append(avatarEl(member.name), main);
+
+            const badges = el('div', 'card-badges');
+            if (member.reportIds.length) {
+                const badge = el('span', 'badge reports', `↳ ${member.reportIds.length}`);
+                badge.title = `${member.reportIds.length} ${t('reports')}`;
+                badges.appendChild(badge);
+            }
+            if (member.skills.length) {
+                const badge = el('span', 'badge', String(member.skills.length));
+                badge.title = `${member.skills.length} ${t('skills').toLowerCase()}`;
+                badges.appendChild(badge);
+            }
+            card.appendChild(badges);
+
+            if (options.hasKids) card.appendChild(el('button', 'toggle', '−'));
+
+            const open = () => openDetail(member.id);
+            card.onclick = open;
+            card.onkeydown = event => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    open();
+                }
+            };
+            return card;
+        }
+
+        // ------------------------------------------------------------------
+        // Detail panel
+        // ------------------------------------------------------------------
+        function openDetail(id) {
+            const member = state.models.get(id);
+            if (!member) return;
+
+            document.getElementById('detail-avatar').replaceWith(
+                Object.assign(avatarEl(member.name), { id: 'detail-avatar' })
+            );
+            document.getElementById('detail-name').textContent = member.name;
+            document.getElementById('detail-pos').textContent =
+                member.pos ? member.pos.label : t('noPosition');
+
+            const body = document.getElementById('detail-body');
+            body.innerHTML = '';
+
+            const row = (heading, nodes) => {
+                const wrapper = el('div', 'detail-row');
+                wrapper.appendChild(el('h4', null, heading));
+                if (!nodes.length) {
+                    wrapper.appendChild(el('span', 'muted', '—'));
+                } else {
+                    for (const node of nodes) wrapper.appendChild(node);
+                }
+                body.appendChild(wrapper);
+            };
+            const tag = (className, text, onClick) => {
+                const node = el(onClick ? 'button' : 'span', `tag ${className}`, text);
+                if (onClick) {
+                    node.onclick = onClick;
+                    node.style.border = 'none';
+                    node.style.font = 'inherit';
+                    node.style.fontSize = '12px';
+                }
+                return node;
+            };
+
+            row(t('department'), member.dept ? [tag('dept', member.dept.label)] : []);
+            row(t('position'), member.pos ? [tag('pos', member.pos.label)] : []);
+            row(t('manager'), member.managerId && state.models.get(member.managerId)
+                ? [tag('person', state.models.get(member.managerId).name, () => openDetail(member.managerId))]
+                : []);
+            row(t('directReports'), member.reportIds
+                .map(reportId => state.models.get(reportId))
+                .filter(Boolean)
+                .map(report => tag('person', report.name, () => openDetail(report.id))));
+            row(t('skills'), member.skills.map(skill => tag('skill', skill.label)));
+            row(t('projects'), member.projects.map(project => tag('project', project.label)));
+
+            document.getElementById('detail-panel').classList.add('open');
+            document.getElementById('backdrop').classList.add('open');
+        }
+
+        function closeDetail() {
+            document.getElementById('detail-panel').classList.remove('open');
+            document.getElementById('backdrop').classList.remove('open');
+        }
+
+        // ------------------------------------------------------------------
+        // Search, expansion and language
+        // ------------------------------------------------------------------
+        function memberMatches(member, needle) {
+            const haystack = [
+                member.name,
+                member.pos && member.pos.label,
+                member.dept && member.dept.label,
+                ...member.skills.map(skill => skill.label),
+                ...member.projects.map(project => project.label)
+            ];
+            return haystack.some(text => fold(text).includes(needle));
+        }
+
+        function applySearch() {
+            const needle = fold(state.search.trim());
+            let count = 0;
+            document.querySelectorAll('[data-emp-id]').forEach(card => {
+                const member = state.models.get(card.dataset.empId);
+                const match = !needle || (member && memberMatches(member, needle));
+                card.classList.toggle('dim', Boolean(needle) && !match);
+                if (needle && match) count++;
+            });
+            if (needle) {
+                document.querySelectorAll('.branch.collapsed').forEach(branch => {
+                    branch.classList.remove('collapsed');
+                    const toggle = branch.querySelector(':scope > .card .toggle');
+                    if (toggle) toggle.textContent = '−';
+                });
+            }
+            const status = document.getElementById('search-count');
+            if (!needle) {
+                status.textContent = '';
+            } else {
+                status.textContent = count ? `${count} ${t('matches')}` : t('noMatches');
+            }
+        }
+
+        document.getElementById('search-input').addEventListener('input', event => {
+            state.search = event.target.value;
+            applySearch();
+        });
+
+        document.getElementById('expand-all').onclick = () => {
+            document.querySelectorAll('.branch.collapsed, .dept-section.collapsed').forEach(section => {
+                section.classList.remove('collapsed');
+            });
+            document.querySelectorAll('.toggle').forEach(toggle => { toggle.textContent = '−'; });
+        };
+        document.getElementById('collapse-all').onclick = () => {
+            document.querySelectorAll('.branch').forEach(branch => {
+                if (branch.querySelector('.reports')) branch.classList.add('collapsed');
+            });
+            document.querySelectorAll('.toggle').forEach(toggle => { toggle.textContent = '+'; });
+        };
+
+        document.querySelectorAll('#lang-selector button').forEach(button => {
+            button.onclick = () => {
+                lang = button.dataset.lang;
+                document.querySelectorAll('#lang-selector button').forEach(other => {
+                    other.classList.toggle('active', other === button);
+                });
+                render();
+            };
+        });
+
+        document.getElementById('detail-close').onclick = closeDetail;
+        document.getElementById('backdrop').onclick = closeDetail;
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') closeDetail();
+        });
+
+        // A tiny status next to the search box, created here so the markup
+        // above stays free of empty placeholders.
+        (function addSearchStatus() {
+            const status = el('span', 'dept-count', '');
+            status.id = 'search-count';
+            status.style.marginLeft = '8px';
+            status.style.whiteSpace = 'nowrap';
+            document.getElementById('header-search').appendChild(status);
+        })();
+
+        load();
+    </script>
+</body>
+</html>

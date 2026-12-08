@@ -1,4 +1,7 @@
-# Relskills — Knowledge Graph of Skills & Relationships
+# Relskills
+
+An HR knowledge graph of employees, skills, positions, departments and
+projects, stored in Relate and explored through a Cytoscape.js dashboard.
 
 New project inspired by [HRGraph2](https://github.com/Maringen/HRGraph2): an HR
 knowledge graph with a Cytoscape.js graph view, served by a backend.
@@ -6,6 +9,59 @@ knowledge graph with a Cytoscape.js graph view, served by a backend.
 **Relskills** stores *skills* and the *relationships* between people, skills,
 positions, departments and projects in a graph database, and visualizes it with
 the Cytoscape view.
+
+## Use case
+
+The project answers questions like *"who knows Python?"*, *"who reports to
+John Smith?"* or *"how many employees are in Engineering?"* over a single
+connected dataset. The relationships are the point: an employee is
+`PROFICIENT_IN` a skill, `HAS_POSITION` at a role, `WORKS_IN` a department,
+`WORKS_ON` a project and `REPORTS_TO` a manager, so a skill can be followed to
+the people who have it, and a person to their team and projects.
+
+## How it uses Relate
+
+- **Mode:** single file (`RELATE_DATABASE=./relskills.rl`, or
+  `/data/relskills.rl` in the container). `:memory:` is supported and used for
+  ephemeral runs and tests.
+- **Why this mode:** Relate is embedded, so there is no database server to
+  install or operate. A single file is trivial to mount as a Docker volume,
+  back up or reset (delete it), and it persists the whole demo graph across
+  restarts. In-memory mode keeps tests and throwaway queries isolated.
+- **What the graph models:** `Employee`, `Skill`, `Position`, `Department` and
+  `Project` nodes, connected by `PROFICIENT_IN`, `HAS_POSITION`, `WORKS_IN`,
+  `WORKS_ON` and `REPORTS_TO`. Cypher is executed through the `relate` crate
+  (`Connection::query` / `query_with_params`), and relationships are written
+  with `MERGE` match-or-create semantics.
+
+## Setup and run
+
+Prerequisites: a Rust toolchain (rustup), or Docker for the container path.
+
+```bash
+cargo run                          # http://127.0.0.1:5000
+# or
+docker compose up --build          # same dashboard, data on a volume
+```
+
+A first result in seconds:
+
+```bash
+curl http://127.0.0.1:5000/health
+curl http://127.0.0.1:5000/graph
+curl -X POST http://127.0.0.1:5000/query \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"MATCH (e:Employee) RETURN count(e) AS employees"}'
+```
+
+Then open <http://127.0.0.1:5000> for the graph view and the Query Chat. See
+[Quick start](#quick-start) and [Docker](#docker) for environment variables.
+
+## Where the data lives
+
+- Local runs: `./relskills.rl` (single file, gitignored).
+- Docker: `/data/relskills.rl` inside the container, on the
+  `relskills-data` volume.
 
 ## Database: Relate (Neo4j)
 
@@ -130,6 +186,7 @@ access control.
 | Method | Endpoint | Description |
 | --- | --- | --- |
 | GET | `/` | Serves the Cytoscape graph view |
+| GET | `/org` | Serves the org chart view (employees by department and reporting line) |
 | GET | `/graph` | Returns `{nodes: [...], edges: [...]}` for the Cytoscape view |
 | POST | `/query` | Runs Cypher or natural-language queries (see below) |
 | POST | `/relate` | Creates (merges) a relationship between two nodes |
@@ -210,6 +267,7 @@ and adapted for Relskills:
 - Fetches `/graph` for the graph data, renders nodes / edges with typed colors
 - Filter panel (node types, skills, departments, employees, positions, projects)
 - Search, legend, zoom / fit controls, chat query panel (NL + Cypher mode)
+- Org chart view at `/org`: departments, reporting trees and team members, with search, per-department filters, EN/FR/IT/DE labels and a detail panel
 - NL query answers highlight the matched nodes (and the edges connecting them)
   in the graph view; the API returns their element ids in `highlights`
 - Draggable filter / legend / chat panels, tooltips, neighborhood highlighting

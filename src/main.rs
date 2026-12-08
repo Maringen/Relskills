@@ -112,25 +112,30 @@ fn static_dir() -> String {
         .unwrap_or_else(|_| concat!(env!("CARGO_MANIFEST_DIR"), "/static").to_string())
 }
 
-async fn serve_static() -> Result<Html<String>, AppError> {
-    let path = std::path::Path::new(&static_dir()).join("graph-view-cytoscape.html");
-    let html = std::fs::read_to_string(&path).map_err(|e| AppError {
-        status: StatusCode::INTERNAL_SERVER_ERROR,
-        message: format!("failed to read {}: {}", path.display(), e),
-    })?;
+/// Read a page from the static asset directory.
+async fn read_static(relative: &str) -> Result<Html<String>, AppError> {
+    let path = std::path::Path::new(&static_dir()).join(relative);
+    let html = tokio::fs::read_to_string(&path)
+        .await
+        .map_err(|e| AppError {
+            status: StatusCode::INTERNAL_SERVER_ERROR,
+            message: format!("failed to read {}: {}", path.display(), e),
+        })?;
     Ok(Html(html))
+}
+
+async fn serve_static() -> Result<Html<String>, AppError> {
+    read_static("graph-view-cytoscape.html").await
+}
+
+/// Org chart: employees grouped by department and reporting line.
+async fn serve_org() -> Result<Html<String>, AppError> {
+    read_static("graph-view-org.html").await
 }
 
 /// Product demo generated with Demoday, served from the same static assets.
 async fn serve_demo() -> Result<Html<String>, AppError> {
-    let path = std::path::Path::new(&static_dir())
-        .join("demos")
-        .join("demoday.html");
-    let html = std::fs::read_to_string(&path).map_err(|e| AppError {
-        status: StatusCode::INTERNAL_SERVER_ERROR,
-        message: format!("failed to read {}: {}", path.display(), e),
-    })?;
-    Ok(Html(html))
+    read_static("demos/demoday.html").await
 }
 
 async fn health(State(state): State<AppState>) -> Result<Json<JsonValue>, AppError> {
@@ -321,6 +326,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let app = Router::new()
         .route("/", get(serve_static))
+        .route("/org", get(serve_org))
         .route("/demos/demoday.html", get(serve_demo))
         .route("/health", get(health))
         .route("/graph", get(get_graph))
