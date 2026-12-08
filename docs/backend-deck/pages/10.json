@@ -4,74 +4,544 @@
   "layout": "two_column_comparison",
   "background": "#FFFFFF",
   "elements": [
-    { "type": "text", "x": 80, "y": 62, "w": 700, "h": 24, "valign": "top", "paragraphs": [
-      { "runs": [{ "text": "TRANSLATION", "sizePt": 13, "bold": true, "color": "#667EEA", "font": "JetBrains Mono" }] }
-    ]},
-    { "type": "text", "x": 80, "y": 90, "w": 1050, "h": 54, "valign": "top", "paragraphs": [
-      { "runs": [{ "text": "Four shapes the translator emits", "sizePt": 40, "bold": true, "color": "#14172B", "font": "Inter" }] }
-    ]},
-    { "type": "text", "x": 80, "y": 152, "w": 640, "h": 26, "valign": "top", "paragraphs": [
-      { "runs": [{ "text": "One MATCH, one WHERE, element ids in the RETURN.", "sizePt": 15, "color": "#5B6178", "font": "Inter" }] }
-    ]},
-
-    { "type": "shape", "shape": "roundRect", "x": 80, "y": 190, "w": 640, "h": 330, "fill": "#0F1424" },
-    { "type": "text", "x": 112, "y": 206, "w": 580, "h": 22, "valign": "top", "paragraphs": [
-      { "runs": [{ "text": "“who knows Python?”  →  skill_query()", "sizePt": 11, "color": "#8B93B0", "font": "JetBrains Mono" }] }
-    ]},
-    { "type": "text", "x": 112, "y": 234, "w": 580, "h": 106, "valign": "top", "paragraphs": [
-      { "spaceAfterPt": 3, "runs": [{ "text": "MATCH (e:Employee)-[r]->(s:Skill)", "sizePt": 11, "color": "#E7EAF6", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 3, "runs": [{ "text": "WHERE toLower(coalesce(s.name,''))", "sizePt": 11, "color": "#E7EAF6", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 3, "runs": [{ "text": "    = toLower('Python')", "sizePt": 11, "color": "#E7EAF6", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 3, "runs": [{ "text": "RETURN DISTINCT elementId(e) AS employee_id,", "sizePt": 11, "color": "#B9A6FF", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 3, "runs": [{ "text": "  e.name AS employee, elementId(s) AS skill_id", "sizePt": 11, "color": "#B9A6FF", "font": "JetBrains Mono" }] }
-    ]},
-
-    { "type": "text", "x": 112, "y": 352, "w": 580, "h": 22, "valign": "top", "paragraphs": [
-      { "runs": [{ "text": "“who reports to John Smith?”  →  the employee edge", "sizePt": 11, "color": "#8B93B0", "font": "JetBrains Mono" }] }
-    ]},
-    { "type": "text", "x": 112, "y": 380, "w": 580, "h": 82, "valign": "top", "paragraphs": [
-      { "spaceAfterPt": 3, "runs": [{ "text": "MATCH (e:Employee)-[r]->(m:Employee)", "sizePt": 11, "color": "#E7EAF6", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 3, "runs": [{ "text": "WHERE toLower(coalesce(m.name,'')) = toLower('John Smith')", "sizePt": 11, "color": "#E7EAF6", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 3, "runs": [{ "text": "RETURN elementId(e) AS employee_id, e.name AS employee, …", "sizePt": 11, "color": "#B9A6FF", "font": "JetBrains Mono" }] }
-    ]},
-    { "type": "text", "x": 112, "y": 478, "w": 580, "h": 24, "valign": "top", "paragraphs": [
-      { "runs": [{ "text": "department, position and project swap one label; 'who is X' adds an OPTIONAL MATCH", "sizePt": 10, "color": "#8B93B0", "font": "JetBrains Mono" }] }
-    ]},
-
-    { "type": "text", "x": 760, "y": 190, "w": 440, "h": 22, "valign": "top", "paragraphs": [
-      { "runs": [{ "text": "ten outcomes, in order", "sizePt": 12, "bold": true, "color": "#5B6178", "font": "JetBrains Mono" }] }
-    ]},
-    { "type": "text", "x": 760, "y": 226, "w": 130, "h": 300, "valign": "top", "paragraphs": [
-      { "spaceAfterPt": 10, "runs": [{ "text": "reports to", "sizePt": 12, "color": "#14172B", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 10, "runs": [{ "text": "position", "sizePt": 12, "color": "#14172B", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 10, "runs": [{ "text": "project", "sizePt": 12, "color": "#14172B", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 10, "runs": [{ "text": "skill", "sizePt": 12, "color": "#14172B", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 10, "runs": [{ "text": "department", "sizePt": 12, "color": "#14172B", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 10, "runs": [{ "text": "how many", "sizePt": 12, "color": "#14172B", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 10, "runs": [{ "text": "list / show", "sizePt": 12, "color": "#14172B", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 10, "runs": [{ "text": "who is", "sizePt": 12, "color": "#14172B", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 10, "runs": [{ "text": "a bare name", "sizePt": 12, "color": "#14172B", "font": "JetBrains Mono" }] },
-      { "runs": [{ "text": "nothing", "sizePt": 12, "color": "#14172B", "font": "JetBrains Mono" }] }
-    ]},
-    { "type": "text", "x": 900, "y": 226, "w": 300, "h": 300, "valign": "top", "paragraphs": [
-      { "spaceAfterPt": 10, "runs": [{ "text": "Employee → Employee", "sizePt": 12, "color": "#5B6178", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 10, "runs": [{ "text": "HAS_POSITION", "sizePt": 12, "color": "#5B6178", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 10, "runs": [{ "text": "WORKS_ON", "sizePt": 12, "color": "#5B6178", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 10, "runs": [{ "text": "PROFICIENT_IN", "sizePt": 12, "color": "#5B6178", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 10, "runs": [{ "text": "WORKS_IN", "sizePt": 12, "color": "#5B6178", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 10, "runs": [{ "text": "count(n)", "sizePt": 12, "color": "#5B6178", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 10, "runs": [{ "text": "MATCH (x:Label)", "sizePt": 12, "color": "#5B6178", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 10, "runs": [{ "text": "OPTIONAL MATCH", "sizePt": 12, "color": "#5B6178", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 10, "runs": [{ "text": "the label decides", "sizePt": 12, "color": "#5B6178", "font": "JetBrains Mono" }] },
-      { "runs": [{ "text": "localized help", "sizePt": 12, "color": "#5B6178", "font": "JetBrains Mono" }] }
-    ]},
-
-    { "type": "text", "x": 80, "y": 556, "w": 900, "h": 26, "valign": "top", "paragraphs": [
-      { "runs": [{ "text": "No rule matched? to_cypher() returns None and the handler answers with help_text(lang).", "sizePt": 14, "color": "#5B6178", "font": "Inter" }] }
-    ]},
-
-    { "type": "text", "x": 1140, "y": 676, "w": 60, "h": 20, "valign": "top", "paragraphs": [
-      { "align": "right", "runs": [{ "text": "10", "sizePt": 12, "color": "#5B6178", "font": "JetBrains Mono" }] }
-    ]}
+    {
+      "type": "text",
+      "x": 80,
+      "y": 62,
+      "w": 700,
+      "h": 24,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "TRANSLATION",
+              "sizePt": 13,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 90,
+      "w": 1050,
+      "h": 54,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Four shapes the translator emits",
+              "sizePt": 40,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 152,
+      "w": 640,
+      "h": 26,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "One MATCH, one WHERE, values bound as $parameters, element ids in the RETURN.",
+              "sizePt": 15,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 80,
+      "y": 190,
+      "w": 640,
+      "h": 330,
+      "fill": "#0F1424"
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 206,
+      "w": 580,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "“who knows Python?”  →  skill_query()",
+              "sizePt": 11,
+              "color": "#8B93B0",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 234,
+      "w": 580,
+      "h": 106,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "spaceAfterPt": 3,
+          "runs": [
+            {
+              "text": "MATCH (e:Employee)-[r]->(s:Skill)",
+              "sizePt": 11,
+              "color": "#E7EAF6",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 3,
+          "runs": [
+            {
+              "text": "WHERE toLower(coalesce(s.name,''))",
+              "sizePt": 11,
+              "color": "#E7EAF6",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 3,
+          "runs": [
+            {
+              "text": "    = toLower($name)",
+              "sizePt": 11,
+              "color": "#E7EAF6",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 3,
+          "runs": [
+            {
+              "text": "RETURN DISTINCT elementId(e) AS employee_id,",
+              "sizePt": 11,
+              "color": "#B9A6FF",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 3,
+          "runs": [
+            {
+              "text": "  e.name AS employee, elementId(s) AS skill_id",
+              "sizePt": 11,
+              "color": "#B9A6FF",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 352,
+      "w": 580,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "“who reports to John Smith?”  →  the employee edge",
+              "sizePt": 11,
+              "color": "#8B93B0",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 380,
+      "w": 580,
+      "h": 82,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "spaceAfterPt": 3,
+          "runs": [
+            {
+              "text": "MATCH (e:Employee)-[r]->(m:Employee)",
+              "sizePt": 11,
+              "color": "#E7EAF6",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 3,
+          "runs": [
+            {
+              "text": "WHERE toLower(coalesce(m.name,'')) = toLower($name)",
+              "sizePt": 11,
+              "color": "#E7EAF6",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 3,
+          "runs": [
+            {
+              "text": "RETURN elementId(e) AS employee_id, e.name AS employee, …",
+              "sizePt": 11,
+              "color": "#B9A6FF",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 478,
+      "w": 580,
+      "h": 24,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "department, position and project swap one label; 'who is X' adds an OPTIONAL MATCH",
+              "sizePt": 10,
+              "color": "#8B93B0",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 760,
+      "y": 190,
+      "w": 440,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "ten outcomes, in order",
+              "sizePt": 12,
+              "bold": true,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 760,
+      "y": 226,
+      "w": 130,
+      "h": 300,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "spaceAfterPt": 10,
+          "runs": [
+            {
+              "text": "reports to",
+              "sizePt": 12,
+              "color": "#14172B",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 10,
+          "runs": [
+            {
+              "text": "position",
+              "sizePt": 12,
+              "color": "#14172B",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 10,
+          "runs": [
+            {
+              "text": "project",
+              "sizePt": 12,
+              "color": "#14172B",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 10,
+          "runs": [
+            {
+              "text": "skill",
+              "sizePt": 12,
+              "color": "#14172B",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 10,
+          "runs": [
+            {
+              "text": "department",
+              "sizePt": 12,
+              "color": "#14172B",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 10,
+          "runs": [
+            {
+              "text": "how many",
+              "sizePt": 12,
+              "color": "#14172B",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 10,
+          "runs": [
+            {
+              "text": "list / show",
+              "sizePt": 12,
+              "color": "#14172B",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 10,
+          "runs": [
+            {
+              "text": "who is",
+              "sizePt": 12,
+              "color": "#14172B",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 10,
+          "runs": [
+            {
+              "text": "a bare name",
+              "sizePt": 12,
+              "color": "#14172B",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "runs": [
+            {
+              "text": "nothing",
+              "sizePt": 12,
+              "color": "#14172B",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 900,
+      "y": 226,
+      "w": 300,
+      "h": 300,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "spaceAfterPt": 10,
+          "runs": [
+            {
+              "text": "Employee → Employee",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 10,
+          "runs": [
+            {
+              "text": "HAS_POSITION",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 10,
+          "runs": [
+            {
+              "text": "WORKS_ON",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 10,
+          "runs": [
+            {
+              "text": "PROFICIENT_IN",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 10,
+          "runs": [
+            {
+              "text": "WORKS_IN",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 10,
+          "runs": [
+            {
+              "text": "count(n)",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 10,
+          "runs": [
+            {
+              "text": "MATCH (x:Label)",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 10,
+          "runs": [
+            {
+              "text": "OPTIONAL MATCH",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 10,
+          "runs": [
+            {
+              "text": "the label decides",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "runs": [
+            {
+              "text": "localized help",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 556,
+      "w": 900,
+      "h": 26,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "No rule matched? translate() returns Help and the handler answers with help_text(lang).",
+              "sizePt": 14,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 1140,
+      "y": 676,
+      "w": 60,
+      "h": 20,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "align": "right",
+          "runs": [
+            {
+              "text": "10",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

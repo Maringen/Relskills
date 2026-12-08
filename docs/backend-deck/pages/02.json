@@ -108,7 +108,7 @@
         {
           "runs": [
             {
-              "text": "243 lines",
+              "text": "426 lines",
               "sizePt": 13,
               "color": "#5B6178",
               "font": "Inter"
@@ -150,7 +150,7 @@
           "lineSpacingPct": 128,
           "runs": [
             {
-              "text": "11 routes, one shared AppState, every error as JSON. Serves the dashboard HTML straight from static/.",
+              "text": "14 routes, one shared AppState, every error as JSON. Serves the dashboard, org chart and network views from static/.",
               "sizePt": 15,
               "color": "#5B6178",
               "font": "Inter"
@@ -241,7 +241,7 @@
         {
           "runs": [
             {
-              "text": "778 lines",
+              "text": "853 lines",
               "sizePt": 13,
               "color": "#5B6178",
               "font": "Inter"
@@ -283,7 +283,7 @@
           "lineSpacingPct": 128,
           "runs": [
             {
-              "text": "Opens the Relate store, seeds 49 nodes when the store is empty, runs Cypher, maps values to JSON.",
+              "text": "Opens the Relate store, seeds 100 nodes when the store is empty, runs Cypher, maps values to JSON.",
               "sizePt": 15,
               "color": "#5B6178",
               "font": "Inter"
@@ -374,7 +374,7 @@
         {
           "runs": [
             {
-              "text": "921 lines",
+              "text": "2,218 lines",
               "sizePt": 13,
               "color": "#5B6178",
               "font": "Inter"
@@ -416,7 +416,7 @@
           "lineSpacingPct": 128,
           "runs": [
             {
-              "text": "English, French, Italian and German questions into Cypher — keyword rules, no model, no API call.",
+              "text": "English, French, Italian and German questions into parameterised Cypher — intent and slots, no model, no API call.",
               "sizePt": 15,
               "color": "#5B6178",
               "font": "Inter"
@@ -436,7 +436,7 @@
         {
           "runs": [
             {
-              "text": "16 unit tests",
+              "text": "45 unit tests",
               "sizePt": 11,
               "color": "#764BA2",
               "font": "JetBrains Mono"
@@ -456,7 +456,7 @@
         {
           "runs": [
             {
-              "text": "1,942 lines of Rust · 3 direct dependencies · no JavaScript on the server",
+              "text": "3,497 lines of Rust · 5 direct dependencies · no JavaScript on the server",
               "sizePt": 15,
               "color": "#5B6178",
               "font": "Inter"

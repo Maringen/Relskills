@@ -1,40 +1,40 @@
 {
   "topic": "Relskills backend — the Rust graph API behind the demo",
-  "core_hook": "1,942 lines of Rust, three crates and no LLM: every question the Query Chat answers is a hand-written rule turned into Cypher.",
+  "core_hook": "3,497 lines of Rust, three source files and no LLM: every question the Query Chat answers is a hand-written rule turned into parameterised Cypher.",
   "pages": [
     {
       "title": "The Relskills backend",
       "type": "cover",
       "layout": "cover_dark_minimal",
-      "brief": "Title 'The Relskills backend'. Subtitle 'How 1,942 lines of Rust answer “Who knows Python?”'. Presenter line: 'Rust · Axum · Relate (Neo4j embedded)'. Visual anchor: a small node graph built from circles and labels on the right, in the dashboard's node colours, labelled Employee / Skill / Department / Position / Project.",
+      "brief": "Title 'The Relskills backend'. Subtitle 'How 3,497 lines of Rust answer “Who knows Python?”'. Presenter line: 'Rust · Axum · Relate (Neo4j embedded)'. Visual anchor: a small node graph built from circles and labels on the right, in the dashboard's node colours, labelled Employee / Skill / Department / Position / Project.",
       "image_queries": []
     },
     {
       "title": "Three files, one job each",
       "type": "content",
       "layout": "three_column_cards",
-      "brief": "Three cards. main.rs — 243 lines, 'the HTTP shell': Axum router with 11 routes, shared state, JSON errors, serves the dashboard HTML. graph.rs — 778 lines, 'the graph service': opens the Relate store, seeds it when empty, runs Cypher, maps values to JSON. nl.rs — 921 lines, 'the translator': English, French, Italian and German questions turned into Cypher by rules, not a model. Footer line: '1,942 lines of Rust · 3 direct dependencies · no JavaScript on the server.'",
+      "brief": "Three cards. main.rs — 426 lines, 'the HTTP shell': Axum router with 14 routes, shared state, JSON errors, serves the dashboard HTML. graph.rs — 853 lines, 'the graph service': opens the Relate store, seeds it when empty, runs Cypher, maps values to JSON. nl.rs — 2,218 lines, 'the translator': English, French, Italian and German questions turned into a parameterised Cypher query by rules, not a model. Footer line: '3,497 lines of Rust · 5 direct dependencies · no JavaScript on the server.'",
       "image_queries": []
     },
     {
       "title": "What the backend actually is",
       "type": "data",
       "layout": "kpi_cards_row",
-      "brief": "Five figures, all counts: 11 routes in the Axum router; 3 direct dependencies (axum 0.8.9, tokio 1.54.1, relate 1.5.1); 5 node labels; 49 nodes and 64 relationships seeded on first start; 16 unit tests, all in nl.rs. Source line: Cargo.toml, Cargo.lock, src/*.rs, the store manifest.",
+      "brief": "Five figures, all counts: 14 routes in the Axum router; 5 direct dependencies (axum 0.8.9, tokio 1.54.1, serde, serde_json, relate 1.5.1); 5 node labels; 100 nodes and 166 relationships seeded on first start; 45 unit tests, 43 in nl.rs and 2 in main.rs. Source line: Cargo.toml, Cargo.lock, src/*.rs, the store manifest.",
       "image_queries": []
     },
     {
       "title": "One question, five steps",
       "type": "content",
       "layout": "timeline_horizontal",
-      "brief": "Timeline for POST /query with 'Who knows Python?'. 1 axum matches the route and deserialises QueryRequest — an empty query is 400. 2 the handler locks the graph mutex. 3 the mode is taken from the request, or guessed with looks_like_cypher(). 4 a natural question is translated by nl::to_cypher() against the live entity index; a Cypher statement runs as written. 5 Relate returns rows, the service formats lines and highlights, the handler answers JSON.",
+      "brief": "Timeline for POST /query with 'Who knows Python?'. 1 axum matches the route and deserialises QueryRequest — an empty query is 400. 2 the handler locks the graph mutex. 3 the mode is taken from the request, or guessed with looks_like_cypher(). 4 a natural question is translated by nl::translate() against the live entity index, returning a query with bound parameters, a clarification or help; a Cypher statement runs as written. 5 Relate returns rows, the service formats lines and highlights, the handler answers JSON.",
       "image_queries": []
     },
     {
       "title": "The HTTP shell: main.rs",
       "type": "content",
       "layout": "two_column_comparison",
-      "brief": "Left: the route table, grouped — GET /, /demos/demoday.html, /health, /graph; POST /query, /relate; POST /employees, /skills, /departments, /positions, /projects. Right: the state and the error contract. Code: AppState holds Arc<tokio::sync::Mutex<RelskillsGraph>>. Every failure becomes JSON {error: …} with 400 for an empty query or relationship type, 500 for a Relate error. Config from RELATE_DATABASE, BIND_ADDR, STATIC_DIR.",
+      "brief": "Left: the route table, grouped — GET /, /org, /network, /demos/demoday.html, /vendor/{*path}, /health, /graph; POST /query, /relate; POST /employees, /skills, /departments, /positions, /projects. Right: the state and the error contract. Code: AppState holds Arc<tokio::sync::Mutex<RelskillsGraph>>. Every failure becomes JSON {error: …} with 400 for an empty query or relationship type, 500 for a Relate error. Config from RELATE_DATABASE, BIND_ADDR, STATIC_DIR.",
       "image_queries": []
     },
     {
@@ -55,7 +55,7 @@
       "title": "The model is five nouns and five verbs",
       "type": "content",
       "layout": "two_column_comparison",
-      "brief": "Left: the relationship ledger, each row a coloured source dot, the relation name and a coloured target dot — Employee PROFICIENT_IN Skill, Employee WORKS_ON Project, Employee WORKS_IN Department, Employee HAS_POSITION Position, Employee REPORTS_TO Employee. Right: what the store holds — 13 Employee, 15 Skill, 13 Position, 5 Department, 3 Project (49 nodes) and 64 relationships. seed_if_empty() merges only when count(n) is 0; RELSKILLS_SEED=0 starts empty.",
+      "brief": "Left: the relationship ledger, each row a coloured source dot, the relation name and a coloured target dot — Employee PROFICIENT_IN Skill, Employee WORKS_ON Project, Employee WORKS_IN Department, Employee HAS_POSITION Position, Employee REPORTS_TO Employee. Right: what the store holds — 64 Employee, 15 Skill, 13 Position, 5 Department, 3 Project (100 nodes) and 166 relationships. seed_if_empty() merges only when count(n) is 0; RELSKILLS_SEED=0 starts empty.",
       "image_queries": []
     },
     {
@@ -69,7 +69,7 @@
       "title": "Four shapes the translator emits",
       "type": "content",
       "layout": "two_column_comparison",
-      "brief": "Skill: MATCH (e:Employee)-[r]->(s:Skill) WHERE toLower(s.name) = toLower('Python') RETURN elementId(e) AS employee_id, e.name AS employee. Department, Position, Project: the same pattern with the other label, matching name, title or id. Reporting: MATCH (e:Employee)-[r]->(m:Employee) filtered on the manager's name. Listing and counts: MATCH (s:Skill) RETURN … and MATCH (e:Employee) RETURN count(e). 'Who is X?' adds an OPTIONAL MATCH so the node and its people come back together.",
+      "brief": "Skill: MATCH (e:Employee)-[r]->(s:Skill) WHERE toLower(s.name) = toLower($name) RETURN elementId(e) AS employee_id, e.name AS employee. Department, Position, Project: the same pattern with the other label, matching name, title or id. Reporting: MATCH (e:Employee)-[r]->(m:Employee) filtered on the manager's name. Listing and counts: MATCH (s:Skill) RETURN … and MATCH (e:Employee) RETURN count(e). 'Who is X?' adds an OPTIONAL MATCH so the node and its people come back together.",
       "image_queries": []
     },
     {
@@ -90,7 +90,7 @@
       "title": "What the seed store holds",
       "type": "data",
       "layout": "chart_with_insight",
-      "brief": "Horizontal bars, one per label, dashboard colours: Skill 15, Employee 13, Position 13, Department 5, Project 3 (49 nodes). Insight: of the 64 relationships, 24 connect a person to a skill, 26 come from the two edges every employee gets (department and position), 8 are WORKS_ON and 6 are REPORTS_TO. Source: the store manifest on first start (49 node rows, 64 relationship rows).",
+      "brief": "Horizontal bars, one per label, dashboard colours: Employee 64, Skill 15, Position 13, Department 5, Project 3 (100 nodes). Insight: of the 166 relationships, 24 connect a person to a skill, 128 are the WORKS_IN + HAS_POSITION pair every employee gets, 8 are WORKS_ON and 6 are REPORTS_TO. Source: the store manifest on first start (100 node rows, 166 relationship rows).",
       "image_queries": []
     },
     {
@@ -104,7 +104,7 @@
       "title": "Read it in this order",
       "type": "closing",
       "layout": "closing_cta",
-      "brief": "Three file chips with their line counts: main.rs 243 — requests in, JSON out; graph.rs 778 — Cypher and the store; nl.rs 921 — questions to Cypher, with the 16 tests. Commands: cargo run · cargo test · docker compose up --build. Closing line: 'The demo page is static; everything it answers comes through these three files.'",
+      "brief": "Three file chips with their line counts: main.rs 426 — requests in, JSON out; graph.rs 853 — Cypher and the store; nl.rs 2,218 — questions to Cypher, with the 45 tests. Commands: cargo run · cargo test · docker compose up --build. Closing line: 'The demo page is static; everything it answers comes through these three files.'",
       "image_queries": []
     }
   ]

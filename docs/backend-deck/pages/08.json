@@ -232,7 +232,7 @@
         {
           "runs": [
             {
-              "text": "49 nodes  ·  64 relationships  ·  nothing else is in the store",
+              "text": "100 nodes  ·  166 relationships  ·  nothing else is in the store",
               "sizePt": 15,
               "bold": true,
               "color": "#14172B",
@@ -355,7 +355,7 @@
           "align": "right",
           "runs": [
             {
-              "text": "13",
+              "text": "64",
               "sizePt": 15,
               "bold": true,
               "color": "#14172B",

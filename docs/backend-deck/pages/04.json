@@ -358,7 +358,7 @@
           "lineSpacingPct": 128,
           "runs": [
             {
-              "text": "nl::to_cypher() reads a live entity index and returns a statement — or nothing.",
+              "text": "nl::translate() reads a live entity index and returns a query with $params, a clarification, or nothing.",
               "sizePt": 13,
               "color": "#5B6178",
               "font": "Inter"

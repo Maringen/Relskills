@@ -15,7 +15,7 @@
         {
           "runs": [
             {
-              "text": "nl.rs   ·   921 LINES",
+              "text": "nl.rs   ·   2,218 LINES",
               "sizePt": 13,
               "bold": true,
               "color": "#667EEA",
@@ -57,7 +57,7 @@
         {
           "runs": [
             {
-              "text": "Five stages, no network call: a question becomes a Cypher string or nothing at all.",
+              "text": "Five stages, no network call: a question becomes a parameterised query, a clarification, or nothing at all.",
               "sizePt": 15,
               "color": "#5B6178",
               "font": "Inter"
@@ -165,7 +165,7 @@
           "lineSpacingPct": 128,
           "runs": [
             {
-              "text": "Keyword lists in four languages pick one of nine shapes.",
+              "text": "Keyword lists in four languages pick an intent; entity names fill its slots.",
               "sizePt": 13,
               "color": "#5B6178",
               "font": "Inter"
@@ -219,7 +219,7 @@
           "lineSpacingPct": 128,
           "runs": [
             {
-              "text": "The longest known entity name found in the question, from the live index.",
+              "text": "Names resolved from the live index: accents folded, acronyms and one typo accepted.",
               "sizePt": 13,
               "color": "#5B6178",
               "font": "Inter"
@@ -242,7 +242,7 @@
           "align": "center",
           "runs": [
             {
-              "text": "build",
+              "text": "params",
               "sizePt": 15,
               "bold": true,
               "color": "#FFFFFF",
@@ -273,7 +273,7 @@
           "lineSpacingPct": 128,
           "runs": [
             {
-              "text": "The matching pattern — and element ids aliased as *_id.",
+              "text": "The pattern for the intent, with every value bound as a $parameter and ids aliased as *_id.",
               "sizePt": 13,
               "color": "#5B6178",
               "font": "Inter"
@@ -296,7 +296,7 @@
           "align": "center",
           "runs": [
             {
-              "text": "esc()",
+              "text": "guard",
               "sizePt": 15,
               "bold": true,
               "color": "#FFFFFF",
@@ -318,7 +318,7 @@
           "lineSpacingPct": 128,
           "runs": [
             {
-              "text": "Quotes and backslashes escaped, then the Cypher is returned — or None.",
+              "text": "An unsupported filter or competing entities return a clarification, not a wrong answer.",
               "sizePt": 13,
               "color": "#5B6178",
               "font": "Inter"
@@ -411,7 +411,7 @@
         {
           "runs": [
             {
-              "text": "all four resolve to the same MATCH on (s:Skill {name: 'Python'})",
+              "text": "all four resolve to the same MATCH on (s:Skill) WHERE … = toLower($name)",
               "sizePt": 11,
               "color": "#B9A6FF",
               "font": "JetBrains Mono"

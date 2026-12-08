@@ -57,7 +57,7 @@
         {
           "runs": [
             {
-              "text": "49 nodes by label, on the first start of an empty store.",
+              "text": "100 nodes by label, on the first start of an empty store.",
               "sizePt": 15,
               "color": "#5B6178",
               "font": "Inter"
@@ -91,13 +91,13 @@
       "shape": "roundRect",
       "x": 200,
       "y": 222,
-      "w": 600,
+      "w": 141,
       "h": 34,
       "fill": "#F44336"
     },
     {
       "type": "text",
-      "x": 812,
+      "x": 353,
       "y": 230,
       "w": 60,
       "h": 24,
@@ -141,13 +141,13 @@
       "shape": "roundRect",
       "x": 200,
       "y": 282,
-      "w": 520,
+      "w": 600,
       "h": 34,
       "fill": "#42A5F5"
     },
     {
       "type": "text",
-      "x": 732,
+      "x": 812,
       "y": 290,
       "w": 60,
       "h": 24,
@@ -156,7 +156,7 @@
         {
           "runs": [
             {
-              "text": "13",
+              "text": "64",
               "sizePt": 14,
               "bold": true,
               "color": "#14172B",
@@ -191,13 +191,13 @@
       "shape": "roundRect",
       "x": 200,
       "y": 342,
-      "w": 520,
+      "w": 122,
       "h": 34,
       "fill": "#FF9800"
     },
     {
       "type": "text",
-      "x": 732,
+      "x": 334,
       "y": 350,
       "w": 60,
       "h": 24,
@@ -241,13 +241,13 @@
       "shape": "roundRect",
       "x": 200,
       "y": 402,
-      "w": 200,
+      "w": 47,
       "h": 34,
       "fill": "#4CAF50"
     },
     {
       "type": "text",
-      "x": 412,
+      "x": 259,
       "y": 410,
       "w": 60,
       "h": 24,
@@ -291,13 +291,13 @@
       "shape": "roundRect",
       "x": 200,
       "y": 462,
-      "w": 120,
+      "w": 28,
       "h": 34,
       "fill": "#9C27B0"
     },
     {
       "type": "text",
-      "x": 332,
+      "x": 240,
       "y": 470,
       "w": 60,
       "h": 24,
@@ -421,7 +421,7 @@
           "lineSpacingPct": 124,
           "runs": [
             {
-              "text": "Source: the store manifest after first start — 49 node rows, 64 relationship rows.",
+              "text": "Source: the store manifest after first start — 100 node rows, 166 relationship rows.",
               "sizePt": 11,
               "color": "#5B6178",
               "font": "Inter"
@@ -463,7 +463,7 @@
           "lineSpacingPct": 128,
           "runs": [
             {
-              "text": "The densest slice of the 64. 26 more come from the two edges every employee gets; 8 are WORKS_ON and 6 are REPORTS_TO.",
+              "text": "The densest slice of the 166. 128 more are the WORKS_IN + HAS_POSITION pair every employee gets; 8 are WORKS_ON and 6 are REPORTS_TO.",
               "sizePt": 12,
               "color": "#5B6178",
               "font": "Inter"
@@ -495,7 +495,7 @@
     },
     {
       "type": "text",
-      "x": 380,
+      "x": 368,
       "y": 518,
       "w": 40,
       "h": 20,
@@ -505,7 +505,7 @@
           "align": "center",
           "runs": [
             {
-              "text": "5",
+              "text": "20",
               "sizePt": 10,
               "color": "#8B93B0",
               "font": "JetBrains Mono"
@@ -516,7 +516,7 @@
     },
     {
       "type": "text",
-      "x": 580,
+      "x": 555,
       "y": 518,
       "w": 40,
       "h": 20,
@@ -526,7 +526,7 @@
           "align": "center",
           "runs": [
             {
-              "text": "10",
+              "text": "40",
               "sizePt": 10,
               "color": "#8B93B0",
               "font": "JetBrains Mono"
@@ -537,7 +537,7 @@
     },
     {
       "type": "text",
-      "x": 780,
+      "x": 743,
       "y": 518,
       "w": 40,
       "h": 20,
@@ -547,7 +547,7 @@
           "align": "center",
           "runs": [
             {
-              "text": "15",
+              "text": "60",
               "sizePt": 10,
               "color": "#8B93B0",
               "font": "JetBrains Mono"

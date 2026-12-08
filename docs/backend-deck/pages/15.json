@@ -74,7 +74,7 @@
               "font": "JetBrains Mono"
             },
             {
-              "text": "  243  ·  requests in, JSON out",
+              "text": "  426  ·  requests in, JSON out",
               "sizePt": 15,
               "color": "#9AA2C4",
               "font": "Inter"
@@ -101,7 +101,7 @@
               "font": "JetBrains Mono"
             },
             {
-              "text": "  778  ·  Cypher and the store",
+              "text": "  853  ·  Cypher and the store",
               "sizePt": 15,
               "color": "#9AA2C4",
               "font": "Inter"
@@ -129,7 +129,7 @@
               "font": "JetBrains Mono"
             },
             {
-              "text": "  921  ·  questions to Cypher, 16 tests",
+              "text": "  2,218  ·  questions to Cypher, 45 tests",
               "sizePt": 15,
               "color": "#9AA2C4",
               "font": "Inter"
@@ -257,7 +257,7 @@
           "lineSpacingPct": 126,
           "runs": [
             {
-              "text": "No LLM, no API key, 16 tests.",
+              "text": "No LLM, no API key, 45 tests.",
               "sizePt": 16,
               "color": "#B9A6FF",
               "font": "Inter"

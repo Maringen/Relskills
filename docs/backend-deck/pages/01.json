@@ -68,7 +68,7 @@
           "lineSpacingPct": 118,
           "runs": [
             {
-              "text": "How 1,942 lines of Rust answer\n“Who knows Python?”",
+              "text": "How 3,497 lines of Rust answer\n“Who knows Python?”",
               "sizePt": 24,
               "color": "#9AA2C4",
               "font": "Inter"
@@ -121,7 +121,7 @@
         {
           "runs": [
             {
-              "text": "main.rs  ·  243",
+              "text": "main.rs  ·  426",
               "sizePt": 16,
               "bold": true,
               "color": "#FFFFFF",
@@ -175,7 +175,7 @@
         {
           "runs": [
             {
-              "text": "graph.rs  ·  778",
+              "text": "graph.rs  ·  853",
               "sizePt": 16,
               "bold": true,
               "color": "#FFFFFF",
@@ -229,7 +229,7 @@
         {
           "runs": [
             {
-              "text": "nl.rs  ·  921",
+              "text": "nl.rs  ·  2,218",
               "sizePt": 16,
               "bold": true,
               "color": "#FFFFFF",

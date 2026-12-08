@@ -4,89 +4,569 @@
   "layout": "two_column_comparison",
   "background": "#FFFFFF",
   "elements": [
-    { "type": "text", "x": 80, "y": 62, "w": 600, "h": 24, "valign": "top", "paragraphs": [
-      { "runs": [{ "text": "main.rs   ·   243 LINES", "sizePt": 13, "bold": true, "color": "#667EEA", "font": "JetBrains Mono" }] }
-    ]},
-    { "type": "text", "x": 80, "y": 90, "w": 900, "h": 54, "valign": "top", "paragraphs": [
-      { "runs": [{ "text": "The HTTP shell: main.rs", "sizePt": 40, "bold": true, "color": "#14172B", "font": "Inter" }] }
-    ]},
-    { "type": "text", "x": 80, "y": 152, "w": 900, "h": 26, "valign": "top", "paragraphs": [
-      { "runs": [{ "text": "Eleven routes in one Router, one piece of shared state, one error shape.", "sizePt": 15, "color": "#5B6178", "font": "Inter" }] }
-    ]},
-
-    { "type": "text", "x": 80, "y": 190, "w": 520, "h": 22, "valign": "top", "paragraphs": [
-      { "runs": [{ "text": "the surface", "sizePt": 12, "bold": true, "color": "#5B6178", "font": "JetBrains Mono" }] }
-    ]},
-    { "type": "shape", "shape": "roundRect", "x": 80, "y": 216, "w": 520, "h": 330, "fill": "#F4F5FC" },
-
-    { "type": "text", "x": 112, "y": 244, "w": 250, "h": 268, "valign": "top", "paragraphs": [
-      { "spaceAfterPt": 4, "runs": [{ "text": "GET", "sizePt": 12, "bold": true, "color": "#667EEA", "font": "JetBrains Mono" }, { "text": "  /", "sizePt": 12, "color": "#14172B", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 4, "runs": [{ "text": "GET", "sizePt": 12, "bold": true, "color": "#667EEA", "font": "JetBrains Mono" }, { "text": "  /demos/demoday.html", "sizePt": 12, "color": "#14172B", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 4, "runs": [{ "text": "GET", "sizePt": 12, "bold": true, "color": "#667EEA", "font": "JetBrains Mono" }, { "text": "  /health", "sizePt": 12, "color": "#14172B", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 4, "runs": [{ "text": "GET", "sizePt": 12, "bold": true, "color": "#667EEA", "font": "JetBrains Mono" }, { "text": "  /graph", "sizePt": 12, "color": "#14172B", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 4, "runs": [{ "text": "POST", "sizePt": 12, "bold": true, "color": "#764BA2", "font": "JetBrains Mono" }, { "text": "  /query", "sizePt": 12, "color": "#14172B", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 4, "runs": [{ "text": "POST", "sizePt": 12, "bold": true, "color": "#764BA2", "font": "JetBrains Mono" }, { "text": "  /relate", "sizePt": 12, "color": "#14172B", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 4, "runs": [{ "text": "POST", "sizePt": 12, "bold": true, "color": "#764BA2", "font": "JetBrains Mono" }, { "text": "  /employees", "sizePt": 12, "color": "#14172B", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 4, "runs": [{ "text": "POST", "sizePt": 12, "bold": true, "color": "#764BA2", "font": "JetBrains Mono" }, { "text": "  /skills", "sizePt": 12, "color": "#14172B", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 4, "runs": [{ "text": "POST", "sizePt": 12, "bold": true, "color": "#764BA2", "font": "JetBrains Mono" }, { "text": "  /departments", "sizePt": 12, "color": "#14172B", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 4, "runs": [{ "text": "POST", "sizePt": 12, "bold": true, "color": "#764BA2", "font": "JetBrains Mono" }, { "text": "  /positions", "sizePt": 12, "color": "#14172B", "font": "JetBrains Mono" }] },
-      { "runs": [{ "text": "POST", "sizePt": 12, "bold": true, "color": "#764BA2", "font": "JetBrains Mono" }, { "text": "  /projects", "sizePt": 12, "color": "#14172B", "font": "JetBrains Mono" }] }
-    ]},
-    { "type": "text", "x": 372, "y": 244, "w": 216, "h": 268, "valign": "top", "paragraphs": [
-      { "spaceAfterPt": 4, "runs": [{ "text": "dashboard", "sizePt": 12, "color": "#8B93B0", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 4, "runs": [{ "text": "DemoDay page", "sizePt": 12, "color": "#8B93B0", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 4, "runs": [{ "text": "status, timestamp", "sizePt": 12, "color": "#8B93B0", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 4, "runs": [{ "text": "nodes, edges", "sizePt": 12, "color": "#8B93B0", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 4, "runs": [{ "text": "natural or Cypher", "sizePt": 12, "color": "#8B93B0", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 4, "runs": [{ "text": "MERGE an edge", "sizePt": 12, "color": "#8B93B0", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 4, "runs": [{ "text": "CREATE one node", "sizePt": 12, "color": "#8B93B0", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 4, "runs": [{ "text": "CREATE one node", "sizePt": 12, "color": "#8B93B0", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 4, "runs": [{ "text": "CREATE one node", "sizePt": 12, "color": "#8B93B0", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 4, "runs": [{ "text": "CREATE one node", "sizePt": 12, "color": "#8B93B0", "font": "JetBrains Mono" }] },
-      { "runs": [{ "text": "CREATE one node", "sizePt": 12, "color": "#8B93B0", "font": "JetBrains Mono" }] }
-    ]},
-    { "type": "text", "x": 80, "y": 566, "w": 520, "h": 44, "valign": "top", "paragraphs": [
-      { "lineSpacingPct": 128, "runs": [{ "text": "Two HTML pages come from STATIC_DIR per request — no template engine.", "sizePt": 13, "color": "#5B6178", "font": "Inter" }] }
-    ]},
-
-    { "type": "text", "x": 640, "y": 190, "w": 560, "h": 22, "valign": "top", "paragraphs": [
-      { "runs": [{ "text": "the shape", "sizePt": 12, "bold": true, "color": "#5B6178", "font": "JetBrains Mono" }] }
-    ]},
-    { "type": "shape", "shape": "roundRect", "x": 640, "y": 216, "w": 560, "h": 186, "fill": "#0F1424" },
-    { "type": "text", "x": 668, "y": 236, "w": 504, "h": 152, "valign": "top", "paragraphs": [
-      { "spaceAfterPt": 2, "runs": [{ "text": "#[derive(Clone)]", "sizePt": 12, "color": "#8B93B0", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 2, "runs": [{ "text": "pub struct ", "sizePt": 12, "color": "#B9A6FF", "font": "JetBrains Mono" }, { "text": "AppState {", "sizePt": 12, "color": "#E7EAF6", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 2, "runs": [{ "text": "    pub graph: Arc<tokio::sync::Mutex<", "sizePt": 12, "color": "#E7EAF6", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 2, "runs": [{ "text": "        RelskillsGraph", "sizePt": 12, "color": "#B9A6FF", "font": "JetBrains Mono" }, { "text": ">>,", "sizePt": 12, "color": "#E7EAF6", "font": "JetBrains Mono" }] },
-      { "spaceAfterPt": 2, "runs": [{ "text": "}", "sizePt": 12, "color": "#E7EAF6", "font": "JetBrains Mono" }] }
-    ]},
-
-    { "type": "text", "x": 640, "y": 424, "w": 560, "h": 22, "valign": "top", "paragraphs": [
-      { "runs": [{ "text": "every failure is the same JSON", "sizePt": 12, "bold": true, "color": "#5B6178", "font": "JetBrains Mono" }] }
-    ]},
-    { "type": "text", "x": 640, "y": 452, "w": 560, "h": 26, "valign": "top", "paragraphs": [
-      { "runs": [{ "text": "400", "sizePt": 14, "bold": true, "color": "#764BA2", "font": "JetBrains Mono" }, { "text": "   empty query, empty relationship type", "sizePt": 14, "color": "#14172B", "font": "Inter" }] }
-    ]},
-    { "type": "text", "x": 640, "y": 482, "w": 560, "h": 26, "valign": "top", "paragraphs": [
-      { "runs": [{ "text": "500", "sizePt": 14, "bold": true, "color": "#764BA2", "font": "JetBrains Mono" }, { "text": "   any relate::Error, stringified", "sizePt": 14, "color": "#14172B", "font": "Inter" }] }
-    ]},
-    { "type": "text", "x": 640, "y": 512, "w": 560, "h": 22, "valign": "top", "paragraphs": [
-      { "runs": [{ "text": "{ \"error\": \"…\" }", "sizePt": 12, "color": "#5B6178", "font": "JetBrains Mono" }] }
-    ]},
-
-    { "type": "shape", "shape": "roundRect", "x": 640, "y": 552, "w": 560, "h": 104, "fill": "#EDEFFD" },
-    { "type": "text", "x": 664, "y": 570, "w": 512, "h": 22, "valign": "top", "paragraphs": [
-      { "runs": [{ "text": "configuration, all from the environment", "sizePt": 12, "bold": true, "color": "#5B6178", "font": "Inter" }] }
-    ]},
-    { "type": "text", "x": 664, "y": 598, "w": 512, "h": 24, "valign": "top", "paragraphs": [
-      { "runs": [{ "text": "RELATE_DATABASE · BIND_ADDR · STATIC_DIR", "sizePt": 13, "color": "#667EEA", "font": "JetBrains Mono" }] }
-    ]},
-    { "type": "text", "x": 664, "y": 626, "w": 512, "h": 22, "valign": "top", "paragraphs": [
-      { "runs": [{ "text": "RELSKILLS_SEED=0 skips the seed", "sizePt": 11, "color": "#5B6178", "font": "JetBrains Mono" }] }
-    ]},
-
-    { "type": "text", "x": 1140, "y": 676, "w": 60, "h": 20, "valign": "top", "paragraphs": [
-      { "align": "right", "runs": [{ "text": "05", "sizePt": 12, "color": "#5B6178", "font": "JetBrains Mono" }] }
-    ]}
+    {
+      "type": "text",
+      "x": 80,
+      "y": 62,
+      "w": 600,
+      "h": 24,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "main.rs   ·   426 LINES",
+              "sizePt": 13,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 90,
+      "w": 900,
+      "h": 54,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "The HTTP shell: main.rs",
+              "sizePt": 40,
+              "bold": true,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 152,
+      "w": 900,
+      "h": 26,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "Fourteen routes in one Router, one piece of shared state, one error shape.",
+              "sizePt": 15,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 190,
+      "w": 520,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "the surface",
+              "sizePt": 12,
+              "bold": true,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 80,
+      "y": 216,
+      "w": 520,
+      "h": 330,
+      "fill": "#F4F5FC"
+    },
+    {
+      "type": "text",
+      "x": 112,
+      "y": 244,
+      "w": 250,
+      "h": 268,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "spaceAfterPt": 4,
+          "runs": [
+            {
+              "text": "GET  /   /org   /network",
+              "sizePt": 12,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 4,
+          "runs": [
+            {
+              "text": "GET  /demos/demoday.html   /vendor/{*path}",
+              "sizePt": 12,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 4,
+          "runs": [
+            {
+              "text": "GET  /health   /graph",
+              "sizePt": 12,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 4,
+          "runs": [
+            {
+              "text": "POST /query   /relate",
+              "sizePt": 12,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 4,
+          "runs": [
+            {
+              "text": "POST /employees   /skills   /departments",
+              "sizePt": 12,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 4,
+          "runs": [
+            {
+              "text": "POST /positions   /projects",
+              "sizePt": 12,
+              "bold": true,
+              "color": "#667EEA",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 372,
+      "y": 244,
+      "w": 216,
+      "h": 268,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "spaceAfterPt": 4,
+          "runs": [
+            {
+              "text": "dashboard · org chart · network view",
+              "sizePt": 12,
+              "color": "#8B93B0",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 4,
+          "runs": [
+            {
+              "text": "DemoDay page · vendored JS",
+              "sizePt": 12,
+              "color": "#8B93B0",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 4,
+          "runs": [
+            {
+              "text": "status, timestamp · nodes, edges",
+              "sizePt": 12,
+              "color": "#8B93B0",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 4,
+          "runs": [
+            {
+              "text": "natural or Cypher · MERGE an edge",
+              "sizePt": 12,
+              "color": "#8B93B0",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 4,
+          "runs": [
+            {
+              "text": "CREATE one node each",
+              "sizePt": 12,
+              "color": "#8B93B0",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 4,
+          "runs": [
+            {
+              "text": "CREATE one node each",
+              "sizePt": 12,
+              "color": "#8B93B0",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 566,
+      "w": 520,
+      "h": 44,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "lineSpacingPct": 128,
+          "runs": [
+            {
+              "text": "Every page comes from STATIC_DIR per request through tokio::fs — no template engine.",
+              "sizePt": 13,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 640,
+      "y": 190,
+      "w": 560,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "the shape",
+              "sizePt": 12,
+              "bold": true,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 640,
+      "y": 216,
+      "w": 560,
+      "h": 186,
+      "fill": "#0F1424"
+    },
+    {
+      "type": "text",
+      "x": 668,
+      "y": 236,
+      "w": 504,
+      "h": 152,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "spaceAfterPt": 2,
+          "runs": [
+            {
+              "text": "#[derive(Clone)]",
+              "sizePt": 12,
+              "color": "#8B93B0",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 2,
+          "runs": [
+            {
+              "text": "pub struct ",
+              "sizePt": 12,
+              "color": "#B9A6FF",
+              "font": "JetBrains Mono"
+            },
+            {
+              "text": "AppState {",
+              "sizePt": 12,
+              "color": "#E7EAF6",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 2,
+          "runs": [
+            {
+              "text": "    pub graph: Arc<tokio::sync::Mutex<",
+              "sizePt": 12,
+              "color": "#E7EAF6",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 2,
+          "runs": [
+            {
+              "text": "        RelskillsGraph",
+              "sizePt": 12,
+              "color": "#B9A6FF",
+              "font": "JetBrains Mono"
+            },
+            {
+              "text": ">>,",
+              "sizePt": 12,
+              "color": "#E7EAF6",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 2,
+          "runs": [
+            {
+              "text": "}",
+              "sizePt": 12,
+              "color": "#E7EAF6",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 640,
+      "y": 424,
+      "w": 560,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "every failure is the same JSON",
+              "sizePt": 12,
+              "bold": true,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 640,
+      "y": 452,
+      "w": 560,
+      "h": 26,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "400",
+              "sizePt": 14,
+              "bold": true,
+              "color": "#764BA2",
+              "font": "JetBrains Mono"
+            },
+            {
+              "text": "   empty query, empty relationship type",
+              "sizePt": 14,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 640,
+      "y": 482,
+      "w": 560,
+      "h": 26,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "500",
+              "sizePt": 14,
+              "bold": true,
+              "color": "#764BA2",
+              "font": "JetBrains Mono"
+            },
+            {
+              "text": "   any relate::Error, stringified",
+              "sizePt": 14,
+              "color": "#14172B",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 640,
+      "y": 512,
+      "w": 560,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "{ \"error\": \"…\" }",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "roundRect",
+      "x": 640,
+      "y": 552,
+      "w": 560,
+      "h": 104,
+      "fill": "#EDEFFD"
+    },
+    {
+      "type": "text",
+      "x": 664,
+      "y": 570,
+      "w": 512,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "configuration, all from the environment",
+              "sizePt": 12,
+              "bold": true,
+              "color": "#5B6178",
+              "font": "Inter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 664,
+      "y": 598,
+      "w": 512,
+      "h": 24,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "RELATE_DATABASE · BIND_ADDR · STATIC_DIR",
+              "sizePt": 13,
+              "color": "#667EEA",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 664,
+      "y": 626,
+      "w": 512,
+      "h": 22,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "RELSKILLS_SEED=0 skips the seed",
+              "sizePt": 11,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 1140,
+      "y": 676,
+      "w": 60,
+      "h": 20,
+      "valign": "top",
+      "paragraphs": [
+        {
+          "align": "right",
+          "runs": [
+            {
+              "text": "05",
+              "sizePt": 12,
+              "color": "#5B6178",
+              "font": "JetBrains Mono"
+            }
+          ]
+        }
+      ]
+    }
   ]
 }
