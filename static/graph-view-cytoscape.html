@@ -15,6 +15,11 @@
         #header { background: white; padding: 15px 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; z-index: 10; }
         #header h1 { color: #333; font-size: 24px; }
         .nav-link { color: #667eea; text-decoration: none; font-size: 14px; margin-left: 20px; }
+        .role-chip {
+            background: #f0f0f8; color: #667eea; border-radius: 999px;
+            padding: 3px 10px; font-size: 12px; font-weight: 600; margin-left: 20px;
+        }
+        .role-chip.admin { background: #e8f5e9; color: #2e7d32; }
         .nav-link:hover { text-decoration: underline; }
 
         #cy { width: 100%; height: 100%; flex: 1; display: block; }
@@ -218,6 +223,8 @@
                 <a href="/org" class="nav-link" data-i18n="orgChart">Org Chart</a>
                 <a href="/network" class="nav-link" data-i18n="networkView">Network view</a>
                 <a href="/demos/demoday.html" class="nav-link" target="_blank" rel="noopener">Demo</a>
+                <span class="role-chip" id="role-chip"></span>
+                <a href="/login" class="nav-link" id="login-link">Login</a>
             </div>
         </div>
     </div>
@@ -361,6 +368,7 @@
             en: {
                 title: 'Relskills Knowledge Graph (Cytoscape)',
                 dashboard: 'Dashboard',
+                login: 'Connexion', logout: 'Déconnexion', roleAdmin: 'Admin', roleViewer: 'Visiteur',
                 orgChart: 'Org Chart',
                 networkView: 'Network view',
                 filters: 'Filters',
@@ -412,6 +420,7 @@
             fr: {
                 title: 'Relskills (Cytoscape)',
                 dashboard: 'Tableau de bord',
+                login: 'Accedi', logout: 'Esci', roleAdmin: 'Admin', roleViewer: 'Visitatore',
                 orgChart: 'Organigramme',
                 networkView: 'Vue réseau',
                 filters: 'Filtres',
@@ -463,6 +472,7 @@
             it: {
                 title: 'Relskills (Cytoscape)',
                 dashboard: 'Dashboard',
+                login: 'Anmelden', logout: 'Abmelden', roleAdmin: 'Admin', roleViewer: 'Betrachter',
                 orgChart: 'Organigramma',
                 networkView: 'Vista rete',
                 filters: 'Filtri',
@@ -514,6 +524,7 @@
             de: {
                 title: 'Relskills (Cytoscape)',
                 dashboard: 'Dashboard',
+                login: 'Login', logout: 'Logout', roleAdmin: 'Admin', roleViewer: 'Viewer',
                 orgChart: 'Organigramm',
                 networkView: 'Netzwerkansicht',
                 filters: 'Filter',
@@ -600,6 +611,29 @@
                     document.getElementById('chat-input').placeholder = t.askAnything; // simplified
                 }
             }
+            renderRole();
+        }
+
+        // The role lives in sessionStorage, set by the /login page. Viewer is
+        // the default; admin also stores the bearer token sent with queries.
+        function renderRole() {
+            const chip = document.getElementById('role-chip');
+            const link = document.getElementById('login-link');
+            if (!chip || !link) return;
+            const t = translations[currentLang];
+            const role = sessionStorage.getItem('relskills.role') || 'viewer';
+            chip.textContent = role === 'admin' ? t.roleAdmin : t.roleViewer;
+            chip.classList.toggle('admin', role === 'admin');
+            link.textContent = role === 'admin' ? t.logout : t.login;
+            link.href = role === 'admin' ? '#' : '/login';
+            link.onclick = role === 'admin'
+                ? event => {
+                    event.preventDefault();
+                    sessionStorage.removeItem('relskills.role');
+                    sessionStorage.removeItem('relskills.token');
+                    renderRole();
+                }
+                : null;
         }
 
         // Node Type Logic (Ported from Vis.js implementation)
@@ -968,7 +1002,12 @@
             try {
                 const response = await fetch('/query', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(sessionStorage.getItem('relskills.token')
+                            ? { 'Authorization': 'Bearer ' + sessionStorage.getItem('relskills.token') }
+                            : {})
+                    },
                     body: JSON.stringify({ query: query, mode: queryMode, lang: currentLang })
                 });
 

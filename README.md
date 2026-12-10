@@ -186,6 +186,11 @@ Without `ADMIN_TOKEN` the server starts in read-only mode: write routes and
 raw Cypher answer 401. The token is compared in constant time and never
 logged; a refused request gets `{"error":"admin token required"}`.
 
+The login page at `/login` offers both choices: "continue as viewer" needs no
+credential, "sign in as admin" validates the token against `GET /me`. The
+choice and the token live in the browser's `sessionStorage` for that tab; the
+dashboard shows the current role and a login/logout link.
+
 This is a coarse model: one shared token, no per-user accounts, no audit log,
 no rate limit and no CORS policy. It stops accidental or casual writes, not a
 determined attacker who holds the token.
@@ -204,6 +209,8 @@ access control.
 | --- | --- | --- |
 | GET | `/` | Serves the Cytoscape graph view |
 | GET | `/org` | Serves the org chart view (employees by department and reporting line) |
+| GET | `/login` | Login page: continue as viewer or sign in as admin |
+| GET | `/me` | The caller's role from the bearer token: `admin` or `viewer` |
 | GET | `/network` | Serves the vis-network view (search, filters, node details, query chat) |
 | GET | `/graph` | Returns `{nodes: [...], edges: [...]}` for the Cytoscape view |
 | POST | `/query` | Runs Cypher or natural-language queries (see below) |

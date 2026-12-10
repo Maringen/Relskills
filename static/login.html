@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relskills - Sign in</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #fafafa; color: #333;
+            min-height: 100vh; display: flex; flex-direction: column;
+        }
+        #header {
+            background: white; padding: 15px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 20px;
+        }
+        #header h1 { font-size: 22px; }
+        .header-right { display: flex; align-items: center; gap: 20px; }
+        #lang-selector { display: flex; gap: 4px; background: #f0f0f0; border-radius: 6px; padding: 3px; }
+        #lang-selector button {
+            border: none; background: transparent; padding: 4px 8px; border-radius: 4px;
+            cursor: pointer; font-size: 12px; color: #666;
+        }
+        #lang-selector button.active { background: white; color: #667eea; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+        .nav-link { color: #667eea; text-decoration: none; font-size: 14px; }
+        .nav-link:hover { text-decoration: underline; }
+
+        main {
+            flex: 1; display: flex; align-items: center; justify-content: center;
+            padding: 40px 20px;
+        }
+        .card {
+            background: white; border-radius: 16px; width: min(720px, 100%);
+            box-shadow: 0 8px 30px rgba(0,0,0,.10); overflow: hidden;
+        }
+        .card-head {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; padding: 26px 30px;
+        }
+        .card-head h2 { font-size: 24px; margin-bottom: 6px; }
+        .card-head p { font-size: 14px; opacity: .9; line-height: 1.5; }
+        .card-body { padding: 26px 30px 30px; }
+
+        .options { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .option {
+            text-align: left; border: 2px solid #ececf5; border-radius: 12px;
+            padding: 18px; background: white; cursor: pointer; font: inherit;
+            display: flex; flex-direction: column; gap: 8px; color: inherit;
+            transition: border-color .15s, box-shadow .15s, transform .15s;
+        }
+        .option:hover { border-color: #c9c9ef; box-shadow: 0 4px 14px rgba(102,126,234,.15); transform: translateY(-1px); }
+        .option .icon { font-size: 24px; }
+        .option h3 { font-size: 16px; }
+        .option p { font-size: 13px; color: #777; line-height: 1.45; }
+        .option .go {
+            margin-top: auto; display: inline-flex; align-items: center; gap: 6px;
+            font-size: 13px; font-weight: 600; color: #667eea;
+        }
+        .option.admin { cursor: default; }
+        .option.admin:focus-within { border-color: #667eea; box-shadow: 0 4px 14px rgba(102,126,234,.15); }
+        .option input {
+            width: 100%; padding: 9px 11px; border: 1px solid #ddd; border-radius: 7px;
+            font-size: 14px; outline: none; margin-top: 4px;
+        }
+        .option input:focus { border-color: #667eea; }
+        .option button.go {
+            border: none; background: linear-gradient(135deg,#667eea,#764ba2); color: white;
+            padding: 8px 14px; border-radius: 7px; font-size: 13px; font-weight: 600;
+            cursor: pointer; align-self: flex-start;
+        }
+        .option button.go:hover { opacity: .92; }
+        .option button.go:disabled { opacity: .5; cursor: not-allowed; }
+        .error { color: #c62828; font-size: 12px; min-height: 16px; }
+
+        .session {
+            margin-top: 22px; padding-top: 18px; border-top: 1px solid #f0f0f0;
+            display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+            font-size: 13px; color: #777;
+        }
+        .role-chip {
+            background: #f0f0f8; color: #667eea; border-radius: 999px;
+            padding: 3px 10px; font-size: 12px; font-weight: 600;
+        }
+        .role-chip.admin { background: #e8f5e9; color: #2e7d32; }
+        .link-button {
+            border: none; background: none; color: #667eea; font-size: 13px;
+            cursor: pointer; text-decoration: underline; font-family: inherit;
+        }
+        @media (max-width: 640px) {
+            .options { grid-template-columns: 1fr; }
+            #header { padding: 12px 16px; }
+            .card-head, .card-body { padding-left: 20px; padding-right: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="header">
+        <h1>Relskills</h1>
+        <div class="header-right">
+            <div id="lang-selector">
+                <button data-lang="en" class="active">EN</button>
+                <button data-lang="fr">FR</button>
+                <button data-lang="it">IT</button>
+                <button data-lang="de">DE</button>
+            </div>
+            <a href="/" class="nav-link" id="back-link">← Graph</a>
+        </div>
+    </div>
+
+    <main>
+        <div class="card">
+            <div class="card-head">
+                <h2 id="title"></h2>
+                <p id="subtitle"></p>
+            </div>
+            <div class="card-body">
+                <div class="options">
+                    <button class="option" id="viewer-option" type="button">
+                        <div class="icon">👁️</div>
+                        <h3 id="viewer-title"></h3>
+                        <p id="viewer-desc"></p>
+                        <span class="go" id="viewer-go"></span>
+                    </button>
+
+                    <form class="option admin" id="admin-form">
+                        <div class="icon">🔑</div>
+                        <h3 id="admin-title"></h3>
+                        <p id="admin-desc"></p>
+                        <input type="password" id="token" autocomplete="current-password">
+                        <div class="error" id="error"></div>
+                        <button class="go" type="submit" id="admin-go"></button>
+                    </form>
+                </div>
+
+                <div class="session">
+                    <span id="session-text"></span>
+                    <span class="role-chip" id="session-role" hidden></span>
+                    <button class="link-button" id="logout" hidden></button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // The admin token is the credential the API checks; the login page only
+        // stores it for the session. Viewer needs no credential at all.
+        const ROLE_KEY = 'relskills.role';
+        const TOKEN_KEY = 'relskills.token';
+        const LANGUAGES = ['en', 'fr', 'it', 'de'];
+
+        const I18N = {
+            en: {
+                title: 'Choose how to continue',
+                subtitle: 'Viewers can explore the graph and ask questions. Admins can also change it.',
+                viewerTitle: 'Continue as viewer',
+                viewerDesc: 'Read the graph, search it and ask questions in plain language.',
+                viewerGo: 'Enter as viewer →',
+                adminTitle: 'Sign in as admin',
+                adminDesc: 'Writes and raw Cypher need the admin token.',
+                tokenPlaceholder: 'Admin token',
+                adminGo: 'Sign in',
+                wrongToken: 'That token was not accepted.',
+                signedInAs: 'Signed in as',
+                logout: 'Sign out',
+                back: 'Graph',
+                roleAdmin: 'Admin',
+                roleViewer: 'Viewer'
+            },
+            fr: {
+                title: 'Choisissez comment continuer',
+                subtitle: 'Un visiteur peut explorer le graphe et poser des questions. Un admin peut aussi le modifier.',
+                viewerTitle: 'Continuer en visiteur',
+                viewerDesc: 'Consulter le graphe, le rechercher et poser des questions en langage naturel.',
+                viewerGo: 'Entrer en visiteur →',
+                adminTitle: 'Se connecter en admin',
+                adminDesc: 'Les écritures et le Cypher libre exigent le jeton admin.',
+                tokenPlaceholder: 'Jeton admin',
+                adminGo: 'Se connecter',
+                wrongToken: 'Ce jeton n\'a pas été accepté.',
+                signedInAs: 'Connecté en tant que',
+                logout: 'Se déconnecter',
+                back: 'Graphe',
+                roleAdmin: 'Admin',
+                roleViewer: 'Visiteur'
+            },
+            it: {
+                title: 'Scegli come continuare',
+                subtitle: 'Un visitatore può esplorare il grafo e fare domande. Un admin può anche modificarlo.',
+                viewerTitle: 'Continua come visitatore',
+                viewerDesc: 'Leggi il grafo, cercalo e fai domande in linguaggio naturale.',
+                viewerGo: 'Entra come visitatore →',
+                adminTitle: 'Accedi come admin',
+                adminDesc: 'Le scritture e il Cypher libero richiedono il token admin.',
+                tokenPlaceholder: 'Token admin',
+                adminGo: 'Accedi',
+                wrongToken: 'Il token non è stato accettato.',
+                signedInAs: 'Accesso effettuato come',
+                logout: 'Esci',
+                back: 'Grafo',
+                roleAdmin: 'Admin',
+                roleViewer: 'Visitatore'
+            },
+            de: {
+                title: 'Wie möchten Sie fortfahren?',
+                subtitle: 'Betrachter können den Graphen erkunden und Fragen stellen. Admins können ihn auch ändern.',
+                viewerTitle: 'Als Betrachter fortfahren',
+                viewerDesc: 'Den Graphen lesen, durchsuchen und in Alltagssprache befragen.',
+                viewerGo: 'Als Betrachter eintreten →',
+                adminTitle: 'Als Admin anmelden',
+                adminDesc: 'Schreibzugriffe und freies Cypher benötigen den Admin-Token.',
+                tokenPlaceholder: 'Admin-Token',
+                adminGo: 'Anmelden',
+                wrongToken: 'Dieser Token wurde nicht akzeptiert.',
+                signedInAs: 'Angemeldet als',
+                logout: 'Abmelden',
+                back: 'Graph',
+                roleAdmin: 'Admin',
+                roleViewer: 'Betrachter'
+            }
+        };
+
+        let lang = localStorage.getItem('language');
+        if (!LANGUAGES.includes(lang)) lang = 'en';
+        const t = key => (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+
+        function applyLanguage() {
+            document.documentElement.lang = lang;
+            document.getElementById('title').textContent = t('title');
+            document.getElementById('subtitle').textContent = t('subtitle');
+            document.getElementById('viewer-title').textContent = t('viewerTitle');
+            document.getElementById('viewer-desc').textContent = t('viewerDesc');
+            document.getElementById('viewer-go').textContent = t('viewerGo');
+            document.getElementById('admin-title').textContent = t('adminTitle');
+            document.getElementById('admin-desc').textContent = t('adminDesc');
+            document.getElementById('token').placeholder = t('tokenPlaceholder');
+            document.getElementById('admin-go').textContent = t('adminGo');
+            document.getElementById('back-link').textContent = '← ' + t('back');
+            document.getElementById('session-text').textContent = t('signedInAs');
+            document.getElementById('logout').textContent = t('logout');
+            document.querySelectorAll('#lang-selector button').forEach(button =>
+                button.classList.toggle('active', button.dataset.lang === lang));
+            renderSession();
+        }
+
+        function currentRole() {
+            return sessionStorage.getItem(ROLE_KEY) || 'viewer';
+        }
+
+        function renderSession() {
+            const role = currentRole();
+            const chip = document.getElementById('session-role');
+            chip.hidden = false;
+            chip.textContent = role === 'admin' ? t('roleAdmin') : t('roleViewer');
+            chip.classList.toggle('admin', role === 'admin');
+            document.getElementById('logout').hidden = false;
+        }
+
+        function store(role, token) {
+            sessionStorage.setItem(ROLE_KEY, role);
+            if (token) sessionStorage.setItem(TOKEN_KEY, token);
+            else sessionStorage.removeItem(TOKEN_KEY);
+        }
+
+        document.getElementById('viewer-option').onclick = () => {
+            store('viewer');
+            location.href = '/';
+        };
+
+        document.getElementById('admin-form').onsubmit = async event => {
+            event.preventDefault();
+            const error = document.getElementById('error');
+            const button = document.getElementById('admin-go');
+            const token = document.getElementById('token').value.trim();
+            error.textContent = '';
+            if (!token) {
+                error.textContent = t('wrongToken');
+                return;
+            }
+            button.disabled = true;
+            try {
+                const response = await fetch('/me', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const data = await response.json();
+                if (data.role === 'admin') {
+                    store('admin', token);
+                    location.href = '/';
+                    return;
+                }
+                error.textContent = t('wrongToken');
+            } catch (err) {
+                error.textContent = err.message;
+            } finally {
+                button.disabled = false;
+            }
+        };
+
+        document.getElementById('logout').onclick = () => {
+            sessionStorage.removeItem(ROLE_KEY);
+            sessionStorage.removeItem(TOKEN_KEY);
+            renderSession();
+        };
+
+        document.querySelectorAll('#lang-selector button').forEach(button => {
+            button.onclick = () => {
+                lang = button.dataset.lang;
+                localStorage.setItem('language', lang);
+                applyLanguage();
+            };
+        });
+
+        applyLanguage();
+    </script>
+</body>
+</html>

@@ -217,6 +217,18 @@ async fn serve_network() -> Result<Html<String>, AppError> {
     read_static("graph-view-network.html").await
 }
 
+/// Login page: continue as viewer, or sign in as admin with the token.
+async fn serve_login() -> Result<Html<String>, AppError> {
+    read_static("login.html").await
+}
+
+/// The caller's role: admin with a valid bearer token, viewer otherwise.
+async fn me(access: AdminAccess) -> Json<JsonValue> {
+    Json(serde_json::json!({
+        "role": if access.0 { "admin" } else { "viewer" }
+    }))
+}
+
 /// Product demo generated with Demoday, served from the same static assets.
 async fn serve_demo() -> Result<Html<String>, AppError> {
     read_static("demos/demoday.html").await
@@ -472,6 +484,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/", get(serve_static))
         .route("/org", get(serve_org))
         .route("/network", get(serve_network))
+        .route("/login", get(serve_login))
+        .route("/me", get(me))
         .route("/demos/demoday.html", get(serve_demo))
         .route("/vendor/{*path}", get(serve_vendor))
         .route("/health", get(health))

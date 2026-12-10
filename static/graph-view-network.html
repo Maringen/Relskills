@@ -703,9 +703,13 @@
             document.getElementById('chat-send').disabled = true;
 
             try {
+                const token = sessionStorage.getItem('relskills.token');
                 const response = await fetch('/query', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(token ? { 'Authorization': 'Bearer ' + token } : {})
+                    },
                     body: JSON.stringify({ query, mode: chatMode, lang: state.lang })
                 });
                 const data = await response.json().catch(() => ({}));
