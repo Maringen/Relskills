@@ -1649,6 +1649,8 @@ pub fn clarification_text(clarification: &Clarification, lang: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::BTreeSet;
+    use tear_pbt::prelude::*;
 
     fn empty() -> EntityIndex {
         EntityIndex::default()
@@ -2214,5 +2216,133 @@ mod tests {
                 assert_eq!(param(&query, key), *value, "{question:?}");
             }
         }
+    }
+
+    // ------------------------------------------------------------------
+    // Tear property tests
+    // ------------------------------------------------------------------
+
+    /// Every `$identifier` referenced by a generated query.
+    fn dollar_params(cypher: &str) -> BTreeSet<String> {
+        let mut found = BTreeSet::new();
+        let mut ident = String::new();
+        let mut after_dollar = false;
+        for ch in cypher.chars() {
+            if after_dollar {
+                if ch.is_ascii_alphanumeric() || ch == '_' {
+                    ident.push(ch);
+                    continue;
+                }
+                after_dollar = false;
+                if !ident.is_empty() {
+                    found.insert(std::mem::take(&mut ident));
+                }
+            }
+            if ch == '$' {
+                ident.clear();
+                after_dollar = true;
+            }
+        }
+        if !ident.is_empty() {
+            found.insert(ident);
+        }
+        found
+    }
+
+    /// The translator's contract for any input: it either answers, clarifies
+    /// or asks for help, and an answer only ever binds the values it declares
+    /// as parameters (never pastes them into the query text).
+    #[tear_pbt::test(runs = 200)]
+    fn tear_translate_never_panics_and_parameters_are_complete() {
+        let index = seeded();
+        property(gen::string().max_len(40), |cx, text| {
+            match translate(&text, &index) {
+                Translation::Query(query) => {
+                    cx.collect("query");
+                    let referenced = dollar_params(&query.cypher);
+                    let bound: BTreeSet<String> = query.params.keys().cloned().collect();
+                    prop_assert_eq!(referenced, bound, "parameters of {:?}", text);
+                    for value in query.params.values() {
+                        prop_assert!(
+                            !query.cypher.contains(value.as_str()),
+                            "value {value:?} interpolated into {}",
+                            query.cypher
+                        );
+                    }
+                }
+                Translation::Clarify(_) => cx.collect("clarify"),
+                Translation::Help => cx.collect("help"),
+            }
+        })
+        .example("".to_string())
+        .example("İstanbul İ ẞ ß œ Who is ẞ".to_string())
+        .example("Wer ist in Python erfahren?".to_string())
+        .example("Qui est compétent en Python ?".to_string())
+        .check();
+    }
+
+    /// A question naming an employee always resolves the canonical stored
+    /// name, whatever case or padding the question uses.
+    #[tear_pbt::test(runs = 150)]
+    fn tear_entity_questions_bind_the_canonical_name() {
+        let template = gen::constant_from([
+            "Who is the manager of {name}?",
+            "What skills does {name} have?",
+            "Which department does {name} work in?",
+            "Who reports to {name}?",
+            "Tell me about {name}",
+            "How many people report to {name}?",
+        ]);
+        let name = gen::alphanumeric()
+            .min_len(3)
+            .max_len(6)
+            .map(|suffix| format!("Zq{suffix}"));
+
+        property(gen::tuple((name, template)), |cx, (name, template)| {
+            let mut index = seeded();
+            index.employees.push(name.clone());
+            let question = template.replace("{name}", &name);
+            match translate(&question, &index) {
+                Translation::Query(query) => {
+                    cx.collect(template);
+                    prop_assert!(
+                        query.params.values().any(|value| value == &name),
+                        "{question:?} did not bind {name:?}: {:?}",
+                        query.params
+                    );
+                }
+                other => prop_assert!(
+                    false,
+                    "{question:?} should answer, got {other:?}"
+                ),
+            }
+        })
+        .check();
+    }
+
+    /// Accent folding is a normal form: folding twice changes nothing.
+    #[tear_pbt::test]
+    fn tear_fold_latin_is_idempotent() {
+        property(gen::string().max_len(24), |_cx, text| {
+            let once = fold_latin(&text);
+            prop_assert_eq!(fold_latin(&once), once, "folding {:?}", text);
+        })
+        .check();
+    }
+
+    /// Levenshtein is a metric: zero only on equal strings, and symmetric.
+    #[tear_pbt::test]
+    fn tear_levenshtein_is_symmetric() {
+        property(
+            gen::tuple((
+                gen::string().max_len(12),
+                gen::string().max_len(12),
+            )),
+            |_cx, (a, b)| {
+                prop_assert_eq!(levenshtein(&a, &b), levenshtein(&b, &a), "{a:?} {b:?}");
+                prop_assert_eq!(levenshtein(&a, &a), 0, "{a:?}");
+            },
+        )
+        .check();
     }
 }

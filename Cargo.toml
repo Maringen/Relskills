@@ -5,6 +5,9 @@ edition = "2021"
 description = "Relskills - skills & relationships knowledge graph backed by Relate (Neo4j embedded graph database)"
 license = "MIT"
 
+[dev-dependencies]
+tear-pbt = { git = "https://github.com/anomalyco/tear" }
+
 [dependencies]
 axum = "0.8"
 tokio = { version = "1", features = ["full"] }
