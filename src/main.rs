@@ -3,8 +3,8 @@ mod nl;
 
 use axum::{
     body::Body,
-    extract::{Json, Path as AxumPath, State},
-    http::{header, StatusCode},
+    extract::{FromRequestParts, Json, Path as AxumPath, State},
+    http::{header, request::Parts, HeaderMap, StatusCode},
     response::{Html, IntoResponse, Response},
     routing::{get, post},
     Router,
@@ -18,6 +18,10 @@ use graph::RelskillsGraph;
 #[derive(Clone)]
 pub struct AppState {
     pub graph: Arc<tokio::sync::Mutex<RelskillsGraph>>,
+    /// Bearer token that unlocks the write routes and free-form Cypher.
+    /// `None` when ADMIN_TOKEN is unset: those routes are then disabled and
+    /// the API is read-only.
+    pub admin_token: Option<Arc<str>>,
 }
 
 #[derive(Debug, Serialize)]
@@ -81,6 +85,81 @@ where
 
 /// Labels and relationship types cannot be passed as query parameters, so they
 /// are interpolated into Cypher. Only bare identifiers are accepted.
+/// The single admin credential is a bearer token from `ADMIN_TOKEN`.
+fn unauthorized() -> AppError {
+    AppError {
+        status: StatusCode::UNAUTHORIZED,
+        message: "admin token required".to_string(),
+    }
+}
+
+/// The token of an `Authorization: Bearer <token>` header. The scheme is
+/// case-insensitive per RFC 7235.
+fn bearer_token(headers: &HeaderMap) -> Option<&str> {
+    let value = headers.get(header::AUTHORIZATION)?.to_str().ok()?;
+    let (scheme, token) = value.split_once(' ')?;
+    let token = token.trim();
+    (scheme.eq_ignore_ascii_case("bearer") && !token.is_empty()).then_some(token)
+}
+
+/// Compare without an early exit so a wrong token cannot be guessed byte by
+/// byte from response times.
+fn token_matches(expected: &str, provided: &str) -> bool {
+    let (expected, provided) = (expected.as_bytes(), provided.as_bytes());
+    if expected.len() != provided.len() {
+        return false;
+    }
+    expected
+        .iter()
+        .zip(provided)
+        .fold(0u8, |acc, (a, b)| acc | (a ^ b))
+        == 0
+}
+
+fn is_admin(admin_token: Option<&str>, headers: &HeaderMap) -> bool {
+    match (admin_token, bearer_token(headers)) {
+        (Some(expected), Some(provided)) => token_matches(expected, provided),
+        _ => false,
+    }
+}
+
+/// Extractor for admin-only routes: rejects with 401 unless the caller sends
+/// the configured bearer token.
+pub struct Admin;
+
+impl FromRequestParts<AppState> for Admin {
+    type Rejection = AppError;
+
+    async fn from_request_parts(
+        parts: &mut Parts,
+        state: &AppState,
+    ) -> Result<Self, Self::Rejection> {
+        if is_admin(state.admin_token.as_deref(), &parts.headers) {
+            Ok(Admin)
+        } else {
+            Err(unauthorized())
+        }
+    }
+}
+
+/// Never rejects. `/query` needs it because only the Cypher mode is
+/// admin-only while natural-language questions stay open to everyone.
+pub struct AdminAccess(pub bool);
+
+impl FromRequestParts<AppState> for AdminAccess {
+    type Rejection = std::convert::Infallible;
+
+    async fn from_request_parts(
+        parts: &mut Parts,
+        state: &AppState,
+    ) -> Result<Self, Self::Rejection> {
+        Ok(AdminAccess(is_admin(
+            state.admin_token.as_deref(),
+            &parts.headers,
+        )))
+    }
+}
+
 fn is_identifier(value: &str) -> bool {
     let mut chars = value.chars();
     match chars.next() {
@@ -204,6 +283,7 @@ struct QueryRequest {
 
 async fn run_query(
     State(state): State<AppState>,
+    access: AdminAccess,
     Json(payload): Json<QueryRequest>,
 ) -> Result<Json<JsonValue>, AppError> {
     let query = payload.query.trim().to_string();
@@ -215,6 +295,10 @@ async fn run_query(
         Some("cypher") => false,
         _ => !nl::looks_like_cypher(&query),
     };
+    // Natural questions compile to read-only Cypher; raw Cypher can write.
+    if !natural && !access.0 {
+        return Err(unauthorized());
+    }
 
     let data = if natural {
         let lang = payload.lang.unwrap_or_else(|| "en".to_string());
@@ -242,6 +326,7 @@ struct RelateRequest {
 
 async fn relate(
     State(state): State<AppState>,
+    _admin: Admin,
     Json(payload): Json<RelateRequest>,
 ) -> Result<Json<JsonValue>, AppError> {
     let RelateRequest {
@@ -284,6 +369,7 @@ async fn relate(
 
 async fn add_employee(
     State(state): State<AppState>,
+    _admin: Admin,
     Json(payload): Json<JsonValue>,
 ) -> Result<Json<JsonValue>, AppError> {
     let id = required_str(&payload, "id", "Employee")?.to_string();
@@ -294,6 +380,7 @@ async fn add_employee(
 
 async fn add_skill(
     State(state): State<AppState>,
+    _admin: Admin,
     Json(payload): Json<JsonValue>,
 ) -> Result<Json<JsonValue>, AppError> {
     let id = required_str(&payload, "id", "Skill")?.to_string();
@@ -304,6 +391,7 @@ async fn add_skill(
 
 async fn add_department(
     State(state): State<AppState>,
+    _admin: Admin,
     Json(payload): Json<JsonValue>,
 ) -> Result<Json<JsonValue>, AppError> {
     let id = required_str(&payload, "id", "Department")?.to_string();
@@ -314,6 +402,7 @@ async fn add_department(
 
 async fn add_position(
     State(state): State<AppState>,
+    _admin: Admin,
     Json(payload): Json<JsonValue>,
 ) -> Result<Json<JsonValue>, AppError> {
     let id = required_str(&payload, "id", "Position")?.to_string();
@@ -324,6 +413,7 @@ async fn add_position(
 
 async fn add_project(
     State(state): State<AppState>,
+    _admin: Admin,
     Json(payload): Json<JsonValue>,
 ) -> Result<Json<JsonValue>, AppError> {
     let id = required_str(&payload, "id", "Project")?.to_string();
@@ -363,8 +453,19 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let uri = std::env::var("RELATE_DATABASE").unwrap_or_else(|_| "./relskills.rl".to_string());
     let graph =
         RelskillsGraph::open(&uri).map_err(|e| format!("failed to open Relate store: {}", e))?;
+    let admin_token: Option<Arc<str>> = std::env::var("ADMIN_TOKEN")
+        .ok()
+        .map(|token| token.trim().to_string())
+        .filter(|token| !token.is_empty())
+        .map(Into::into);
+    if admin_token.is_none() {
+        println!(
+            "ADMIN_TOKEN is not set: write routes and raw Cypher are disabled (read-only mode)"
+        );
+    }
     let state = AppState {
         graph: Arc::new(tokio::sync::Mutex::new(graph)),
+        admin_token,
     };
 
     let app = Router::new()
@@ -399,7 +500,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 #[cfg(test)]
 mod tests {
-    use super::is_identifier;
+    use super::{bearer_token, is_admin, is_identifier, token_matches};
+    use axum::http::{header, HeaderMap};
 
     #[test]
     fn accepts_bare_identifiers() {
@@ -407,6 +509,39 @@ mod tests {
         assert!(is_identifier("PROFICIENT_IN"));
         assert!(is_identifier("_internal"));
         assert!(is_identifier("Label2"));
+    }
+
+    #[test]
+    fn parses_bearer_tokens() {
+        let mut headers = HeaderMap::new();
+        assert_eq!(bearer_token(&headers), None);
+        headers.insert(header::AUTHORIZATION, "Bearer secret".parse().unwrap());
+        assert_eq!(bearer_token(&headers), Some("secret"));
+        headers.insert(header::AUTHORIZATION, "bearer secret".parse().unwrap());
+        assert_eq!(bearer_token(&headers), Some("secret"));
+        headers.insert(header::AUTHORIZATION, "Basic secret".parse().unwrap());
+        assert_eq!(bearer_token(&headers), None);
+        headers.insert(header::AUTHORIZATION, "Bearer   ".parse().unwrap());
+        assert_eq!(bearer_token(&headers), None);
+    }
+
+    #[test]
+    fn compares_tokens_without_early_exit() {
+        assert!(token_matches("secret", "secret"));
+        assert!(!token_matches("secret", "secrex"));
+        assert!(!token_matches("secret", "secret2"));
+        assert!(!token_matches("secret", ""));
+    }
+
+    #[test]
+    fn admin_requires_a_configured_token_and_a_match() {
+        let mut headers = HeaderMap::new();
+        assert!(!is_admin(None, &headers));
+        assert!(!is_admin(Some("secret"), &headers));
+        headers.insert(header::AUTHORIZATION, "Bearer nope".parse().unwrap());
+        assert!(!is_admin(Some("secret"), &headers));
+        headers.insert(header::AUTHORIZATION, "Bearer secret".parse().unwrap());
+        assert!(is_admin(Some("secret"), &headers));
     }
 
     #[test]

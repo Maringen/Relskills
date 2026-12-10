@@ -164,14 +164,31 @@ re-seed from scratch. For `cargo run`, export the same variables in your shell
 
 ### Security
 
-**This API is unauthenticated and write-capable.** It is built for a local
-demo, not for a shared network:
+The API is **read-only for everyone and write-capable for the admin**:
 
-- `POST /query` runs *arbitrary* Cypher from the request body, including
-  `MATCH (n) DETACH DELETE n`. There is no read-only mode.
-- `POST /relate` and the `POST /employees|skills|departments|positions|projects`
-  routes write to the graph; there is no auth, rate limit or CORS policy.
-- Everyone who can reach the port can read or delete the whole dataset.
+- Public, no credential: the pages (`/`, `/org`, `/network`,
+  `/demos/demoday.html`, `/vendor/…`), `GET /health`, `GET /graph`, and
+  `POST /query` in natural mode (it only compiles to read-only Cypher).
+- Admin only: `POST /relate`, `POST /employees|skills|departments|positions|projects`
+  and `POST /query` in Cypher mode, which runs arbitrary Cypher including
+  writes.
+
+The admin credential is a single bearer token from `ADMIN_TOKEN`:
+
+```bash
+ADMIN_TOKEN=change-me cargo run
+curl -X POST http://127.0.0.1:5000/employees \
+  -H 'Authorization: Bearer change-me' -H 'Content-Type: application/json' \
+  -d '{"id":"emp_x","name":"Ada"}'
+```
+
+Without `ADMIN_TOKEN` the server starts in read-only mode: write routes and
+raw Cypher answer 401. The token is compared in constant time and never
+logged; a refused request gets `{"error":"admin token required"}`.
+
+This is a coarse model: one shared token, no per-user accounts, no audit log,
+no rate limit and no CORS policy. It stops accidental or casual writes, not a
+determined attacker who holds the token.
 
 So the server binds `127.0.0.1:5000` by default, the image is published as
 `127.0.0.1:5000:5000` in `docker-compose.yml`, and the README's Docker command

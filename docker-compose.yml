@@ -8,6 +8,9 @@ services:
     # and read the "Security" note in the README first.
     ports:
       - "127.0.0.1:5000:5000"
+    environment:
+      # Empty = read-only. Set ADMIN_TOKEN to enable writes and raw Cypher.
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
     volumes:
       - relskills-data:/data
     restart: unless-stopped
