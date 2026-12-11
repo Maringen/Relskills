@@ -11,5 +11,6 @@ __pycache__/
 *.log
 .DS_Store
 recordings/preview-*.mp4
+certs/
 .tear-failures/
 tear-host/target/

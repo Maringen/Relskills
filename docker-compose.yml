@@ -17,6 +17,15 @@ services:
     # BIND_ADDR, STATIC_DIR, RELATE_DATABASE and RELSKILLS_SEED keep the defaults
     # baked into the image (see the Dockerfile), so they are not repeated here.
     # Override them with an `environment:` block if you need to.
+    #
+    # HTTPS (optional): with Let's Encrypt certificates (see README) add
+    #   environment:
+    #     TLS_CERT: /etc/letsencrypt/live/example.com/fullchain.pem
+    #     TLS_KEY: /etc/letsencrypt/live/example.com/privkey.pem
+    #   volumes:
+    #     - /etc/letsencrypt:/etc/letsencrypt:ro
+    # and reach the app at https://localhost:5000 instead. A renewal is
+    # reloaded with `docker kill -s HUP relskills-relskills-1`.
 
 volumes:
   relskills-data:

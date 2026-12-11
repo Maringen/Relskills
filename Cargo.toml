@@ -14,6 +14,7 @@ tokio = { version = "1", features = ["full"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 relate = { git = "https://github.com/relatedb/relate" }
+axum-server = { version = "0.7", features = ["tls-rustls"] }
 
 [[bin]]
 name = "relskills"

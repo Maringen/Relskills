@@ -9,6 +9,7 @@ use axum::{
     routing::{get, post},
     Router,
 };
+use axum_server::tls_rustls::RustlsConfig;
 use serde::Serialize;
 use serde_json::Value as JsonValue;
 use std::sync::Arc;
@@ -500,14 +501,63 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .with_state(state);
 
     // BIND_ADDR lets a container listen on 0.0.0.0 while local dev stays on
-    // loopback by default. The API has no authentication: keep it on loopback
-    // unless you really mean to expose a writable graph.
+    // loopback by default. Reads are public, but writes and raw Cypher need
+    // ADMIN_TOKEN: set one before exposing the graph beyond loopback.
     let bind_addr = std::env::var("BIND_ADDR").unwrap_or_else(|_| "127.0.0.1:5000".to_string());
-    let listener = tokio::net::TcpListener::bind(&bind_addr).await?;
-    println!("Relskills Rust server listening on http://{bind_addr}");
-    axum::serve(listener, app)
-        .with_graceful_shutdown(shutdown_signal())
-        .await?;
+    let addr: std::net::SocketAddr = bind_addr.parse()?;
+
+    // TLS_CERT + TLS_KEY switch the server to HTTPS. Without them it stays
+    // plain HTTP, which is the default for loopback development.
+    match (std::env::var("TLS_CERT"), std::env::var("TLS_KEY")) {
+        (Ok(cert), Ok(key)) if !cert.trim().is_empty() && !key.trim().is_empty() => {
+            let tls = RustlsConfig::from_pem_file(&cert, &key).await?;
+            println!("Relskills Rust server listening on https://{addr}");
+            let handle = axum_server::Handle::new();
+            let shutdown = handle.clone();
+            tokio::spawn(async move {
+                shutdown_signal().await;
+                shutdown.graceful_shutdown(Some(std::time::Duration::from_secs(10)));
+            });
+
+            // Let's Encrypt renewals rewrite the PEM files in place. SIGHUP
+            // reloads them so a renewal needs no restart:
+            //   certbot renew && kill -HUP <pid>
+            #[cfg(unix)]
+            {
+                let tls = tls.clone();
+                let (cert, key) = (cert.clone(), key.clone());
+                tokio::spawn(async move {
+                    let mut hangup = match tokio::signal::unix::signal(
+                        tokio::signal::unix::SignalKind::hangup(),
+                    ) {
+                        Ok(signal) => signal,
+                        Err(error) => {
+                            eprintln!("TLS reload unavailable: {error}");
+                            return;
+                        }
+                    };
+                    while hangup.recv().await.is_some() {
+                        match tls.reload_from_pem_file(&cert, &key).await {
+                            Ok(()) => println!("TLS certificate reloaded from {cert}"),
+                            Err(error) => eprintln!("TLS certificate reload failed: {error}"),
+                        }
+                    }
+                });
+            }
+
+            axum_server::bind_rustls(addr, tls)
+                .handle(handle)
+                .serve(app.into_make_service())
+                .await?;
+        }
+        _ => {
+            let listener = tokio::net::TcpListener::bind(addr).await?;
+            println!("Relskills Rust server listening on http://{addr}");
+            axum::serve(listener, app)
+                .with_graceful_shutdown(shutdown_signal())
+                .await?;
+        }
+    }
     println!("Relskills server stopped, store closed");
     Ok(())
 }

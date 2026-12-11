@@ -130,6 +130,48 @@ The API / dashboard is served at <http://127.0.0.1:5000>.
 | API / dashboard | <http://127.0.0.1:5000> |
 | Relate store | `./relskills.rl` (single file) or `:memory:` |
 
+### HTTPS
+
+The server speaks HTTPS when both `TLS_CERT` and `TLS_KEY` are set to PEM
+files; otherwise it stays on plain HTTP. In deployment, use Let's Encrypt
+certificates:
+
+```bash
+sudo certbot certonly --standalone -d example.com   # needs port 80 reachable
+# behind a proxy:  --webroot -w /var/www/html
+# no inbound port: --manual --preferred-challenges dns
+
+TLS_CERT=/etc/letsencrypt/live/example.com/fullchain.pem \
+TLS_KEY=/etc/letsencrypt/live/example.com/privkey.pem cargo run
+# → https://example.com:5000
+```
+
+Let's Encrypt only issues for public domain names, never for `localhost` or a
+bare IP. For local development, use a self-signed certificate instead (the
+browser warns once):
+
+```bash
+mkdir -p certs
+openssl req -x509 -newkey rsa:2048 -sha256 -nodes -days 3650 \
+  -keyout certs/localhost-key.pem -out certs/localhost-cert.pem \
+  -subj "/CN=localhost" \
+  -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+TLS_CERT=certs/localhost-cert.pem TLS_KEY=certs/localhost-key.pem cargo run
+```
+
+Renewals need no restart: certbot rewrites the PEM files and the server reloads
+them on `SIGHUP`.
+
+```bash
+sudo certbot renew
+sudo kill -HUP $(pgrep -x relskills)
+```
+
+`certs/` is gitignored. For the container, mount `/etc/letsencrypt` read-only
+and set the two variables (see the commented block in
+[`docker-compose.yml`](docker-compose.yml)); the published port keeps working,
+only the scheme changes.
+
 ## Docker
 
 A multi-stage `Dockerfile` builds a small runtime image (Debian slim, non-root
@@ -157,6 +199,7 @@ Container settings (all optional; defaults shown):
 | `STATIC_DIR` | `/app/static` (container) / the repo's `static/` (local) | Where `graph-view-cytoscape.html` is read from |
 | `RELATE_DATABASE` | `/data/relskills.rl` (container) / `./relskills.rl` (local) | Relate store |
 | `RELSKILLS_SEED` | `1` | Seed the demo graph when the store is empty; `0` starts empty (the dashboard then renders an empty graph) |
+| `TLS_CERT` / `TLS_KEY` | unset | PEM certificate and key; both set serve HTTPS instead of HTTP |
 
 The `/data` volume keeps the demo graph across restarts; delete the volume to
 re-seed from scratch. For `cargo run`, export the same variables in your shell
