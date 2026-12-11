@@ -4,7 +4,6 @@ release/
 .env
 .env.*
 !.env.example
-relskills.rl
 relskills/
 __pycache__/
 *.pyc
