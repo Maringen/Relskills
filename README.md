@@ -1,14 +1,6 @@
 # Relskills
-
 An HR knowledge graph of employees, skills, positions, departments and
 projects, stored in Relate and explored through a Cytoscape.js dashboard.
-
-New project inspired by [HRGraph2](https://github.com/Maringen/HRGraph2): an HR
-knowledge graph with a Cytoscape.js graph view, served by a backend.
-
-**Relskills** stores *skills* and the *relationships* between people, skills,
-positions, departments and projects in a graph database, and visualizes it with
-the Cytoscape view.
 
 ## Use case
 
@@ -65,7 +57,7 @@ Then open <http://127.0.0.1:5000> for the graph view and the Query Chat. See
 
 ## Database: Relate (Neo4j)
 
-Instead of FalkorDB / Graphiti, this project uses
+This project uses
 [Relate](https://relatedb.ai) — the embedded graph database from Neo4j.
 
 - Rust client: the `relate` crate from [relatedb/relate](https://github.com/relatedb/relate)
