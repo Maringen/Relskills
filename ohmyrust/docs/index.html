@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ohmyrust: Rust AI-Agent Reference &amp; CLI Toolkit</title>
+  <meta name="description" content="Interactive reference index and deterministic CLI toolkit for AI coding agents working in Rust.">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+  <style>
+    /* Hallmark v2.0.0 · theme: swiss-grid · shape: reference-index · critique: fixed mobile 1fr grid overflow, 4px scale, sentence-case labels, dual light/dark tokens */
+    :root {
+      --paper: #fafaf7;
+      --surface: #f1f0eb;
+      --card-bg: #ffffff;
+      --ink: #141412;
+      --muted: #575650;
+      --selected-muted: #d6d4cc;
+      --line: #dad8cf;
+      --accent: #c93d1c;
+      --accent-ink: #ffffff;
+      --code-bg: #141412;
+      --code-ink: #fafaf7;
+      --copy-bg: #2b2b27;
+      --copy-border: #4a4942;
+      --sans: "Archivo", system-ui, -apple-system, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+      --focus: 2px solid var(--accent);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --paper: #121210;
+        --surface: #1b1b18;
+        --card-bg: #161613;
+        --ink: #f2f1eb;
+        --muted: #a6a49a;
+        --selected-muted: #575650;
+        --line: #2d2c27;
+        --accent: #ee6c4d;
+        --accent-ink: #121210;
+        --code-bg: #0b0b09;
+        --code-ink: #f2f1eb;
+        --copy-bg: #23231f;
+        --copy-border: #3d3c36;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --paper: #121210;
+      --surface: #1b1b18;
+      --card-bg: #161613;
+      --ink: #f2f1eb;
+      --muted: #a6a49a;
+      --selected-muted: #575650;
+      --line: #2d2c27;
+      --accent: #ee6c4d;
+      --accent-ink: #121210;
+      --code-bg: #0b0b09;
+      --code-ink: #f2f1eb;
+      --copy-bg: #23231f;
+      --copy-border: #3d3c36;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
+      max-width: 100%;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; }
+
+    :focus-visible {
+      outline: var(--focus);
+      outline-offset: 2px;
+    }
+
+    button:active, a:active {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
+    .wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .topbar {
+      border-bottom: 1px solid var(--line);
+      background: var(--paper);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 56px;
+      gap: 12px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .top-nav a {
+      text-decoration: none;
+      color: var(--muted);
+    }
+
+    .top-nav a:hover { color: var(--ink); }
+
+    .theme-btn {
+      min-height: 36px;
+      padding: 8px 12px;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    .top-cta {
+      padding: 8px 12px;
+      background: var(--accent);
+      color: var(--accent-ink) !important;
+      border-radius: 2px;
+      font-weight: 600;
+    }
+
+    .instrument {
+      padding: 28px 0 40px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .instrument-head {
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 2.8vw, 2.25rem);
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      text-wrap: balance;
+      overflow-wrap: break-word;
+      min-width: 0;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+      overflow-wrap: break-word;
+      min-width: 0;
+    }
+
+    .instrument-sub {
+      margin: 8px 0 0;
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .search-input {
+      flex: 1 1 280px;
+      min-width: 0;
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--ink);
+      background: var(--card-bg);
+      border: 1px solid var(--ink);
+      border-radius: 2px;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      height: 40px;
+      padding: 0 12px;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      background: transparent;
+      color: var(--muted);
+      border: 0;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .filter-btn:hover {
+      color: var(--ink);
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background: transparent;
+      color: var(--ink);
+      font-weight: 600;
+      border-bottom-color: var(--accent);
+    }
+
+    .split-pane {
+      display: grid;
+      grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+      border: 1px solid var(--ink);
+      background: var(--card-bg);
+      min-height: 440px;
+      max-width: 100%;
+    }
+
+    .index-rail {
+      border-right: 1px solid var(--line);
+      max-height: 520px;
+      overflow-y: auto;
+      background: var(--paper);
+      min-width: 0;
+    }
+
+    .index-item {
+      width: 100%;
+      text-align: left;
+      padding: 12px 16px;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-family: var(--sans);
+      color: var(--ink);
+    }
+
+    .index-item:hover { background: var(--surface); }
+
+    .index-item[aria-selected="true"] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .index-name {
+      font-weight: 600;
+      font-size: 14px;
+      min-width: 0;
+      overflow-wrap: break-word;
+    }
+
+    .index-cat {
+      font-size: 13px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .index-item[aria-selected="true"] .index-cat {
+      color: var(--selected-muted);
+    }
+
+    .detail-pane {
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .detail-meta {
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .detail-title {
+      margin: 8px 0;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+      overflow-wrap: break-word;
+      min-width: 0;
+    }
+
+    .detail-desc {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 62ch;
+    }
+
+    .detail-rule {
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .code-wrap {
+      position: relative;
+      margin-bottom: 12px;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    pre {
+      margin: 0;
+      padding: 16px 76px 16px 16px;
+      background: var(--code-bg);
+      color: var(--code-ink);
+      border: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-x: auto;
+      max-width: 100%;
+      border-radius: 2px;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 4px 12px;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--copy-bg);
+      color: var(--code-ink);
+      border: 1px solid var(--copy-border);
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    .detail-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    .detail-footer a {
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1px solid var(--ink);
+      font-weight: 500;
+    }
+
+    .empty-state {
+      padding: 36px 24px;
+      text-align: left;
+    }
+
+    .empty-state p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .suggest-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .suggest-btn {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 8px 12px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    section {
+      padding: 48px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-lede {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 65ch;
+    }
+
+    .ledger {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .ledger th, .ledger td {
+      text-align: left;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    .ledger th {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 1px solid var(--ink);
+    }
+
+    .ledger code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: var(--surface);
+      padding: 4px 8px;
+      border-radius: 2px;
+      overflow-wrap: anywhere;
+    }
+
+    .spread {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    .spread > div {
+      min-width: 0;
+    }
+
+    .invariant-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .invariant-list li {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+    }
+
+    footer {
+      padding: 32px 0 48px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 800px) {
+      .wrap { padding: 0 16px; }
+      .split-pane { grid-template-columns: minmax(0, 1fr); }
+      .index-rail { border-right: 0; border-bottom: 1px solid var(--line); max-height: 200px; }
+      .detail-pane { padding: 20px 16px; }
+      .spread { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+      .top-nav a:not(.top-cta) { display: none; }
+    }
+
+    @media (max-width: 640px) {
+      .filter-btn { height: 44px; padding: 0 12px; }
+      .theme-btn { min-height: 44px; padding: 8px 12px; }
+      .top-cta { min-height: 44px; display: inline-flex; align-items: center; }
+      .ledger thead { display: none; }
+      .ledger, .ledger tbody, .ledger tr, .ledger td { display: block; width: 100%; }
+      .ledger tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
+      .ledger td { padding: 4px 0; border-bottom: 0; overflow-wrap: anywhere; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top">
+        <img src="logo.svg" alt="ohmyrust logo" width="26" height="26">
+        <span>ohmyrust</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="#workflow">CLI Workflow</a>
+        <a href="#install">Install</a>
+        <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle dark mode">Theme</button>
+        <a href="https://github.com/agnogad/ohmyrust" class="top-cta">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <section class="instrument" aria-label="Reference index">
+      <div class="instrument-head">
+        <h1>Rust AI-Agent Reference Index</h1>
+        <p class="instrument-sub">Pick one tool per layer. Query and selection persist in the URL.</p>
+      </div>
+
+      <div class="search-row">
+        <input id="search" class="search-input" type="search" placeholder="Search tools, lints, or commands (kache, blaze, rune, audit)..." aria-label="Search tools">
+        <div class="filter-bar" role="group" aria-label="Filter by layer">
+          <button class="filter-btn" type="button" data-layer="all" aria-pressed="true">All</button>
+          <button class="filter-btn" type="button" data-layer="cache" aria-pressed="false">1. Cache</button>
+          <button class="filter-btn" type="button" data-layer="fast" aria-pressed="false">2. Fast Loop</button>
+          <button class="filter-btn" type="button" data-layer="lint" aria-pressed="false">3. Lints</button>
+          <button class="filter-btn" type="button" data-layer="port" aria-pressed="false">4. Porting</button>
+          <button class="filter-btn" type="button" data-layer="gui" aria-pressed="false">5. GUI &amp; Crates</button>
+        </div>
+      </div>
+
+      <div class="split-pane">
+        <div id="index-list" class="index-rail" role="listbox" aria-label="Tools index"></div>
+        <div id="detail-pane" class="detail-pane" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="workflow">
+      <h2>Deterministic 6-Command CLI Loop</h2>
+      <p class="section-lede">Zero-dependency Node.js scripts (or unified <code>ohmyrust.mjs</code>) returning <code>--json</code> and exit code <code>0</code> (clean) or <code>2</code> (blocking).</p>
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th>Step</th>
+            <th>Command</th>
+            <th>What it guarantees</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Bootstrap</strong></td>
+            <td><code>node skills/ohmyrust/scripts/ohmyrust.mjs new cli my-app</code></td>
+            <td>Scaffolds <code>cli</code>, <code>lib</code>, <code>service</code>, <code>workspace</code>, or <code>rune-gui</code> with lints and <code>.ohmyrust/project.json</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>2. Audit Env</strong></td>
+            <td><code>node skills/ohmyrust/scripts/ohmyrust.mjs doctor --json</code></td>
+            <td>Detects installed tools, <code>RUSTC_WRAPPER</code> conflicts, workspace layout, and <code>tokio</code> feature bloat.</td>
+          </tr>
+          <tr>
+            <td><strong>3. Retrofit</strong></td>
+            <td><code>node skills/ohmyrust/scripts/ohmyrust.mjs init --apply --linker mold --ci github</code></td>
+            <td>Idempotently writes <code>clippy.toml</code>, <code>[lints]</code>, <code>deny.toml</code>, <code>justfile</code>, and GitHub Actions CI.</td>
+          </tr>
+          <tr>
+            <td><strong>4. Static Scan</strong></td>
+            <td><code>node skills/ohmyrust/scripts/ohmyrust.mjs audit --json</code></td>
+            <td>Sub-50ms 12-rule scan (prod <code>.unwrap()</code>, <code>panic!()</code>, undocumented <code>unsafe</code>, silent drops, unpinned git deps) + 0 to 100 score.</td>
+          </tr>
+          <tr>
+            <td><strong>5. Compact</strong></td>
+            <td><code>node skills/ohmyrust/scripts/ohmyrust.mjs clean --apply --json</code></td>
+            <td>Measures <code>./target</code> size and compacts stale artifacts via <code>cargo-gc</code> or <code>cargo-steward</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>6. Final Gate</strong></td>
+            <td><code>node skills/ohmyrust/scripts/ohmyrust.mjs gate --json</code></td>
+            <td>Runs <code>audit</code>, <code>fmt</code>, <code>clippy -D warnings</code>, <code>nextest</code>/<code>test</code>, <code>deny</code>, and <code>machete</code>; marks missing tools <code>degraded</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="install">
+      <div class="spread">
+        <div>
+          <h2>Install Across 6 Agents</h2>
+          <p class="section-lede">Requires Node.js 18+. Automatically installs into Claude Code, Codex, Gemini/Antigravity, Cursor, and OpenCode.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" data-copy="git clone https://github.com/agnogad/ohmyrust.git && node ohmyrust/bin/install.js">Copy</button>
+            <pre>git clone https://github.com/agnogad/ohmyrust.git &amp;&amp; node ohmyrust/bin/install.js</pre>
+          </div>
+        </div>
+        <div>
+          <h2>Hard Invariants</h2>
+          <ul class="invariant-list">
+            <li><strong>One <code>RUSTC_WRAPPER</code>:</strong> Never stack <code>kache</code>, <code>sccache</code>, and <code>cargo-steward</code>.</li>
+            <li><strong>Bounded <code>./target</code>:</strong> Wrap long agent loops with <code>cargo gc</code> or <code>cargo steward</code>.</li>
+            <li><strong>Zero prod panics:</strong> <code>.unwrap()</code> and <code>.expect()</code> allowed in <code>#[cfg(test)]</code> only.</li>
+            <li><strong>Explicit safety:</strong> Every <code>unsafe</code> needs <code>// SAFETY:</code>; every <code>#[allow]</code> needs <code>reason = "..."</code>.</li>
+            <li><strong>Honest gates:</strong> Missing tools report <code>degraded</code>, never silent pass.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>ohmyrust (MIT License)</span>
+      <span><a href="https://github.com/agnogad/ohmyrust">github.com/agnogad/ohmyrust</a></span>
+    </footer>
+  </main>
+
+  <script>
+    const ENTRIES = [
+      {
+        id: "kache",
+        name: "kache",
+        layer: "cache",
+        tag: "Layer 1: Build Cache",
+        desc: "Zero-copy content-addressed RUSTC_WRAPPER for Rust, C/C++, and CUDA using BLAKE3 hashes, hardlinks/reflinks, and optional S3.",
+        rule: "Never combine kache with sccache or cargo-steward as RUSTC_WRAPPER. Pairs cleanly with cargo-gc.",
+        cmd: "mise use -g github:kunobi-ninja/kache@latest\nkache init && kache doctor --probe",
+        url: "https://github.com/kunobi-ninja/kache"
+      },
+      {
+        id: "cargo-steward",
+        name: "cargo-steward",
+        layer: "cache",
+        tag: "Layer 1: Multi-Worktree",
+        desc: "Bounded-disk Cargo subcommand and rustc-wrapper providing CoW warm starts for parallel AI agents across git worktrees.",
+        rule: "Includes its own rustc-wrapper; do not stack with kache. Run cargo steward skill install for agent hooks.",
+        cmd: "cargo install cargo-steward\ncargo steward setup && cargo steward doctor",
+        url: "https://github.com/0xdoublesharp/cargo-steward"
+      },
+      {
+        id: "cargo-gc",
+        name: "cargo-gc",
+        layer: "cache",
+        tag: "Layer 1: Target Compaction",
+        desc: "Autocompactable ./target manager that purges obsolete build units across repeated agent commits (up to 92% disk savings).",
+        rule: "Subcommand wrapper (not RUSTC_WRAPPER), so it can run alongside kache.",
+        cmd: "cargo install --git https://github.com/leostera/cargo-gc --locked\ncargo gc test",
+        url: "https://github.com/leostera/cargo-gc"
+      },
+      {
+        id: "rust-cache",
+        name: "Swatinem/rust-cache",
+        layer: "cache",
+        tag: "Layer 1: GitHub Actions",
+        desc: "Smart GitHub Actions cache for ~/.cargo and target/ keyed on rustc version, Cargo.toml, and Cargo.lock.",
+        rule: "Always place after dtolnay/rust-toolchain so cache keys capture the active compiler version.",
+        cmd: "- uses: dtolnay/rust-toolchain@stable\n- uses: Swatinem/rust-cache@v2",
+        url: "https://github.com/Swatinem/rust-cache"
+      },
+      {
+        id: "blaze",
+        name: "blaze (ex ra-jit)",
+        layer: "fast",
+        tag: "Layer 2: Incremental MIR",
+        desc: "Experimental incremental compiler (formerly ra-jit) compiling changed functions from rust-analyzer MIR via Cranelift/LLVM tiers.",
+        rule: "Supports Apple Silicon macOS and Linux x86_64/ARM64. Fall back to cargo check on Windows or unsupported macros.",
+        cmd: "curl -fsSL https://ix.dev/blaze | sh\nblaze check && blaze test",
+        url: "https://github.com/indexable-inc/blaze"
+      },
+      {
+        id: "relax",
+        name: "makepad/relax",
+        layer: "fast",
+        tag: "Layer 2: Live JIT",
+        desc: "Live Rust JIT compiler and runtime that compiles packages from source and hot-patches edited functions into a running process.",
+        rule: "Best for interactive/Makepad inner loops where avoiding process restarts saves iteration time.",
+        cmd: "git clone https://github.com/makepad/relax.git\nrelax test <pkg> --test <name> --live",
+        url: "https://github.com/makepad/relax"
+      },
+      {
+        id: "cranelift",
+        name: "rustc_codegen_cranelift",
+        layer: "fast",
+        tag: "Layer 2: Fast Dev Codegen",
+        desc: "Alternative nightly Rust codegen backend replacing LLVM with Cranelift for faster debug builds.",
+        rule: "Nightly toolchain only; keep release builds on standard LLVM.",
+        cmd: "rustup component add rustc-codegen-cranelift-preview --toolchain nightly\nCARGO_PROFILE_DEV_CODEGEN_BACKEND=cranelift cargo +nightly build -Zcodegen-backend",
+        url: "https://github.com/rust-lang/rustc_codegen_cranelift"
+      },
+      {
+        id: "nextest",
+        name: "bacon & cargo-nextest",
+        layer: "fast",
+        tag: "Layer 2: Production Loop",
+        desc: "Default stable inner loop: background clippy/test watcher paired with isolated per-process test execution.",
+        rule: "cargo-nextest does not run doctests; always run cargo test --doc separately.",
+        cmd: "cargo nextest run && cargo test --doc",
+        url: "https://nexte.st"
+      },
+      {
+        id: "beautiful-rust",
+        name: "BeautifulRust",
+        layer: "lint",
+        tag: "Layer 3: Idiomatic Lints",
+        desc: "Agent skills and Clippy rules banning boolean parameters (max-fn-params-bools = 0), prod .unwrap(), and undocumented unsafe.",
+        rule: "Scaffolded automatically via ohmyrust init.mjs into clippy.toml and Cargo.toml [lints].",
+        cmd: "node skills/ohmyrust/scripts/init.mjs --cwd . --apply",
+        url: "https://github.com/morganlinton/BeautifulRust"
+      },
+      {
+        id: "deny-miri",
+        name: "cargo-deny, machete & miri",
+        layer: "lint",
+        tag: "Layer 3: Supply Chain & UB",
+        desc: "Checks licenses/advisories (cargo-deny), prunes dead Cargo.toml deps (cargo-machete), and verifies unsafe blocks for UB (miri).",
+        rule: "Run cargo +nightly miri test whenever unsafe code is added or modified.",
+        cmd: "cargo deny check && cargo machete",
+        url: "https://github.com/EmbarkStudios/cargo-deny"
+      },
+      {
+        id: "fast-anything",
+        name: "fast-anything",
+        layer: "port",
+        tag: "Layer 4: Hot-Path Porting",
+        desc: "Profiles Python/JS/TS/Go/Ruby/C apps, ports only the slow 5% to Rust, and replays real calls to verify parity.",
+        rule: "Use when speeding up an existing app; use rust-anything for full piece-by-piece migration.",
+        cmd: "cargo install fast-anything\nfast-anything go --agent claude -- python app.py",
+        url: "https://github.com/EL4CTEO/fast-anything"
+      },
+      {
+        id: "rust-anything",
+        name: "rust-anything",
+        layer: "port",
+        tag: "Layer 4: Full Migration",
+        desc: "Rewrites modules or apps piece-by-piece in Rust while recording inputs, throws, and stdout to prove behavioral parity.",
+        rule: "Always verify with diff/gate before toggling callers to the Rust module.",
+        cmd: "cargo install rust-anything\nrust-anything setup",
+        url: "https://github.com/erkamyaman/rust-anything"
+      },
+      {
+        id: "rune",
+        name: "anomalyco/rune",
+        layer: "gui",
+        tag: "Layer 5: Headless GPU GUI",
+        desc: "Native GPU UI framework (Metal/wgpu, Taffy, Parley) with headless mode so agents inspect AccessKit trees and render PNGs.",
+        rule: "Pre-release: pin a specific dev git rev in Cargo.toml. Do not confuse with rune-rs/rune scripting crate.",
+        cmd: "rune = { git = \"https://github.com/anomalyco/rune\", rev = \"<dev-commit>\" }",
+        url: "https://github.com/anomalyco/rune"
+      }
+    ];
+
+    const listEl = document.getElementById("index-list");
+    const detailEl = document.getElementById("detail-pane");
+    const searchEl = document.getElementById("search");
+    const filterBtns = document.querySelectorAll(".filter-btn");
+
+    const params = new URLSearchParams(window.location.search);
+    let activeLayer = params.get("layer") || "all";
+    let query = params.get("q") || "";
+    let selectedId = window.location.hash.slice(1) || ENTRIES[0].id;
+
+    searchEl.value = query;
+    filterBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.layer === activeLayer)));
+
+    function syncUrl() {
+      const next = new URL(window.location.href);
+      if (query) next.searchParams.set("q", query); else next.searchParams.delete("q");
+      if (activeLayer !== "all") next.searchParams.set("layer", activeLayer); else next.searchParams.delete("layer");
+      next.hash = selectedId ? `#${selectedId}` : "";
+      window.history.replaceState(null, "", next);
+    }
+
+    function filteredEntries() {
+      const q = query.trim().toLowerCase();
+      return ENTRIES.filter((e) => {
+        const layerOk = activeLayer === "all" || e.layer === activeLayer;
+        const textOk = !q || `${e.name} ${e.tag} ${e.desc} ${e.cmd}`.toLowerCase().includes(q);
+        return layerOk && textOk;
+      });
+    }
+
+    function render() {
+      const items = filteredEntries();
+      listEl.innerHTML = "";
+
+      if (items.length === 0) {
+        detailEl.innerHTML = `
+          <div class="empty-state">
+            <div class="detail-meta">No Match</div>
+            <h3 class="detail-title">Nothing matched "${query.replace(/[<>&"]/g, "")}"</h3>
+            <p>Try one of these queries or reset filters:</p>
+            <div class="suggest-row">
+              <button class="suggest-btn" type="button" data-q="kache">kache</button>
+              <button class="suggest-btn" type="button" data-q="blaze">blaze</button>
+              <button class="suggest-btn" type="button" data-q="rune">rune</button>
+              <button class="suggest-btn" type="button" data-q="">Reset</button>
+            </div>
+          </div>`;
+        detailEl.querySelectorAll(".suggest-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            query = btn.dataset.q;
+            searchEl.value = query;
+            activeLayer = "all";
+            filterBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.layer === "all")));
+            render();
+          });
+        });
+        syncUrl();
+        return;
+      }
+
+      if (!items.some((i) => i.id === selectedId)) {
+        selectedId = items[0].id;
+      }
+
+      for (const item of items) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "index-item";
+        btn.setAttribute("role", "option");
+        btn.setAttribute("aria-selected", String(item.id === selectedId));
+        btn.innerHTML = `<span class="index-name">${item.name}</span><span class="index-cat">${item.layer}</span>`;
+        btn.addEventListener("click", () => {
+          selectedId = item.id;
+          render();
+        });
+        listEl.appendChild(btn);
+      }
+
+      const active = items.find((i) => i.id === selectedId) || items[0];
+      detailEl.innerHTML = `
+        <div>
+          <div class="detail-meta">${active.tag}</div>
+          <h2 class="detail-title">${active.name}</h2>
+          <p class="detail-desc">${active.desc}</p>
+          <div class="detail-rule"><strong>Agent Rule:</strong> ${active.rule}</div>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button">Copy</button>
+            <pre></pre>
+          </div>
+        </div>
+        <div class="detail-footer">
+          <span>ID: #${active.id}</span>
+          <a href="${active.url}" target="_blank" rel="noopener">Open Repository</a>
+        </div>`;
+
+      detailEl.querySelector("pre").textContent = active.cmd;
+      const copyBtn = detailEl.querySelector(".copy-btn");
+      copyBtn.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(active.cmd);
+        copyBtn.textContent = "Copied";
+        setTimeout(() => { copyBtn.textContent = "Copy"; }, 1400);
+      });
+
+      syncUrl();
+    }
+
+    searchEl.addEventListener("input", () => {
+      query = searchEl.value;
+      render();
+    });
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeLayer = btn.dataset.layer;
+        filterBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        render();
+      });
+    });
+
+    document.querySelectorAll("#install .copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(btn.dataset.copy);
+        btn.textContent = "Copied";
+        setTimeout(() => { btn.textContent = "Copy"; }, 1400);
+      });
+    });
+
+    const themeBtn = document.getElementById("theme-toggle");
+    const rootEl = document.documentElement;
+    const savedTheme = localStorage.getItem("ohmyrust-theme");
+    if (savedTheme === "dark" || savedTheme === "light") {
+      rootEl.dataset.theme = savedTheme;
+    }
+
+    function currentTheme() {
+      if (rootEl.dataset.theme) return rootEl.dataset.theme;
+      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+
+    function syncThemeLabel() {
+      themeBtn.textContent = currentTheme() === "dark" ? "Light" : "Dark";
+    }
+
+    themeBtn.addEventListener("click", () => {
+      const next = currentTheme() === "dark" ? "light" : "dark";
+      rootEl.dataset.theme = next;
+      localStorage.setItem("ohmyrust-theme", next);
+      syncThemeLabel();
+    });
+    syncThemeLabel();
+
+    render();
+  </script>
+</body>
+</html>

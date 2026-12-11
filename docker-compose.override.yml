@@ -1,0 +1,13 @@
+# Local override: a dev instance already listens on 127.0.0.1:5000, so expose
+# the container on 5001 instead. `!override` replaces the base ports list
+# rather than appending to it (Compose would otherwise still try 5000).
+services:
+  relskills:
+    ports: !override
+      - "5001:5000"
+    environment:
+      # Enable Relate's ontology catalog (preview feature) so
+      # `CALL db.ontology.get()` answers on this store.
+      RELATE_PREVIEW: ontology
+      # Re-enable write routes and raw Cypher for this local instance.
+      ADMIN_TOKEN: testadmin
