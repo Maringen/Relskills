@@ -22,7 +22,11 @@ RUN mkdir -p src \
 # Real sources and the Cytoscape frontend.
 COPY src ./src
 COPY static ./static
-RUN cargo build --release
+# Cargo judges freshness by mtime. Docker COPY keeps the sources' mtimes, which
+# can be older than the placeholder build above, so cargo would consider the
+# crate fresh and leave the empty `fn main() {}` binary in the image. Touch the
+# sources to force a real rebuild of the app.
+RUN touch src/*.rs && cargo build --release
 
 # ---------------------------------------------------------------------------
 # Runtime stage
