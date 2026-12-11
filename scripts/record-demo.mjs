@@ -180,7 +180,7 @@ if (cfg.captions) {
       '<div class="cap-sub"></div></div></div>',
     '<div class="cap-steps"><span data-n="1"><i></i>Browse</span><span data-n="2"><i></i>Search</span>',
       '<span data-n="3"><i></i>Ask</span><span data-n="4"><i></i>Org</span>',
-      '<span data-n="5"><i></i>Network</span></div>'
+      '<span data-n="5"><i></i>Network</span><span data-n="6"><i></i>Admin</span></div>'
   ].join('');
   document.body.appendChild(capEl);
   if (cfg.layout === 'bar') {
@@ -390,8 +390,8 @@ await sleep(400);
 await clickEl($('.chat-in button'));
 await sleep(4200);
 
-cap('03 · Cypher when you need it', 'Or write Cypher.',
-  'The same graph, with the full query language.', 3);
+cap('03 · Cypher is admin-only', 'Raw Cypher needs the admin token.',
+  'A viewer gets “admin token required”; the last step signs in as admin.', 3);
 await clickEl($('#m-cy'));
 await sleep(600);
 await typeInto(chatIn, 'MATCH (e:Employee)-[:PROFICIENT_IN]->(s:Skill {name: "Go"}) RETURN e.name', 26);
@@ -424,6 +424,18 @@ await clickEl($('#langs button:nth-child(4)'));
 await sleep(3200);
 await clickEl($('#langs button:nth-child(1)'));
 await sleep(1800);
+
+/* 06 · sign in as admin ----------------------------------------------- */
+setStep(6);
+await sleep(1400);
+cap('06 · Sign in as admin', 'One token, two roles.',
+  'Continue as viewer, or sign in to unlock writes and raw Cypher.', 6);
+await sleep(2200);
+await clickEl($('#loginAdminGo'));
+await sleep(3200);
+cap('06 · Sign in as admin', 'Cypher, now unlocked.',
+  'The chip turns Admin; the same query returns people and highlights them.', 6);
+await sleep(3000);
 
 /* outro --------------------------------------------------------------- */
 cap('Explore', 'Filter, search, ask — or pan freely.',
@@ -528,6 +540,12 @@ await sleep(700);
 cap('05 · Network view', 'Filters, toolbar, query chat.', '', 5);
 await clickEl($('#btnLabels'));
 await sleep(1400);
+
+setStep(6);
+await sleep(900);
+cap('06 · Sign in as admin', 'Raw Cypher is admin-only.', '', 6);
+await clickEl($('#loginAdminGo'));
+await sleep(2200);
 
 /* outro ---------------------------------------------------------------- */
 cap(null, 'Relskills', 'A knowledge graph of skills, teams and projects.', 0);

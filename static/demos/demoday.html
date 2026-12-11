@@ -68,7 +68,7 @@ html,body{height:100%;overflow:hidden;font-family:var(--font);
   font-size:11px;color:var(--ink);position:relative}
 .hdr{
   height:46px;min-height:46px;background:#fff;display:flex;align-items:center;
-  gap:10px;padding:0 12px;box-shadow:0 2px 10px rgba(0,0,0,.1);
+  gap:7px;padding:0 12px;box-shadow:0 2px 10px rgba(0,0,0,.1);
   position:relative;z-index:20
 }
 .hdr h1{font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;
@@ -93,6 +93,9 @@ html,body{height:100%;overflow:hidden;font-family:var(--font);
   color:#fff;border-color:var(--brand)}
 .nav-link{color:var(--brand);font-size:10px;text-decoration:none;white-space:nowrap}
 .nav-link:hover{text-decoration:underline}
+.role-chip{background:#f0f0f8;color:var(--brand);border-radius:999px;
+  padding:1px 7px;font-size:8px;font-weight:600;white-space:nowrap}
+.role-chip.admin{background:#e8f5e9;color:#2e7d32}
 
 .stage{position:relative;flex:1;overflow:hidden;background:var(--bg)}
 svg.graph{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
@@ -226,6 +229,48 @@ select:focus{border-color:var(--brand)}
 .net-toolbar button:hover{border-color:var(--brand);color:var(--brand)}
 .net-toolbar button.on{background:linear-gradient(135deg,var(--brand),var(--brand2));
   border-color:transparent;color:#fff}
+
+/* ---- login (mock of /login: viewer or admin) ---- */
+.login-overlay{position:absolute;inset:0;z-index:40;display:none;
+  align-items:center;justify-content:center;padding:16px;
+  background:rgba(15,23,42,.38);backdrop-filter:blur(1.5px)}
+.login-overlay.on{display:flex}
+.login-card{position:relative;width:100%;max-width:392px;background:#fff;
+  border-radius:12px;overflow:hidden;
+  box-shadow:0 12px 40px rgba(0,0,0,.28)}
+.login-hd{background:linear-gradient(135deg,var(--brand),var(--brand2));
+  color:#fff;padding:12px 15px 11px}
+.login-hd h2{font-size:13.5px;font-weight:700;letter-spacing:-.01em}
+.login-hd p{font-size:8px;opacity:.9;line-height:1.45;margin-top:3px;
+  padding-right:18px}
+.login-x{position:absolute;right:8px;top:7px;background:rgba(255,255,255,.18);
+  border:0;color:#fff;width:16px;height:16px;border-radius:50%;font-size:11px;
+  line-height:1;cursor:pointer;font-family:inherit}
+.login-bd{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:12px}
+.login-opt{text-align:left;border:1.5px solid #ececf5;border-radius:8px;
+  padding:8px;background:#fff;display:flex;flex-direction:column;gap:3px;
+  font-family:inherit;color:var(--ink);cursor:pointer}
+.login-opt:hover{border-color:#c9c9ef;box-shadow:0 3px 10px rgba(102,126,234,.15)}
+.login-opt .ico{font-size:13px;line-height:1}
+.login-opt b{font-size:9px;font-weight:700}
+.login-opt span{font-size:7.2px;color:#777;line-height:1.4}
+.login-opt em{font-style:normal;font-size:7.4px;font-weight:600;
+  color:var(--brand);margin-top:auto;padding-top:4px}
+.login-opt input{width:100%;margin-top:2px;padding:3px 5px;border:1px solid #ddd;
+  border-radius:4px;font-size:8px;font-family:inherit;outline:none;color:var(--ink)}
+.login-opt input:focus{border-color:var(--brand)}
+.login-opt .go{border:0;border-radius:4px;padding:3px 8px;margin-top:2px;
+  background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;
+  font-size:7.4px;font-weight:600;cursor:pointer;align-self:flex-start;
+  font-family:inherit}
+.login-opt .go:hover{opacity:.92}
+.login-foot{display:flex;align-items:center;gap:6px;padding:0 13px 12px;
+  font-size:7.4px;color:#888}
+.login-foot .role-chip{font-size:7px}
+
+.msg .a.err{color:#c62828}
+.msg .a .inl{color:var(--brand);text-decoration:underline;cursor:pointer}
+
 .demoday-tag{position:absolute;right:14px;bottom:4px;font-size:7.5px;
   letter-spacing:.12em;text-transform:uppercase;color:#d1d5db;
   font-family:var(--font);pointer-events:none;z-index:5}
@@ -237,7 +282,7 @@ select:focus{border-color:var(--brand)}
     <div class="demo-canvas">
       <div class="app">
         <div class="hdr">
-          <h1>Relskills Knowledge Graph <span>(Cytoscape)</span></h1>
+          <h1>Relskills Knowledge Graph</h1>
           <div class="hdr-search">
             <label class="box"><input id="q" placeholder="🔍 Search nodes..."
               autocomplete="off" spellcheck="false"></label>
@@ -249,6 +294,9 @@ select:focus{border-color:var(--brand)}
             onclick="return gotoView(4)" data-t="orgChart">Org</a>
           <a class="nav-link" href="#" data-nav="5"
             onclick="return gotoView(5)" data-t="networkView">Network</a>
+          <span class="role-chip" id="roleChip">Viewer</span>
+          <a class="nav-link" href="#" id="loginLink"
+            onclick="return onLoginLink()">Login</a>
         </div>
 
         <div class="stage">
@@ -346,6 +394,39 @@ select:focus{border-color:var(--brand)}
             <button onclick="zoom(0.87)">Zoom −</button>
             <button id="btnLabels" onclick="toggleLabels()" data-t="edgeLabelsBtn">Labels</button>
           </div>
+
+          <div class="login-overlay" id="loginOverlay">
+            <div class="login-card">
+              <div class="login-hd">
+                <h2 data-t="loginTitle">Choose how to continue</h2>
+                <p data-t="loginSubtitle"></p>
+                <button class="login-x" onclick="closeLogin()"
+                  aria-label="Close">×</button>
+              </div>
+              <div class="login-bd">
+                <button type="button" class="login-opt" id="loginViewerGo"
+                  onclick="demoSignIn('viewer')">
+                  <span class="ico">👁️</span>
+                  <b data-t="loginViewerTitle"></b>
+                  <span data-t="loginViewerDesc"></span>
+                  <em data-t="loginViewerGo"></em>
+                </button>
+                <div class="login-opt admin">
+                  <span class="ico">🔑</span>
+                  <b data-t="loginAdminTitle"></b>
+                  <span data-t="loginAdminDesc"></span>
+                  <input type="password" id="adminToken" value="demo-token"
+                    autocomplete="current-password">
+                  <button type="button" class="go" id="loginAdminGo"
+                    onclick="demoSignIn('admin')" data-t="loginAdminGo"></button>
+                </div>
+              </div>
+              <div class="login-foot">
+                <span data-t="loginFoot"></span>
+                <span class="role-chip" id="loginRoleChip">Viewer</span>
+              </div>
+            </div>
+          </div>
       </div>
     </div>
 
@@ -365,7 +446,9 @@ select:focus{border-color:var(--brand)}
 
 <script>
 /* ---------------------------------------------------------------
-   Seed graph — exact data from src/graph.rs::sample_graph()
+   Seed graph — a readable subset of src/graph.rs::sample_graph().
+   The full seed has 64 employees and 100 nodes; the demo keeps the
+   original 13 so labels stay legible on a 640x434 canvas.
    --------------------------------------------------------------- */
 const RAW = {
   dep: [
@@ -477,6 +560,15 @@ const esc = s => String(s).replace(/[&<>"]/g,
 const TPL = {
   en:{
     graphView:"Graph", orgChart:"Org", networkView:"Network", physics:"Physics", edgeLabelsBtn:"Labels",
+    login:"Login", logout:"Logout", roleAdmin:"Admin", roleViewer:"Viewer",
+    loginTitle:"Choose how to continue",
+    loginSubtitle:"Viewers can explore the graph and ask questions. Admins can also change it.",
+    loginViewerTitle:"Continue as viewer",
+    loginViewerDesc:"Read the graph, search it and ask in plain language.",
+    loginViewerGo:"Enter as viewer →",
+    loginAdminTitle:"Sign in as admin",
+    loginAdminDesc:"Writes and raw Cypher need the admin token.",
+    loginToken:"Admin token", loginAdminGo:"Sign in", loginFoot:"Signed in as",
     filters:"Filters", nodeTypes:"Node Types", skills:"Skills", departments:"Departments",
     employeeName:"Employee Name", positions:"Positions", projects:"Projects",
     apply:"Apply", clear:"Clear", employee:"Employee", department:"Department",
@@ -498,6 +590,15 @@ const TPL = {
   },
   fr:{
     graphView:"Graphe", orgChart:"Org", networkView:"Réseau", physics:"Physique", edgeLabelsBtn:"Libellés",
+    login:"Connexion", logout:"Déconnexion", roleAdmin:"Admin", roleViewer:"Visiteur",
+    loginTitle:"Choisissez comment continuer",
+    loginSubtitle:"Un visiteur peut explorer le graphe et poser des questions. Un admin peut aussi le modifier.",
+    loginViewerTitle:"Continuer en visiteur",
+    loginViewerDesc:"Consulter le graphe, le rechercher et poser des questions en langage naturel.",
+    loginViewerGo:"Entrer en visiteur →",
+    loginAdminTitle:"Se connecter en admin",
+    loginAdminDesc:"Les écritures et le Cypher libre exigent le jeton admin.",
+    loginToken:"Jeton admin", loginAdminGo:"Se connecter", loginFoot:"Connecté en tant que",
     filters:"Filtres", nodeTypes:"Types de nœuds", skills:"Compétences",
     departments:"Départements", employeeName:"Nom de l'employé", positions:"Postes",
     projects:"Projets", apply:"Appliquer", clear:"Effacer", employee:"Employé",
@@ -520,6 +621,15 @@ const TPL = {
   },
   it:{
     graphView:"Grafo", orgChart:"Org", networkView:"Rete", physics:"Fisica", edgeLabelsBtn:"Etichette",
+    login:"Accedi", logout:"Esci", roleAdmin:"Admin", roleViewer:"Visitatore",
+    loginTitle:"Scegli come continuare",
+    loginSubtitle:"Un visitatore può esplorare il grafo e fare domande. Un admin può anche modificarlo.",
+    loginViewerTitle:"Continua come visitatore",
+    loginViewerDesc:"Leggi il grafo, cercalo e fai domande in linguaggio naturale.",
+    loginViewerGo:"Entra come visitatore →",
+    loginAdminTitle:"Accedi come admin",
+    loginAdminDesc:"Le scritture e il Cypher libero richiedono il token admin.",
+    loginToken:"Token admin", loginAdminGo:"Accedi", loginFoot:"Accesso effettuato come",
     filters:"Filtri", nodeTypes:"Tipi di nodo", skills:"Competenze",
     departments:"Dipartimenti", employeeName:"Nome dipendente", positions:"Posizioni",
     projects:"Progetti", apply:"Applica", clear:"Pulisci", employee:"Dipendente",
@@ -542,6 +652,15 @@ const TPL = {
   },
   de:{
     graphView:"Graph", orgChart:"Org", networkView:"Netzwerk", physics:"Physik", edgeLabelsBtn:"Labels",
+    login:"Anmelden", logout:"Abmelden", roleAdmin:"Admin", roleViewer:"Betrachter",
+    loginTitle:"Wie möchten Sie fortfahren?",
+    loginSubtitle:"Betrachter können den Graphen erkunden und Fragen stellen. Admins können ihn auch ändern.",
+    loginViewerTitle:"Als Betrachter fortfahren",
+    loginViewerDesc:"Den Graphen lesen, durchsuchen und in Alltagssprache befragen.",
+    loginViewerGo:"Als Betrachter eintreten →",
+    loginAdminTitle:"Als Admin anmelden",
+    loginAdminDesc:"Schreibzugriffe und freies Cypher benötigen den Admin-Token.",
+    loginToken:"Admin-Token", loginAdminGo:"Anmelden", loginFoot:"Angemeldet als",
     filters:"Filter", nodeTypes:"Knotentypen", skills:"Fähigkeiten",
     departments:"Abteilungen", employeeName:"Mitarbeitername", positions:"Positionen",
     projects:"Projekte", apply:"Anwenden", clear:"Löschen", employee:"Mitarbeiter",
@@ -571,7 +690,8 @@ const t = k => TPL[S.lang][k] || TPL.en[k] || k;
 const S = {
   step:1, q:"", focus:null, types:{Employee:true,Department:true,Position:true,
   Project:true,Skill:true}, lang:"en", mode:"natural", chatOpen:false,
-  messages:[], zoom:1, edgeLabels:false, view:{x:320,y:217,z:1,cx:320,cy:217}
+  messages:[], zoom:1, edgeLabels:false, role:"viewer",
+  view:{x:320,y:217,z:1,cx:320,cy:217}
 };
 
 /* ---------------------------------------------------------------
@@ -958,10 +1078,66 @@ function setMode(m){
   renderChat();
 }
 
+/* ---------------------------------------------------------------
+   Role + login — mirrors /login and the dashboard role chip
+   --------------------------------------------------------------- */
+function renderRole(){
+  const chip = document.getElementById("roleChip");
+  const loginChip = document.getElementById("loginRoleChip");
+  const link = document.getElementById("loginLink");
+  const label = S.role === "admin" ? t("roleAdmin") : t("roleViewer");
+  if (chip){
+    chip.textContent = label;
+    chip.classList.toggle("admin", S.role === "admin");
+  }
+  if (loginChip){
+    loginChip.textContent = label;
+    loginChip.classList.toggle("admin", S.role === "admin");
+  }
+  if (link) link.textContent = S.role === "admin" ? t("logout") : t("login");
+}
+
+function setRole(role){ S.role = role; renderRole(); }
+function openLogin(){ document.getElementById("loginOverlay").classList.add("on"); }
+function closeLogin(){ document.getElementById("loginOverlay").classList.remove("on"); }
+
+function onLoginLink(){
+  if (S.role === "admin"){
+    setRole("viewer");
+    closeLogin();
+    renderChat();
+    renderGraph();
+  } else {
+    openLogin();
+  }
+  return false;
+}
+
+function demoSignIn(role){
+  setRole(role);
+  closeLogin();
+  // Signing in on the admin step immediately demonstrates raw Cypher.
+  if (S.step === 6 && role === "admin"){
+    setMode("cypher");
+    S.messages = [];
+    const m = answer('MATCH (e:Employee)-[:PROFICIENT_IN]->(s:Skill {name: "Python"}) RETURN e.name ORDER BY e.name');
+    S.messages.push(m);
+    if (m.ids && m.ids.length){
+      S.focus = {ids:new Set(m.ids), direct:new Set(m.ids),
+        persons:new Set((m.people||[]).map(p=>p.id)), kind:"chat"};
+    }
+    renderChat();
+    renderGraph();
+  }
+}
+
 function answer(text){
   const ql = text.toLowerCase().trim();
 
   if (S.mode === "cypher"){
+    // Raw Cypher can write, so the API requires ADMIN_TOKEN for this mode.
+    if (S.role !== "admin")
+      return {question:text, mode:"denied", error:"admin token required", ids:[]};
     const skill = RAW.skill.map(([id,name])=>({id,name}))
       .find(s=>ql.includes(s.name.toLowerCase()));
     if (skill && ql.includes("match")){
@@ -1022,6 +1198,11 @@ function renderMsg(m){
       <div class="a" style="margin-top:4px">${esc(m.count === 1
         ? t("executedOne") : t("executed").replace("{count}", m.count))}</div>
       <div class="res-list">${m.rows.map(r=>`<span class="pill">${esc(r)}</span>`).join("")}</div>`;
+    return html + "</div>";
+  }
+  if (m.mode === "denied"){
+    html += `<div class="a err">Error: ${esc(m.error)}
+      · <span class="inl" onclick="openLogin()">${esc(t("login"))}</span></div>`;
     return html + "</div>";
   }
   const n = m.people ? m.people.length : 0;
@@ -1123,6 +1304,8 @@ function applyLang(){
     const sel = document.getElementById(id);
     if (sel.options.length) sel.options[0].textContent = t(sel.dataset.allKey || "allSkills");
   });
+  document.getElementById("adminToken").placeholder = t("loginToken");
+  renderRole();
   renderChat();
   if (S.step === 4) renderOrg();
   renderStepCopy();
@@ -1184,7 +1367,9 @@ const STEPS = {
     {n:"04", title:"See the org chart",
      desc:"Open the Org chart: departments, reporting trees and team members, with search, filters and a detail panel."},
     {n:"05", title:"Explore the network view",
-     desc:"The Network view draws the same graph with vis-network and adds fit, physics, zoom and relationship-label buttons."}
+     desc:"The Network view draws the same graph with vis-network and adds fit, physics, zoom and relationship-label buttons."},
+    {n:"06", title:"Sign in as admin",
+     desc:"Viewers read and ask; raw Cypher and writes need the admin token. Sign in as admin to unlock Cypher mode."}
   ],
   fr:[
     {n:"01", title:"Parcourir par compétence",
@@ -1196,7 +1381,9 @@ const STEPS = {
     {n:"04", title:"Voir l'organigramme",
      desc:"Ouvrez l'Organigramme : départements, arbres hiérarchiques et membres d'équipe, avec recherche, filtres et panneau de détails."},
     {n:"05", title:"Explorer la vue réseau",
-     desc:"La Vue réseau dessine le même graphe avec vis-network et ajoute les boutons ajuster, physique, zoom et libellés des relations."}
+     desc:"La Vue réseau dessine le même graphe avec vis-network et ajoute les boutons ajuster, physique, zoom et libellés des relations."},
+    {n:"06", title:"Se connecter en admin",
+     desc:"Un visiteur lit et interroge ; le Cypher libre et les écritures exigent le jeton admin. Connectez-vous en admin pour débloquer le mode Cypher."}
   ],
   it:[
     {n:"01", title:"Sfoglia per competenza",
@@ -1208,7 +1395,9 @@ const STEPS = {
     {n:"04", title:"Vedi l'organigramma",
      desc:"Apri l'Organigramma: dipartimenti, alberi gerarchici e membri del team, con ricerca, filtri e pannello dei dettagli."},
     {n:"05", title:"Esplora la vista rete",
-     desc:"La Vista rete disegna lo stesso grafo con vis-network e aggiunge i pulsanti adatta, fisica, zoom ed etichette delle relazioni."}
+     desc:"La Vista rete disegna lo stesso grafo con vis-network e aggiunge i pulsanti adatta, fisica, zoom ed etichette delle relazioni."},
+    {n:"06", title:"Accedi come admin",
+     desc:"Un visitatore legge e fa domande; il Cypher libero e le scritture richiedono il token admin. Accedi come admin per sbloccare la modalità Cypher."}
   ],
   de:[
     {n:"01", title:"Nach Fähigkeit stöbern",
@@ -1220,7 +1409,9 @@ const STEPS = {
     {n:"04", title:"Das Organigramm ansehen",
      desc:"Öffnen Sie das Organigramm: Abteilungen, Berichtslinien und Teammitglieder, mit Suche, Filtern und Detailpanel."},
     {n:"05", title:"Die Netzwerkansicht erkunden",
-     desc:"Die Netzwerkansicht zeichnet denselben Graphen mit vis-network und ergänzt Anpassen, Physik, Zoom und Beziehungslabels."}
+     desc:"Die Netzwerkansicht zeichnet denselben Graphen mit vis-network und ergänzt Anpassen, Physik, Zoom und Beziehungslabels."},
+    {n:"06", title:"Als Admin anmelden",
+     desc:"Betrachter lesen und fragen; freies Cypher und Schreibzugriffe brauchen den Admin-Token. Melden Sie sich als Admin an, um den Cypher-Modus freizuschalten."}
   ]
 };
 const steps = () => STEPS[S.lang] || STEPS.en;
@@ -1284,6 +1475,9 @@ function applyStep(n){
   S.q = "";
   S.zoom = 1;
   clearFilters();
+  setMode("natural");
+  setRole("viewer");
+  closeLogin();
 
   const org = n === 4, net = n === 5;
   document.getElementById("orgView").classList.toggle("on", org);
@@ -1292,7 +1486,7 @@ function applyStep(n){
   document.getElementById("filters").style.display = org || net ? "none" : "";
   document.querySelector(".legend").style.display = org ? "none" : "";
   document.querySelector(".controls").style.display = org || net ? "none" : "";
-  toggleChat(n === 3 || net);
+  toggleChat(n === 3 || net || n === 6);
 
   if (n === 1){
     document.getElementById("f-skill").value = "Python";
@@ -1311,6 +1505,8 @@ function applyStep(n){
     renderGraph();
   } else if (org){
     renderOrg();
+  } else if (n === 6){
+    openLogin();
   } else {
     const m = answer("What skills does Sarah Johnson have?");
     S.messages.push(m);
@@ -1323,7 +1519,7 @@ function applyStep(n){
   document.querySelector(".hdr h1").innerHTML = org
     ? `Relskills Org Chart <span>(/org)</span>`
     : net ? `Relskills Network View <span>(/network)</span>`
-    : `Relskills Knowledge Graph <span>(Cytoscape)</span>`;
+    : `Relskills Knowledge Graph`;
   document.querySelectorAll("[data-nav]").forEach(link=>
     link.classList.toggle("nav-on", Number(link.dataset.nav) === (org ? 4 : net ? 5 : 1)));
 
@@ -1411,6 +1607,9 @@ window.onFilterChange = onFilterChange; window.pickNode = pickNode;
 window.zoom = zoom; window.fit = fit; window.redoLayout = redoLayout;
 window.gotoView = gotoView; window.togglePhysics = togglePhysics;
 window.toggleLabels = toggleLabels;
+window.openLogin = openLogin; window.closeLogin = closeLogin;
+window.demoSignIn = demoSignIn; window.onLoginLink = onLoginLink;
+window.setRole = setRole;
 window.send = send;
 
 boot();
