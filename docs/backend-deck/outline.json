@@ -1,40 +1,40 @@
 {
   "topic": "Relskills backend — the Rust graph API behind the demo",
-  "core_hook": "3,497 lines of Rust, three source files and no LLM: every question the Query Chat answers is a hand-written rule turned into parameterised Cypher.",
+  "core_hook": "3,826 lines of Rust, three source files and no LLM: every question the Query Chat answers is a hand-written rule turned into parameterised Cypher.",
   "pages": [
     {
       "title": "The Relskills backend",
       "type": "cover",
       "layout": "cover_dark_minimal",
-      "brief": "Title 'The Relskills backend'. Subtitle 'How 3,497 lines of Rust answer “Who knows Python?”'. Presenter line: 'Rust · Axum · Relate (Neo4j embedded)'. Visual anchor: a small node graph built from circles and labels on the right, in the dashboard's node colours, labelled Employee / Skill / Department / Position / Project.",
+      "brief": "Title 'The Relskills backend'. Subtitle 'How 3,826 lines of Rust answer “Who knows Python?”'. Presenter line: 'Rust · Axum · Relate (Neo4j embedded)'. Visual anchor: a small node graph built from circles and labels on the right, in the dashboard's node colours, labelled Employee / Skill / Department / Position / Project.",
       "image_queries": []
     },
     {
       "title": "Three files, one job each",
       "type": "content",
       "layout": "three_column_cards",
-      "brief": "Three cards. main.rs — 426 lines, 'the HTTP shell': Axum router with 14 routes, shared state, JSON errors, serves the dashboard HTML. graph.rs — 853 lines, 'the graph service': opens the Relate store, seeds it when empty, runs Cypher, maps values to JSON. nl.rs — 2,218 lines, 'the translator': English, French, Italian and German questions turned into a parameterised Cypher query by rules, not a model. Footer line: '3,497 lines of Rust · 5 direct dependencies · no JavaScript on the server.'",
+      "brief": "Three cards. main.rs — 625 lines, 'the HTTP shell': Axum router with 16 routes, shared state, a bearer-token admin gate, JSON errors, serves the dashboard HTML. graph.rs — 853 lines, 'the graph service': opens the Relate store, seeds it when empty, runs Cypher, maps values to JSON. nl.rs — 2,348 lines, 'the translator': English, French, Italian and German questions turned into a parameterised Cypher query by rules, not a model. Footer line: '3,826 lines of Rust · 6 direct dependencies · no JavaScript on the server.'",
       "image_queries": []
     },
     {
       "title": "What the backend actually is",
       "type": "data",
       "layout": "kpi_cards_row",
-      "brief": "Five figures, all counts: 14 routes in the Axum router; 5 direct dependencies (axum 0.8.9, tokio 1.54.1, serde, serde_json, relate 1.5.1); 5 node labels; 100 nodes and 166 relationships seeded on first start; 45 unit tests, 43 in nl.rs and 2 in main.rs. Source line: Cargo.toml, Cargo.lock, src/*.rs, the store manifest.",
+      "brief": "Five figures, all counts: 16 routes in the Axum router; 6 direct dependencies (axum 0.8.9, tokio 1.54.1, serde, serde_json, relate 1.5.1, axum-server 0.7.3 for TLS); 5 node labels; 100 nodes and 166 relationships seeded on first start; 52 tests, 47 in nl.rs (43 unit + 4 Tear properties) and 5 in main.rs. Source line: Cargo.toml, Cargo.lock, src/*.rs, the store manifest.",
       "image_queries": []
     },
     {
       "title": "One question, five steps",
       "type": "content",
       "layout": "timeline_horizontal",
-      "brief": "Timeline for POST /query with 'Who knows Python?'. 1 axum matches the route and deserialises QueryRequest — an empty query is 400. 2 the handler locks the graph mutex. 3 the mode is taken from the request, or guessed with looks_like_cypher(). 4 a natural question is translated by nl::translate() against the live entity index, returning a query with bound parameters, a clarification or help; a Cypher statement runs as written. 5 Relate returns rows, the service formats lines and highlights, the handler answers JSON.",
+      "brief": "Timeline for POST /query with 'Who knows Python?'. 1 axum matches the route and deserialises QueryRequest — an empty query is 400. 2 the handler locks the graph mutex. 3 the mode is taken from the request, or guessed with looks_like_cypher(); raw Cypher needs the admin bearer token. 4 a natural question is translated by nl::translate() against the live entity index, returning a query with bound parameters, a clarification or help; a Cypher statement runs as written. 5 Relate returns rows, the service formats lines and highlights, the handler answers JSON.",
       "image_queries": []
     },
     {
       "title": "The HTTP shell: main.rs",
       "type": "content",
       "layout": "two_column_comparison",
-      "brief": "Left: the route table, grouped — GET /, /org, /network, /demos/demoday.html, /vendor/{*path}, /health, /graph; POST /query, /relate; POST /employees, /skills, /departments, /positions, /projects. Right: the state and the error contract. Code: AppState holds Arc<tokio::sync::Mutex<RelskillsGraph>>. Every failure becomes JSON {error: …} with 400 for an empty query or relationship type, 500 for a Relate error. Config from RELATE_DATABASE, BIND_ADDR, STATIC_DIR.",
+      "brief": "Left: the route table, grouped — GET /, /org, /network, /login, /me, /demos/demoday.html, /vendor/{*path}, /health, /graph; POST /query, /relate; POST /employees, /skills, /departments, /positions, /projects. Right: the state and the error contract. Code: AppState holds Arc<tokio::sync::Mutex<RelskillsGraph>> and an optional admin token. Every failure becomes JSON {error: …} with 400 for an empty query or relationship type, 401 without the admin token, 500 for a Relate error. Config from RELATE_DATABASE, BIND_ADDR, STATIC_DIR, ADMIN_TOKEN, TLS_CERT/TLS_KEY.",
       "image_queries": []
     },
     {
@@ -83,7 +83,7 @@
       "title": "Writes: MERGE, not a RELATE clause",
       "type": "content",
       "layout": "two_column_comparison",
-      "brief": "Left code: MATCH (source:Employee {id: $source_id}), (target:Skill {id: $target_id}) MERGE (source)-[r:PROFICIENT_IN]->(target) SET r += $props. Right: parameters, never string concatenation, for ids and properties; labels and relation type are interpolated from the request, so they are not user-proof. The reply echoes the counters from the query stats — nodes_created, nodes_deleted, relationships_created, relationships_deleted, properties_set. The add_* routes use CREATE, so they do not check for duplicates.",
+      "brief": "Left code: MATCH (source:Employee {id: $source_id}), (target:Skill {id: $target_id}) MERGE (source)-[r:PROFICIENT_IN]->(target) SET r += $props. Right: parameters, never string concatenation, for ids and properties; labels and relation type are interpolated from the request, so they are not user-proof. The reply echoes the counters from the query stats — nodes_created, nodes_deleted, relationships_created, relationships_deleted, properties_set. The add_* routes use CREATE, so they do not check for duplicates. Both write routes require the admin bearer token.",
       "image_queries": []
     },
     {
@@ -97,14 +97,14 @@
       "title": "What this backend does not do",
       "type": "content",
       "layout": "three_column_cards",
-      "brief": "Four honest gaps. No auth, no rate limit, no CORS policy: every route is open, including a free-form Cypher endpoint. No pagination: GET /graph returns every node and every edge in one response. No pool and no cache: a Connection is opened per query and entity_index() is rebuilt for every natural question. No schema: indexes and constraints are empty, new nodes skip uniqueness checks, and coordinates are a hash (pseudo_random) — the real layout is done in the browser by fcose.",
+      "brief": "Four honest gaps. One shared admin token, not real auth: no accounts, no audit log, no rate limit, no CORS policy; raw Cypher and writes are admin-only while natural questions stay public. No pagination: GET /graph returns every node and every edge in one response. No pool and no cache: a Connection is opened per query and entity_index() is rebuilt for every natural question. No schema: indexes and constraints are empty, new nodes skip uniqueness checks, and coordinates are a hash (pseudo_random) — the real layout is done in the browser by fcose.",
       "image_queries": []
     },
     {
       "title": "Read it in this order",
       "type": "closing",
       "layout": "closing_cta",
-      "brief": "Three file chips with their line counts: main.rs 426 — requests in, JSON out; graph.rs 853 — Cypher and the store; nl.rs 2,218 — questions to Cypher, with the 45 tests. Commands: cargo run · cargo test · docker compose up --build. Closing line: 'The demo page is static; everything it answers comes through these three files.'",
+      "brief": "Three file chips with their line counts: main.rs 625 — requests in, JSON out; graph.rs 853 — Cypher and the store; nl.rs 2,348 — questions to Cypher, with the 52 tests. Commands: cargo run · cargo test · docker compose up --build. Closing line: 'The demo page is static; everything it answers comes through these three files.'",
       "image_queries": []
     }
   ]

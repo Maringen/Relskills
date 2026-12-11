@@ -139,7 +139,7 @@
           "lineSpacingPct": 128,
           "runs": [
             {
-              "text": "No auth, no rate limit, no CORS policy. POST /query runs whatever Cypher it is handed.",
+              "text": "One shared admin token: no accounts, no audit log, no rate limit, no CORS. Writes and Cypher need it, questions stay public.",
               "sizePt": 14,
               "color": "#5B6178",
               "font": "Inter"
@@ -160,7 +160,7 @@
           "lineSpacingPct": 126,
           "runs": [
             {
-              "text": "Fine on 127.0.0.1. Not fine on a public port.",
+              "text": "Fine on 127.0.0.1. Put TLS and a real token in front before a public port.",
               "sizePt": 13,
               "bold": true,
               "color": "#14172B",

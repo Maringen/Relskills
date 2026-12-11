@@ -57,7 +57,7 @@
         {
           "runs": [
             {
-              "text": "Same match-or-create semantics as Neo4j's RELATE — spelled out in Cypher.",
+              "text": "Both write routes require the admin bearer token. Same match-or-create semantics as Neo4j's RELATE, spelled out in Cypher.",
               "sizePt": 15,
               "color": "#5B6178",
               "font": "Inter"
@@ -459,7 +459,7 @@
           "lineSpacingPct": 126,
           "runs": [
             {
-              "text": "The add_* routes use CREATE, so posting the same id twice makes two nodes.",
+              "text": "The add_* routes use CREATE, so posting the same id twice makes two nodes. All writes need the admin token.",
               "sizePt": 13,
               "color": "#5B6178",
               "font": "Inter"

@@ -86,7 +86,7 @@
         {
           "runs": [
             {
-              "text": "14",
+              "text": "16",
               "sizePt": 60,
               "bold": true,
               "color": "#667EEA",
@@ -129,7 +129,7 @@
           "lineSpacingPct": 130,
           "runs": [
             {
-              "text": "7 GET, 7 POST, all on one Router",
+              "text": "9 GET, 7 POST, all on one Router",
               "sizePt": 13,
               "color": "#5B6178",
               "font": "Inter"
@@ -158,7 +158,7 @@
         {
           "runs": [
             {
-              "text": "5",
+              "text": "6",
               "sizePt": 60,
               "bold": true,
               "color": "#667EEA",
@@ -201,7 +201,7 @@
           "lineSpacingPct": 130,
           "runs": [
             {
-              "text": "axum 0.8.9, tokio 1.54.1, serde, serde_json, relate 1.5.1",
+              "text": "axum 0.8.9, tokio 1.54.1, serde, serde_json, relate 1.5.1, axum-server 0.7.3 (TLS)",
               "sizePt": 13,
               "color": "#5B6178",
               "font": "Inter"
@@ -374,7 +374,7 @@
         {
           "runs": [
             {
-              "text": "45",
+              "text": "52",
               "sizePt": 60,
               "bold": true,
               "color": "#667EEA",
@@ -395,7 +395,7 @@
         {
           "runs": [
             {
-              "text": "unit tests",
+              "text": "tests",
               "sizePt": 17,
               "bold": true,
               "color": "#14172B",
@@ -417,7 +417,7 @@
           "lineSpacingPct": 130,
           "runs": [
             {
-              "text": "43 in nl.rs, 2 in main.rs",
+              "text": "47 in nl.rs (4 Tear properties), 5 in main.rs",
               "sizePt": 13,
               "color": "#5B6178",
               "font": "Inter"

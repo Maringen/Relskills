@@ -15,7 +15,7 @@
         {
           "runs": [
             {
-              "text": "main.rs   ·   426 LINES",
+              "text": "main.rs   ·   625 LINES",
               "sizePt": 13,
               "bold": true,
               "color": "#667EEA",
@@ -57,7 +57,7 @@
         {
           "runs": [
             {
-              "text": "Fourteen routes in one Router, one piece of shared state, one error shape.",
+              "text": "Sixteen routes in one Router, one piece of shared state, one error shape.",
               "sizePt": 15,
               "color": "#5B6178",
               "font": "Inter"
@@ -108,7 +108,7 @@
           "spaceAfterPt": 4,
           "runs": [
             {
-              "text": "GET  /   /org   /network",
+              "text": "GET  /   /org   /network   /login",
               "sizePt": 12,
               "bold": true,
               "color": "#667EEA",
@@ -132,7 +132,7 @@
           "spaceAfterPt": 4,
           "runs": [
             {
-              "text": "GET  /health   /graph",
+              "text": "GET  /health   /graph   /me",
               "sizePt": 12,
               "bold": true,
               "color": "#667EEA",
@@ -190,7 +190,7 @@
           "spaceAfterPt": 4,
           "runs": [
             {
-              "text": "dashboard · org chart · network view",
+              "text": "dashboard · org chart · network view · login",
               "sizePt": 12,
               "color": "#8B93B0",
               "font": "JetBrains Mono"
@@ -212,7 +212,7 @@
           "spaceAfterPt": 4,
           "runs": [
             {
-              "text": "status, timestamp · nodes, edges",
+              "text": "status, timestamp · nodes, edges · role",
               "sizePt": 12,
               "color": "#8B93B0",
               "font": "JetBrains Mono"
@@ -223,7 +223,7 @@
           "spaceAfterPt": 4,
           "runs": [
             {
-              "text": "natural or Cypher · MERGE an edge",
+              "text": "natural · Cypher + writes need admin",
               "sizePt": 12,
               "color": "#8B93B0",
               "font": "JetBrains Mono"
@@ -234,7 +234,7 @@
           "spaceAfterPt": 4,
           "runs": [
             {
-              "text": "CREATE one node each",
+              "text": "CREATE one node each · admin",
               "sizePt": 12,
               "color": "#8B93B0",
               "font": "JetBrains Mono"
@@ -245,7 +245,7 @@
           "spaceAfterPt": 4,
           "runs": [
             {
-              "text": "CREATE one node each",
+              "text": "CREATE one node each · admin",
               "sizePt": 12,
               "color": "#8B93B0",
               "font": "JetBrains Mono"
@@ -373,6 +373,17 @@
           "spaceAfterPt": 2,
           "runs": [
             {
+              "text": "    pub admin_token: Option<Arc<str>>,",
+              "sizePt": 12,
+              "color": "#E7EAF6",
+              "font": "JetBrains Mono"
+            }
+          ]
+        },
+        {
+          "spaceAfterPt": 2,
+          "runs": [
+            {
               "text": "}",
               "sizePt": 12,
               "color": "#E7EAF6",
@@ -468,7 +479,7 @@
         {
           "runs": [
             {
-              "text": "{ \"error\": \"…\" }",
+              "text": "{ \"error\": \"…\" }   ·   401 = admin token required",
               "sizePt": 12,
               "color": "#5B6178",
               "font": "JetBrains Mono"
@@ -518,7 +529,7 @@
         {
           "runs": [
             {
-              "text": "RELATE_DATABASE · BIND_ADDR · STATIC_DIR",
+              "text": "RELATE_DATABASE · BIND_ADDR · STATIC_DIR · ADMIN_TOKEN",
               "sizePt": 13,
               "color": "#667EEA",
               "font": "JetBrains Mono"
@@ -538,7 +549,7 @@
         {
           "runs": [
             {
-              "text": "RELSKILLS_SEED=0 skips the seed",
+              "text": "RELSKILLS_SEED=0 skips the seed · TLS_CERT+TLS_KEY enable HTTPS",
               "sizePt": 11,
               "color": "#5B6178",
               "font": "JetBrains Mono"

@@ -57,7 +57,7 @@
         {
           "runs": [
             {
-              "text": "POST /query with “Who knows Python?” — from the socket to the answer.",
+              "text": "POST /query with “Who knows Python?” — from the socket to the answer. Raw Cypher needs the admin token.",
               "sizePt": 15,
               "color": "#5B6178",
               "font": "Inter"

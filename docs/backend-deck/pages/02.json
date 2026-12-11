@@ -108,7 +108,7 @@
         {
           "runs": [
             {
-              "text": "426 lines",
+              "text": "625 lines",
               "sizePt": 13,
               "color": "#5B6178",
               "font": "Inter"
@@ -150,7 +150,7 @@
           "lineSpacingPct": 128,
           "runs": [
             {
-              "text": "14 routes, one shared AppState, every error as JSON. Serves the dashboard, org chart and network views from static/.",
+              "text": "16 routes, one shared AppState, every error as JSON. Serves the dashboard, org chart and network views from static/.",
               "sizePt": 15,
               "color": "#5B6178",
               "font": "Inter"
@@ -374,7 +374,7 @@
         {
           "runs": [
             {
-              "text": "2,218 lines",
+              "text": "2,348 lines",
               "sizePt": 13,
               "color": "#5B6178",
               "font": "Inter"
@@ -436,7 +436,7 @@
         {
           "runs": [
             {
-              "text": "45 unit tests",
+              "text": "52 tests",
               "sizePt": 11,
               "color": "#764BA2",
               "font": "JetBrains Mono"
@@ -456,7 +456,7 @@
         {
           "runs": [
             {
-              "text": "3,497 lines of Rust · 5 direct dependencies · no JavaScript on the server",
+              "text": "3,826 lines of Rust · 6 direct dependencies · no JavaScript on the server",
               "sizePt": 15,
               "color": "#5B6178",
               "font": "Inter"
