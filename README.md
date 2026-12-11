@@ -392,4 +392,4 @@ on `PATH`, plus the app serving the page (`DEMO_URL`, default
 
 ## License
 
-MIT-style sample code inspired by the HRGraph2 project.
+MIT-style sample code 
