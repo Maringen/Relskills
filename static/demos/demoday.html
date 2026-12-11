@@ -452,15 +452,27 @@ select:focus{border-color:var(--brand)}
    --------------------------------------------------------------- */
 const RAW = {
   dep: [
-    ["dept_1","Engineering"],["dept_2","Human Resources"],["dept_3","Sales"],
-    ["dept_4","Marketing"],["dept_5","Finance"]
+    ["dept_1","Engineering"],
+    ["dept_2","Human Resources"],
+    ["dept_3","Sales"],
+    ["dept_4","Marketing"],
+    ["dept_5","Finance"]
   ],
   pos: [
-    ["pos_1","CTO"],["pos_2","Senior Software Engineer"],["pos_3","Software Engineer"],
-    ["pos_4","Junior Developer"],["pos_5","HR Director"],["pos_6","HR Manager"],
-    ["pos_7","Sales Director"],["pos_8","Sales Manager"],["pos_9","Marketing Director"],
-    ["pos_10","CFO"],["pos_11","DevOps Engineer"],["pos_12","Data Scientist"],
-    ["pos_13","Security Engineer"]
+    ["pos_1","CTO"],
+    ["pos_2","Senior Software Engineer"],
+    ["pos_3","Software Engineer"],
+    ["pos_4","Junior Developer"],
+    ["pos_5","HR Director"],
+    ["pos_6","HR Manager"],
+    ["pos_7","Sales Director"],
+    ["pos_8","Sales Manager"],
+    ["pos_9","Marketing Director"],
+    ["pos_10","CFO"],
+    ["pos_11","DevOps Engineer"],
+    ["pos_12","Data Scientist"],
+    ["pos_13","Security Engineer"],
+    ["pos_14","CEO"]
   ],
   emp: [
     ["emp_1","John Smith","pos_1","dept_1"],
@@ -475,37 +487,126 @@ const RAW = {
     ["emp_10","Christopher Lee","pos_9","dept_4"],
     ["emp_11","Daniel Robinson","pos_10","dept_5"],
     ["emp_12","Alex Turner","pos_11","dept_1"],
-    ["emp_13","Emma Wilson","pos_13","dept_1"]
+    ["emp_13","Emma Wilson","pos_13","dept_1"],
+    ["emp_14","Olivia Bennett","pos_3","dept_1"],
+    ["emp_15","Liam Carter","pos_2","dept_1"],
+    ["emp_16","Sophia Nguyen","pos_4","dept_1"],
+    ["emp_17","Noah Patel","pos_11","dept_1"],
+    ["emp_18","Amelia Brooks","pos_12","dept_1"],
+    ["emp_19","Ethan Kim","pos_13","dept_1"],
+    ["emp_20","Isabella Rossi","pos_3","dept_1"],
+    ["emp_21","Mason Clarke","pos_2","dept_1"],
+    ["emp_22","Mia Fernandez","pos_4","dept_1"],
+    ["emp_23","Lucas Weber","pos_11","dept_1"],
+    ["emp_24","Charlotte Dubois","pos_12","dept_1"],
+    ["emp_25","Henry Walsh","pos_13","dept_1"],
+    ["emp_26","Harper Silva","pos_3","dept_1"],
+    ["emp_27","Benjamin Scott","pos_2","dept_1"],
+    ["emp_28","Evelyn Novak","pos_4","dept_1"],
+    ["emp_29","Alexander Petrov","pos_11","dept_1"],
+    ["emp_30","Abigail Murphy","pos_12","dept_1"],
+    ["emp_31","Sebastian Koch","pos_13","dept_1"],
+    ["emp_32","Ella Larsen","pos_3","dept_1"],
+    ["emp_33","Jack Thompson","pos_2","dept_1"],
+    ["emp_34","Scarlett Moreau","pos_4","dept_1"],
+    ["emp_35","Owen Fitzgerald","pos_11","dept_1"],
+    ["emp_36","Grace Okafor","pos_12","dept_1"],
+    ["emp_37","Daniel Suzuki","pos_13","dept_1"],
+    ["emp_38","Chloe Martin","pos_3","dept_1"],
+    ["emp_39","Matthew Evans","pos_2","dept_1"],
+    ["emp_40","Natalie Costa","pos_4","dept_1"],
+    ["emp_41","Samuel Wright","pos_11","dept_1"],
+    ["emp_42","Zoe Laurent","pos_12","dept_1"],
+    ["emp_43","Ryan Mitchell","pos_13","dept_1"],
+    ["emp_44","Lily Chen","pos_3","dept_1"],
+    ["emp_45","Nathan Reed","pos_8","dept_3"],
+    ["emp_46","Hannah Fischer","pos_8","dept_3"],
+    ["emp_47","Leo Romano","pos_8","dept_3"],
+    ["emp_48","Aria Kowalski","pos_8","dept_3"],
+    ["emp_49","Gabriel Santos","pos_8","dept_3"],
+    ["emp_50","Layla Haddad","pos_8","dept_3"],
+    ["emp_51","Isaac Meyer","pos_8","dept_3"],
+    ["emp_52","Nora Jensen","pos_7","dept_3"],
+    ["emp_53","Anthony Russo","pos_7","dept_3"],
+    ["emp_54","Stella Park","pos_7","dept_3"],
+    ["emp_55","Dylan Hayes","pos_6","dept_2"],
+    ["emp_56","Violet Grant","pos_6","dept_2"],
+    ["emp_57","Caleb Foster","pos_6","dept_2"],
+    ["emp_58","Aurora Bianchi","pos_6","dept_2"],
+    ["emp_59","Wyatt Cooper","pos_6","dept_2"],
+    ["emp_60","Maya Singh","pos_6","dept_2"],
+    ["emp_61","Julian Wagner","pos_6","dept_2"],
+    ["emp_62","Ruby Schneider","pos_9","dept_4"],
+    ["emp_63","Connor Blake","pos_9","dept_4"],
+    ["emp_64","Isla Fraser","pos_10","dept_5"],
+    ["emp_65","Sofia Ramirez","pos_14",null]
   ],
   skill: [
-    ["skill_1","Python"],["skill_2","JavaScript"],["skill_3","Java"],["skill_4","Go"],
-    ["skill_5","React"],["skill_6","Node.js"],["skill_7","AWS"],["skill_8","Kubernetes"],
-    ["skill_9","Docker"],["skill_10","Machine Learning"],["skill_11","Leadership"],
-    ["skill_12","Cybersecurity"],["skill_13","Digital Marketing"],
-    ["skill_14","Financial Planning"],["skill_15","Recruitment"]
+    ["skill_1","Python"],
+    ["skill_2","JavaScript"],
+    ["skill_3","Java"],
+    ["skill_4","Go"],
+    ["skill_5","React"],
+    ["skill_6","Node.js"],
+    ["skill_7","AWS"],
+    ["skill_8","Kubernetes"],
+    ["skill_9","Docker"],
+    ["skill_10","Machine Learning"],
+    ["skill_11","Leadership"],
+    ["skill_12","Cybersecurity"],
+    ["skill_13","Digital Marketing"],
+    ["skill_14","Financial Planning"],
+    ["skill_15","Recruitment"]
   ],
-  proj: [["proj_1","Cloud Migration"],["proj_2","AI Agent Pipeline"],["proj_3","Refonte SI"]],
+  proj: [["proj_1","Cloud Migration"],
+    ["proj_2","AI Agent Pipeline"],
+    ["proj_3","Refonte SI"]],
   empSkill: [
-    ["emp_1","skill_1"],["emp_1","skill_4"],["emp_1","skill_11"],
-    ["emp_2","skill_1"],["emp_2","skill_5"],["emp_2","skill_6"],["emp_2","skill_7"],
-    ["emp_3","skill_3"],["emp_3","skill_8"],["emp_3","skill_9"],
-    ["emp_4","skill_2"],["emp_4","skill_5"],
-    ["emp_5","skill_1"],["emp_5","skill_10"],
-    ["emp_6","skill_11"],["emp_6","skill_15"],
+    ["emp_1","skill_1"],
+    ["emp_1","skill_4"],
+    ["emp_1","skill_11"],
+    ["emp_2","skill_1"],
+    ["emp_2","skill_5"],
+    ["emp_2","skill_6"],
+    ["emp_2","skill_7"],
+    ["emp_3","skill_3"],
+    ["emp_3","skill_8"],
+    ["emp_3","skill_9"],
+    ["emp_4","skill_2"],
+    ["emp_4","skill_5"],
+    ["emp_5","skill_1"],
+    ["emp_5","skill_10"],
+    ["emp_6","skill_11"],
+    ["emp_6","skill_15"],
     ["emp_8","skill_11"],
     ["emp_10","skill_13"],
     ["emp_11","skill_14"],
-    ["emp_12","skill_7"],["emp_12","skill_8"],["emp_12","skill_9"],
-    ["emp_13","skill_12"],["emp_13","skill_1"]
+    ["emp_12","skill_7"],
+    ["emp_12","skill_8"],
+    ["emp_12","skill_9"],
+    ["emp_13","skill_1"],
+    ["emp_13","skill_12"]
   ],
   empProj: [
-    ["emp_1","proj_1"],["emp_2","proj_1"],["emp_12","proj_1"],
-    ["emp_1","proj_2"],["emp_2","proj_2"],["emp_5","proj_2"],
-    ["emp_3","proj_3"],["emp_4","proj_3"]
+    ["emp_1","proj_1"],
+    ["emp_1","proj_2"],
+    ["emp_2","proj_1"],
+    ["emp_2","proj_2"],
+    ["emp_3","proj_3"],
+    ["emp_4","proj_3"],
+    ["emp_5","proj_2"],
+    ["emp_12","proj_1"]
   ],
   reports: [
-    ["emp_2","emp_1"],["emp_3","emp_1"],["emp_4","emp_1"],["emp_5","emp_1"],
-    ["emp_7","emp_6"],["emp_9","emp_8"]
+    ["emp_1","emp_65"],
+    ["emp_2","emp_1"],
+    ["emp_3","emp_1"],
+    ["emp_4","emp_1"],
+    ["emp_5","emp_1"],
+    ["emp_6","emp_65"],
+    ["emp_7","emp_6"],
+    ["emp_8","emp_65"],
+    ["emp_9","emp_8"]
   ]
 };
 
@@ -529,7 +630,7 @@ const byId = new Map(nodes.map(n=>[n.id,n]));
 
 const edges = [];
 RAW.emp.forEach(([id,,pid,did])=>{
-  edges.push({s:id,t:did,rel:"WORKS_IN"});
+  if (did) edges.push({s:id,t:did,rel:"WORKS_IN"});
   edges.push({s:id,t:pid,rel:"HAS_POSITION"});
 });
 RAW.empSkill.forEach(([e,s])=>edges.push({s:e,t:s,rel:"PROFICIENT_IN"}));
@@ -1214,7 +1315,7 @@ function renderMsg(m){
   else if (m.kind === "position")
     text = t("foundPos").replace("{count}", n).replace("{position}", esc(m.entity.name));
   else if (m.kind === "employee")
-    text = `<b style="color:#333">${esc(m.entity.name)}</b> — ${esc(posById.get(m.entity.pid).name)}, ${esc(deptById.get(m.entity.did).name)}`;
+    text = `<b style="color:#333">${esc(m.entity.name)}</b> — ${esc(posById.get(m.entity.pid)?.name || "—")}, ${esc(deptById.get(m.entity.did)?.name || "—")}`;
   else if (m.kind === "project")
     text = `${esc(m.entity.name)} — ${n} member${n===1?"":"s"}`;
   html += `<div class="a">${text}</div>`;

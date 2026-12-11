@@ -325,7 +325,7 @@ await sleep(1400);
 
 /* 01 · browse by skill ------------------------------------------------ */
 cap('01 · Browse by skill', 'Pick a skill. See everyone who has it.',
-  'The Filters panel narrows 49 nodes down to the people behind Python.', 1);
+  'The Filters panel narrows ' + nodes.length + ' nodes down to the people behind Python.', 1);
 await clickEl($('#f-skill'));
 await sleep(320);
 $('#f-skill').value = 'Python';
@@ -563,7 +563,7 @@ const PREVIEW = String.raw`
 place(cfg.vw * 0.5, cfg.vh * 0.6);
 cur.style.opacity = '1';
 cap('01 · Browse by skill', 'Pick a skill. See everyone who has it.',
-  'The Filters panel narrows 49 nodes down to the people behind Python.', 1);
+  'The Filters panel narrows ' + nodes.length + ' nodes down to the people behind Python.', 1);
 await sleep(4500);
 `;
 
